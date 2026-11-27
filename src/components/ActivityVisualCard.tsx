@@ -16,7 +16,7 @@ export function ActivityVisualCard({ card, language, copy }: ActivityVisualCardP
       : undefined);
 
   return (
-    <article className="relative flex min-h-[165px] flex-col justify-between overflow-hidden rounded-[20px] bg-stone-900 p-3.5 text-white shadow-[0_2px_8px_rgba(0,0,0,0.12)]">
+    <article className="relative flex min-h-[135px] flex-col justify-between overflow-hidden rounded-[18px] bg-stone-900 p-3 text-white shadow-[0_2px_8px_rgba(0,0,0,0.12)]">
       <ImageWithFallback
         src={card.imagePath}
         alt={card.title[language]}
@@ -27,27 +27,27 @@ export function ActivityVisualCard({ card, language, copy }: ActivityVisualCardP
         aria-hidden="true"
       />
 
-      <div className="relative z-10 flex flex-wrap gap-1.5">
-        <span className="inline-flex items-center rounded-[40px] bg-[#2e5c3d]/95 px-2.5 py-0.5 text-[11px] font-bold text-white">
+      <div className="relative z-10 flex flex-wrap gap-1">
+        <span className="inline-flex items-center rounded-[40px] bg-[#2e5c3d]/95 px-2 py-0.5 text-[10px] font-bold text-white">
           {card.badge[language]}
         </span>
       </div>
 
-      <div className="relative z-10 mt-3">
-        <h3 className="text-[15px] font-extrabold leading-snug text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
+      <div className="relative z-10 mt-2">
+        <h3 className="text-sm font-extrabold leading-tight text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
           {card.title[language]}
         </h3>
-        <p className="mt-1 line-clamp-2 text-[12.5px] leading-snug text-[#f0f0f0] drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
+        <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-[#f0f0f0] drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
           {card.description[language]}
         </p>
 
         {routeHref && (
-          <div className="mt-2.5 flex justify-end">
+          <div className="mt-2 flex justify-end">
             <a
               href={routeHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-[40px] bg-black/55 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-[4px] transition hover:scale-95 hover:bg-black/75"
+              className="inline-flex items-center gap-1 rounded-[40px] bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-[4px] transition hover:scale-95 hover:bg-black/75"
             >
               <span aria-hidden="true">📍</span>
               <span>{copy.actionViewRoute}</span>
