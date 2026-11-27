@@ -19,10 +19,14 @@ function SubSectionContent({
   sub,
   language,
   copy,
+  favoriteIds,
+  onToggleFavorite,
 }: {
   readonly sub: ActivitySubSection;
   readonly language: LanguageCode;
   readonly copy: UiDictionary;
+  readonly favoriteIds: readonly string[];
+  readonly onToggleFavorite: (id: string) => void;
 }) {
   return (
     <div className="space-y-2.5 text-sm leading-relaxed text-[#2d3e2f]">
@@ -39,7 +43,14 @@ function SubSectionContent({
       {sub.cards && (
         <div className="grid grid-cols-1 gap-3 pt-1 md:grid-cols-2">
           {sub.cards.map((card) => (
-            <ActivityVisualCard key={card.id} card={card} language={language} copy={copy} />
+            <ActivityVisualCard
+              key={card.id}
+              card={card}
+              language={language}
+              copy={copy}
+              isFavorite={favoriteIds.includes(card.id)}
+              onToggleFavorite={onToggleFavorite}
+            />
           ))}
         </div>
       )}
@@ -180,16 +191,20 @@ function ActivityAccordion({
   openSubs,
   language,
   copy,
+  favoriteIds,
   onToggle,
   onToggleSub,
+  onToggleFavorite,
 }: {
   readonly activity: ActivityBlock;
   readonly isOpen: boolean;
   readonly openSubs: Readonly<Record<string, boolean>>;
   readonly language: LanguageCode;
   readonly copy: UiDictionary;
+  readonly favoriteIds: readonly string[];
   readonly onToggle: () => void;
   readonly onToggleSub: (key: string) => void;
+  readonly onToggleFavorite: (id: string) => void;
 }) {
   const subSections = [
     { key: `${activity.id}-sub1`, sub: activity.sub1 },
@@ -233,7 +248,13 @@ function ActivityAccordion({
 
                 {subOpen && (
                   <div className="border-t border-stone-200/80 px-4 py-3">
-                    <SubSectionContent sub={sub} language={language} copy={copy} />
+                    <SubSectionContent
+                      sub={sub}
+                      language={language}
+                      copy={copy}
+                      favoriteIds={favoriteIds}
+                      onToggleFavorite={onToggleFavorite}
+                    />
                   </div>
                 )}
               </div>
@@ -243,7 +264,14 @@ function ActivityAccordion({
           {activity.directCards && (
             <div className="grid grid-cols-1 gap-3 pt-1 md:grid-cols-2">
               {activity.directCards.map((card) => (
-                <ActivityVisualCard key={card.id} card={card} language={language} copy={copy} />
+                <ActivityVisualCard
+                  key={card.id}
+                  card={card}
+                  language={language}
+                  copy={copy}
+                  isFavorite={favoriteIds.includes(card.id)}
+                  onToggleFavorite={onToggleFavorite}
+                />
               ))}
             </div>
           )}
@@ -311,8 +339,10 @@ export function QueHacerView({
             openSubs={openSubs}
             language={language}
             copy={copy}
+            favoriteIds={favoriteIds}
             onToggle={() => toggleAccordion(centroVisitantes.id)}
             onToggleSub={toggleSub}
+            onToggleFavorite={onToggleFavorite}
           />
         )}
 
@@ -352,8 +382,10 @@ export function QueHacerView({
             openSubs={openSubs}
             language={language}
             copy={copy}
+            favoriteIds={favoriteIds}
             onToggle={() => toggleAccordion(activity.id)}
             onToggleSub={toggleSub}
+            onToggleFavorite={onToggleFavorite}
           />
         ))}
       </section>

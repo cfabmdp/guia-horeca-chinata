@@ -5,7 +5,11 @@ import { HomeBlockGrid } from './components/HomeBlockGrid.tsx';
 import { ImageWithFallback } from './components/ImageWithFallback.tsx';
 import { InstitutionalFooter } from './components/InstitutionalFooter.tsx';
 import { LanguageGate } from './components/LanguageGate.tsx';
-import { ALL_FAVORITABLE_ITEMS, GUIDE_BLOCKS } from './data/guideData.ts';
+import {
+  ALL_FAVORITABLE_ACTIVITY_CARDS,
+  ALL_FAVORITABLE_ITEMS,
+  GUIDE_BLOCKS,
+} from './data/guideData.ts';
 import {
   DEFAULT_LANGUAGE,
   getUiCopy,
@@ -16,7 +20,10 @@ import { fetchLocalWeather } from './data/weather.ts';
 import type { BlockId, LanguageCode, WeatherState } from './types/horeca.ts';
 import { loadFavorites, saveFavorites, toggleFavoriteId } from './utils/favorites.ts';
 
-const VALID_ITEM_IDS = new Set(ALL_FAVORITABLE_ITEMS.map((item) => item.id));
+const VALID_ITEM_IDS = new Set([
+  ...ALL_FAVORITABLE_ITEMS.map((item) => item.id),
+  ...ALL_FAVORITABLE_ACTIVITY_CARDS.map((card) => card.id),
+]);
 
 type ActiveView =
   | { readonly type: 'home' }
@@ -126,6 +133,7 @@ export default function App() {
           block={activeBlock}
           isFavoritesView={activeView.type === 'favorites'}
           allFavoritableItems={ALL_FAVORITABLE_ITEMS}
+          allFavoritableActivityCards={ALL_FAVORITABLE_ACTIVITY_CARDS}
           language={language}
           copy={copy}
           favoriteIds={favoriteIds}

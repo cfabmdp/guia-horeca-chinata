@@ -6,20 +6,30 @@ interface ActivityVisualCardProps {
   readonly card: VisualActivityCard;
   readonly language: LanguageCode;
   readonly copy: UiDictionary;
+  readonly isFavorite?: boolean;
+  readonly onToggleFavorite?: (id: string) => void;
 }
 
-export function ActivityVisualCard({ card, language, copy }: ActivityVisualCardProps) {
+export function ActivityVisualCard({
+  card,
+  language,
+  copy,
+  isFavorite = false,
+  onToggleFavorite,
+}: ActivityVisualCardProps) {
   const routeHref =
     card.externalUrl ??
     (card.lat !== undefined && card.lng !== undefined
       ? `https://www.google.com/maps/dir/?api=1&destination=${card.lat},${card.lng}`
       : undefined);
 
+  const title = card.title[language];
+
   return (
     <article className="relative flex min-h-[135px] flex-col justify-between overflow-hidden rounded-[18px] bg-stone-900 p-3 text-white shadow-[0_2px_8px_rgba(0,0,0,0.12)]">
       <ImageWithFallback
         src={card.imagePath}
-        alt={card.title[language]}
+        alt={title}
         className="absolute inset-0 h-full w-full object-cover"
       />
       <div
@@ -27,7 +37,27 @@ export function ActivityVisualCard({ card, language, copy }: ActivityVisualCardP
         aria-hidden="true"
       />
 
-      <div className="relative z-10 flex flex-wrap gap-1">
+      {onToggleFavorite && (
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onToggleFavorite(card.id);
+          }}
+          aria-pressed={isFavorite}
+          aria-label={`${copy.favoritesLabel}: ${title}`}
+          className="absolute top-2 right-2 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-black/55 text-base backdrop-blur-[4px] transition hover:scale-110 hover:bg-black/80"
+        >
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none select-none ${isFavorite ? 'text-[#ff4757]' : 'text-white'}`}
+          >
+            ♥
+          </span>
+        </button>
+      )}
+
+      <div className="relative z-10 flex flex-wrap gap-1 pr-10">
         <span className="inline-flex items-center rounded-[40px] bg-[#2e5c3d]/95 px-2 py-0.5 text-[10px] font-bold text-white">
           {card.badge[language]}
         </span>
@@ -35,7 +65,7 @@ export function ActivityVisualCard({ card, language, copy }: ActivityVisualCardP
 
       <div className="relative z-10 mt-2">
         <h3 className="text-sm font-extrabold leading-tight text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
-          {card.title[language]}
+          {title}
         </h3>
         <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-[#f0f0f0] drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
           {card.description[language]}

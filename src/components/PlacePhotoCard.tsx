@@ -52,12 +52,18 @@ export function PlacePhotoCard({
       {/* Corazón arriba a la derecha */}
       <button
         type="button"
-        onClick={() => onToggleFavorite(item.id)}
+        onClick={(event) => {
+          event.stopPropagation();
+          onToggleFavorite(item.id);
+        }}
         aria-pressed={isFavorite}
         aria-label={favoriteActionLabel}
-        className="absolute top-2 right-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-base backdrop-blur-[4px] transition hover:scale-110 hover:bg-black/80"
+        className="absolute top-2 right-2 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-black/55 text-base backdrop-blur-[4px] transition hover:scale-110 hover:bg-black/80"
       >
-        <span aria-hidden="true" className={isFavorite ? 'text-[#ff4757]' : 'text-white'}>
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none select-none ${isFavorite ? 'text-[#ff4757]' : 'text-white'}`}
+        >
           ♥
         </span>
       </button>

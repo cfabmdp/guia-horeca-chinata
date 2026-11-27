@@ -4,8 +4,14 @@ import {
   HOSPITALITY_ITEMS,
 } from '../data/guideData.ts';
 import type { UiDictionary } from '../data/i18n.ts';
-import type { BlockDefinition, EntityCardItem, LanguageCode } from '../types/horeca.ts';
+import type {
+  BlockDefinition,
+  EntityCardItem,
+  LanguageCode,
+  VisualActivityCard,
+} from '../types/horeca.ts';
 import { getSpeechLangCode } from '../utils/recommender.ts';
+import { ActivityVisualCard } from './ActivityVisualCard.tsx';
 import { ConoceMalpartidaView } from './ConoceMalpartidaView.tsx';
 import { EntityDirectoryView } from './EntityDirectoryView.tsx';
 import { PlacePhotoCard } from './PlacePhotoCard.tsx';
@@ -15,6 +21,7 @@ interface BlockDetailViewProps {
   readonly block?: BlockDefinition;
   readonly isFavoritesView?: boolean;
   readonly allFavoritableItems: readonly EntityCardItem[];
+  readonly allFavoritableActivityCards: readonly VisualActivityCard[];
   readonly language: LanguageCode;
   readonly copy: UiDictionary;
   readonly favoriteIds: readonly string[];
@@ -26,6 +33,7 @@ export function BlockDetailView({
   block,
   isFavoritesView = false,
   allFavoritableItems,
+  allFavoritableActivityCards,
   language,
   copy,
   favoriteIds,
@@ -77,6 +85,10 @@ export function BlockDetailView({
   };
 
   const favoriteItems = allFavoritableItems.filter((item) => favoriteIds.includes(item.id));
+  const favoriteActivityCards = allFavoritableActivityCards.filter((card) =>
+    favoriteIds.includes(card.id)
+  );
+  const totalFavoritesShown = favoriteItems.length + favoriteActivityCards.length;
 
   return (
     <div className="animate-app-entrance flex-1 bg-[#f8f9f5]">
@@ -113,7 +125,7 @@ export function BlockDetailView({
 
       <main className="mx-auto max-w-5xl px-4 py-5 sm:px-6">
         {isFavoritesView ? (
-          favoriteItems.length === 0 ? (
+          totalFavoritesShown === 0 ? (
             <div className="rounded-[20px] border border-[#cbd5e1] bg-white p-6 text-center text-sm text-[#5a6b5e]">
               {copy.favoritesEmpty}
             </div>
@@ -123,6 +135,16 @@ export function BlockDetailView({
                 <PlacePhotoCard
                   key={item.id}
                   item={item}
+                  language={language}
+                  copy={copy}
+                  isFavorite={true}
+                  onToggleFavorite={onToggleFavorite}
+                />
+              ))}
+              {favoriteActivityCards.map((card) => (
+                <ActivityVisualCard
+                  key={card.id}
+                  card={card}
                   language={language}
                   copy={copy}
                   isFavorite={true}

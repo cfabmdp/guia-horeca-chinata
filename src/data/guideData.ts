@@ -558,20 +558,28 @@ export const MUNICIPAL_ACTIVITIES: readonly ActivityBlock[] = [
       },
       bullets: {
         es: [
-          'Respetar el entorno y no dejar residuos.',
-          'Calzado adecuado y llevar agua suficiente (⚠️ NO hay puntos de agua en los recorridos).',
+          'Calzado de montaña o senderismo con buen agarre y ropa cómoda.',
+          'Lleva agua suficiente (⚠️ no hay fuentes ni puntos de agua en los recorridos).',
+          'Evita las horas centrales de calor en verano y consulta la previsión meteorológica.',
+          'Respeta las fincas, cierra las cancelas a tu paso y no dejes residuos.',
         ],
         en: [
-          'Respect the environment and leave no litter.',
-          'Wear proper footwear and bring enough water (⚠️ NO water points along the trails).',
+          'Wear hiking shoes with good grip and comfortable, breathable clothing.',
+          'Bring plenty of water (⚠️ there are no water fountains along the trails).',
+          'Avoid midday summer heat and check the weather forecast before setting out.',
+          'Respect rural estates, close gates behind you and leave no litter.',
         ],
         fr: [
-          "Respectez l'environnement et ne laissez pas de déchets.",
-          "⚠️ Chaussures adaptées et eau suffisante (AUCUN point d'eau sur les parcours).",
+          'Portez des chaussures de randonnée à bonne adhérence et des vêtements confortables.',
+          "Emportez suffisamment d'eau (⚠️ aucun point d'eau sur les parcours).",
+          'Évitez les heures les plus chaudes en été et consultez la météo avant de partir.',
+          'Respectez les propriétés rurales, refermez les barrières et ne laissez aucun déchet.',
         ],
         pt: [
-          'Respeite o ambiente e não deixe lixo.',
-          '⚠️ Calçado adequado e água suficiente (NÃO há pontos de água nos percursos).',
+          'Use calçado de caminhada com boa aderência e roupa confortável.',
+          'Leve água suficiente (⚠️ não existem pontos de água nos percursos).',
+          'Evite as horas de maior calor no verão e consulte a previsão meteorológica.',
+          'Respeite as propriedades rurais, feche as cancelas e não deixe lixo.',
         ],
       },
     },
@@ -690,11 +698,31 @@ export const MUNICIPAL_ACTIVITIES: readonly ActivityBlock[] = [
         fr: '📅 Recommandations générales',
         pt: '📅 Recomendações gerais',
       },
-      summary: {
-        es: 'Amanecer y atardecer ofrecen mayor actividad. Primavera destaca por migratorias e invierno por grullas y rapaces. Se recomienda llevar prismáticos.',
-        en: 'Dawn and dusk offer peak bird activity. Spring brings migratory species and winter is ideal for cranes and raptors. Binoculars recommended.',
-        fr: "L'aube et le crépuscule offrent la plus grande activité. Printemps pour les migrateurs, hiver pour les grues et rapaces. Jumelles conseillées.",
-        pt: 'O amanhecer e o entardecer oferecem maior atividade. Primavera para migratórias e inverno para grous e rapinas. Recomenda-se binóculos.',
+      bullets: {
+        es: [
+          'Mejores horas: amanecer y atardecer concentran la mayor actividad de vuelo y canto.',
+          'Épocas clave: primavera para aves migratorias; invierno para grullas y grandes rapaces.',
+          'Equipo útil: lleva prismáticos o telescopio, gorra y agua; evita ropa muy llamativa.',
+          'Observación responsable: guarda silencio en miradores y permanece en senderos autorizados.',
+        ],
+        en: [
+          'Best times: dawn and dusk bring peak flight and songbird activity.',
+          'Key seasons: spring for migratory species; winter for cranes and large raptors.',
+          'Useful gear: bring binoculars or a spotting scope, cap and water; avoid bright clothing.',
+          'Responsible birding: keep quiet at viewpoints and stay on authorized paths.',
+        ],
+        fr: [
+          'Meilleures heures : l’aube et le crépuscule concentrent la plus forte activité.',
+          'Saisons clés : printemps pour les migrateurs ; hiver pour les grues et grands rapaces.',
+          'Équipement : jumelles ou longue-vue, casquette et eau ; évitez les vêtements voyants.',
+          'Observation responsable : gardez le silence aux belvédères et restez sur les sentiers.',
+        ],
+        pt: [
+          'Melhores horas: o amanhecer e o entardecer concentram a maior atividade.',
+          'Épocas-chave: primavera para aves migratórias; inverno para grous e grandes rapinas.',
+          'Equipamento útil: leve binóculos ou telescópio, boné e água; evite roupa vistosa.',
+          'Observação responsável: mantenha o silêncio nos miradouros e siga os trilhos autorizados.',
+        ],
       },
     },
     directCards: [
@@ -1456,3 +1484,9 @@ export const ALL_FAVORITABLE_ITEMS: readonly EntityCardItem[] = [
   ...HOSPITALITY_ITEMS,
   ...ACCOMMODATION_ITEMS,
 ];
+
+export const ALL_FAVORITABLE_ACTIVITY_CARDS = MUNICIPAL_ACTIVITIES.flatMap((activity) => [
+  ...(activity.sub1.cards ?? []),
+  ...(activity.sub2?.cards ?? []),
+  ...(activity.directCards ?? []),
+]);
