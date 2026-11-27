@@ -257,10 +257,10 @@ export const POINTS_OF_INTEREST: readonly PointOfInterest[] = [
     id: 'poi-correos',
     icon: '📮',
     name: {
-      es: 'Oficina de Correos',
-      en: 'Post Office',
-      fr: 'Bureau de poste',
-      pt: 'Estação dos Correios',
+      es: 'Oficina de Correos (C/ Antonio Fernández, 18 · L–V 08:30–14:30)',
+      en: 'Post Office (C/ Antonio Fernández, 18 · Mon–Fri 08:30–14:30)',
+      fr: 'Bureau de poste (C/ Antonio Fernández, 18 · Lun–Ven 08h30–14h30)',
+      pt: 'Estação dos Correios (C/ Antonio Fernández, 18 · Seg–Sex 08:30–14:30)',
     },
   },
 ];
@@ -284,10 +284,10 @@ export const MUNICIPAL_ACTIVITIES: readonly ActivityBlock[] = [
         pt: '📅 Informação e horários',
       },
       summary: {
-        es: 'Ubicado en la EX-208, km 9. Exposiciones, audiovisuales, aparcamiento y rutas guiadas. Martes a domingo de 10:00 a 14:00 y de 16:00 a 18:00.',
-        en: 'Located on EX-208, km 9. Exhibitions, audiovisuals, parking and guided routes. Tuesday to Sunday 10:00–14:00 and 16:00–18:00.',
-        fr: 'Situé sur la EX-208, km 9. Expositions, audiovisuels, parking et visites guidées. Mardi à dimanche 10h00–14h00 et 16h00–18h00.',
-        pt: 'Situado na EX-208, km 9. Exposições, audiovisuais, estacionamento e rotas guiadas. Terça a domingo 10:00–14:00 e 16:00–18:00.',
+        es: 'Ubicado en Ctra. EX-208, km 9 (Tel. 927 27 49 73). Exposiciones, audiovisuales, aparcamiento y rutas guiadas. Horario: todos los días de 09:30 a 17:30 (invierno) y 09:30 a 18:30/19:00 (verano).',
+        en: 'Located on EX-208, km 9 (Tel. 927 27 49 73). Exhibitions, audiovisuals, parking and guided routes. Open daily 09:30–17:30 (winter) and 09:30–18:30/19:00 (summer).',
+        fr: 'Situé sur la EX-208, km 9 (Tél. 927 27 49 73). Expositions, audiovisuels, parking et visites. Tous les jours 09h30–17h30 (hiver) et 09h30–18h30/19h00 (été).',
+        pt: 'Situado na EX-208, km 9 (Tel. 927 27 49 73). Exposições, audiovisuais, estacionamento e rotas. Todos os dias 09:30–17:30 (inverno) e 09:30–18:30/19:00 (verão).',
       },
       links: [
         {

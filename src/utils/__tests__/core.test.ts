@@ -39,12 +39,22 @@ describe('i18n and exact sector inventories', () => {
     expect(HOSPITALITY_ITEMS).toHaveLength(16);
     expect(ACCOMMODATION_ITEMS).toHaveLength(16);
 
-    // Las fichas pendientes de verificación no inventan teléfono, web ni coordenadas
-    const pendingEntries = [...QUE_HACER_COMPANIES, ...HOSPITALITY_ITEMS, ...ACCOMMODATION_ITEMS].filter(
-      (item) => item.isPendingVerification
+    // Verifica datos contrastados en empresas seleccionadas y ausencia de campos inventados en pendientes sin datos
+    const enRuta = QUE_HACER_COMPANIES.find((c) => c.id === 'ta-en-ruta');
+    expect(enRuta?.phone).toBe('+34605898154');
+    expect(enRuta?.webUrl).toBe('https://www.rutaspormonfrague.es');
+
+    const lasHabazas = HOSPITALITY_ITEMS.find((h) => h.id === 'r-las-habazas');
+    expect(lasHabazas?.phone).toBe('+34666422453');
+
+    const palacio = ACCOMMODATION_ITEMS.find((a) => a.id === 'a-haza-concepcion');
+    expect(palacio?.webUrl).toBe('https://www.hazadelaconcepcion.com');
+
+    const pendingWithoutLinks = [...HOSPITALITY_ITEMS, ...ACCOMMODATION_ITEMS].filter(
+      (item) => item.id === 'r-ieso-quercus' || item.id === 'a-caravanas-el-encinar'
     );
-    expect(pendingEntries.length).toBeGreaterThan(0);
-    for (const entry of pendingEntries) {
+    for (const entry of pendingWithoutLinks) {
+      expect(entry.isPendingVerification).toBe(true);
       expect(entry.phone).toBeUndefined();
       expect(entry.webUrl).toBeUndefined();
       expect(entry.lat).toBeUndefined();

@@ -64,6 +64,15 @@ Definir el inventario nominal de empresas, puntos de interés, patrimonio, event
 
 ---
 
+## Puntos de interés, patrimonio, eventos y rutas
+
+- **Oficina de Correos**: C/ Antonio Fernández, 18; horario L–V `08:30–14:30`; Tel. `927 40 46 48` (coordenadas exactas pendientes de validación).
+- **Centro de Visitantes Norte de Monfragüe** (punto de información turística): Ctra. EX-208, km 9; horario invierno `09:30–17:30`, verano `09:30–18:30/19:00`; Tel. `927 27 49 73`; ref. mapa `39.9443886, -6.0809055`.
+- **Parada de autobús, Consultorio médico, Farmacias, Policía Local y Guardia Civil**: ubicaciones verificadas con coordenadas de referencia en `guideData.ts`.
+- **Patrimonio, eventos, rutas y miradores de aves**: monumentos (Iglesia de San Juan Bautista, Cerro de los Castillejos, Ermitas, San Cristóbal), eventos (Romería de San Cristóbal, Fiestas de la Virgen de la Luz, Semana Santa, Concurso de Albañilería, Carnaval de Verano, Los Calbotes), 5 rutas de senderismo y 5 miradores de aves con coordenadas contrastadas donde aplica.
+
+---
+
 ## Criterios de verificación por ficha
 
 Antes de marcar cualquier ficha pendiente como completada (`isPendingVerification: false`), se validará:
