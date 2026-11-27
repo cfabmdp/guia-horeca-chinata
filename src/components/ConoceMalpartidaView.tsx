@@ -117,9 +117,9 @@ export function ConoceMalpartidaView({ language, copy }: ConoceMalpartidaViewPro
               return (
                 <div
                   key={poi.id}
-                  className="flex flex-wrap items-center justify-between gap-2 py-3"
+                  className="flex flex-wrap items-start gap-2 py-3"
                 >
-                  <strong className="text-sm font-semibold text-[#1f2a24]">
+                  <strong className="flex-1 text-sm font-semibold text-[#1f2a24]">
                     {poi.icon} {poi.name[language]}
                   </strong>
 
@@ -128,7 +128,7 @@ export function ConoceMalpartidaView({ language, copy }: ConoceMalpartidaViewPro
                       href={mapHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-[40px] bg-black/60 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-black/80"
+                      className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-[40px] bg-black/60 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-black/80"
                     >
                       <span aria-hidden="true">📍</span>
                       <span>{copy.actionDirections}</span>

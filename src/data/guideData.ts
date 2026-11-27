@@ -182,16 +182,16 @@ export const POINTS_OF_INTEREST: readonly PointOfInterest[] = [
     lng: -6.0116,
   },
   {
-    id: 'poi-autobus',
-    icon: '🚌',
+    id: 'poi-correos',
+    icon: '📮',
     name: {
-      es: 'Parada de autobús',
-      en: 'Bus stop',
-      fr: 'Arrêt de bus',
-      pt: 'Paragem de autocarro',
+      es: 'Oficina de Correos (C/ Antonio Fernández, 18)',
+      en: 'Post Office (C/ Antonio Fernández, 18)',
+      fr: 'Bureau de poste (C/ Antonio Fernández, 18)',
+      pt: 'Estação dos Correios (C/ Antonio Fernández, 18)',
     },
-    lat: 39.9783456,
-    lng: -6.0458031,
+    mapUrl:
+      'https://www.google.com/maps/search/?api=1&query=C%2F+Antonio+Fern%C3%A1ndez%2C+18%2C+Malpartida+de+Plasencia',
   },
   {
     id: 'poi-medico',
@@ -209,7 +209,7 @@ export const POINTS_OF_INTEREST: readonly PointOfInterest[] = [
     id: 'poi-farmacia-1',
     icon: '💊',
     name: {
-      es: 'Farmacia Centro (Ldo. Gonzalo Sesma Montero)',
+      es: 'Farmacia Centro',
       en: 'Centro Pharmacy',
       fr: 'Pharmacie Centro',
       pt: 'Farmácia Centro',
@@ -221,13 +221,25 @@ export const POINTS_OF_INTEREST: readonly PointOfInterest[] = [
     id: 'poi-farmacia-2',
     icon: '💊',
     name: {
-      es: 'Farmacia Lda. Paula Sesma Montero',
-      en: 'Paula Sesma Montero Pharmacy',
-      fr: 'Pharmacie Paula Sesma Montero',
-      pt: 'Farmácia Paula Sesma Montero',
+      es: 'Farmacia (Paseo de la Diputación)',
+      en: 'Pharmacy (Paseo de la Diputación)',
+      fr: 'Pharmacie (Paseo de la Diputación)',
+      pt: 'Farmácia (Paseo de la Diputación)',
     },
     lat: 39.9775528,
     lng: -6.046696,
+  },
+  {
+    id: 'poi-autobus',
+    icon: '🚌',
+    name: {
+      es: 'Parada de autobús',
+      en: 'Bus stop',
+      fr: 'Arrêt de bus',
+      pt: 'Paragem de autocarro',
+    },
+    lat: 39.9783456,
+    lng: -6.0458031,
   },
   {
     id: 'poi-policia',
@@ -252,16 +264,6 @@ export const POINTS_OF_INTEREST: readonly PointOfInterest[] = [
     },
     lat: 39.9734939,
     lng: -6.0476664,
-  },
-  {
-    id: 'poi-correos',
-    icon: '📮',
-    name: {
-      es: 'Oficina de Correos (C/ Antonio Fernández, 18 · L–V 08:30–14:30)',
-      en: 'Post Office (C/ Antonio Fernández, 18 · Mon–Fri 08:30–14:30)',
-      fr: 'Bureau de poste (C/ Antonio Fernández, 18 · Lun–Ven 08h30–14h30)',
-      pt: 'Estação dos Correios (C/ Antonio Fernández, 18 · Seg–Sex 08:30–14:30)',
-    },
   },
 ];
 
