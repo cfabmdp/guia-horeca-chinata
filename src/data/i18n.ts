@@ -17,129 +17,115 @@ export const LANGUAGE_META: Record<
 };
 
 export interface UiDictionary {
-  readonly welcomeTitle: string;
-  readonly welcomeSubtitle: string;
   readonly selectLanguagePrompt: string;
-  readonly welcomeProvisionalNote: string;
   readonly brandTitle: string;
-  readonly brandSubtitle: string;
-  readonly provisionalBanner: string;
-  readonly skipToContent: string;
-  readonly languageSelectorLabel: string;
   readonly changeLanguageLabel: string;
   readonly shareLabel: string;
   readonly shareCopied: string;
-  readonly navAllBlocks: string;
-  readonly navFavorites: string;
-  readonly navRecommender: string;
-  readonly heroEyebrow: string;
+  readonly favoritesLabel: string;
   readonly heroTitle: string;
-  readonly heroDescription: string;
+  readonly heroSubtitle: string;
   readonly backButton: string;
   readonly readAloud: string;
   readonly stopReading: string;
-  readonly filterSectionTitle: string;
-  readonly filterAllCategories: string;
-  readonly actionDirections: string;
-  readonly actionCall: string;
-  readonly actionWeb: string;
-  readonly provisionalActionFeedback: string;
-  readonly provisionalBadge: string;
-  readonly viewDetails: string;
-  readonly closeModal: string;
-  readonly addFavorite: string;
-  readonly removeFavorite: string;
-  readonly zoneLabel: string;
-  readonly scheduleLabel: string;
-  readonly durationLabel: string;
-  readonly durationValues: Record<'corta' | 'media' | 'completa', string>;
-  readonly weatherSuitabilityLabel: string;
-  readonly weatherSuitabilityValues: Record<'cualquiera' | 'exterior' | 'interior', string>;
-  readonly weatherTitle: string;
-  readonly weatherLocation: string;
   readonly weatherTomorrowShort: string;
   readonly weatherLoading: string;
   readonly weatherError: string;
   readonly weatherRetry: string;
-  readonly weatherWindLabel: string;
+  readonly weatherTitle: string;
   readonly weatherConditions: Record<WeatherConditionKey, string>;
+  readonly pointsOfInterestTitle: string;
+  readonly queHacerIntro: string;
+  readonly comerIntro: string;
+  readonly dormirIntro: string;
+  readonly comerSectionTitle: string;
+  readonly dormirSectionTitle: string;
+  readonly queHacerSectionTitle: string;
+  readonly queHacerCompaniesTitle: string;
+  readonly queHacerActivitiesTitle: string;
+  readonly filterAll: string;
+  readonly queHacerFilters: {
+    readonly all: string;
+    readonly turismoActivo: string;
+    readonly centrosHipicos: string;
+    readonly rutasNaturaleza: string;
+    readonly patrimonioCultura: string;
+  };
+  readonly comerFilters: {
+    readonly all: string;
+    readonly desayuno: string;
+    readonly restaurante: string;
+    readonly bar: string;
+    readonly pub: string;
+  };
+  readonly dormirFilters: {
+    readonly all: string;
+    readonly casaRural: string;
+    readonly hotelHostal: string;
+    readonly campingCaravanas: string;
+    readonly parking: string;
+    readonly wifi: string;
+    readonly pool: string;
+  };
+  readonly badgeLabels: {
+    readonly parking: string;
+    readonly wifi: string;
+    readonly pool: string;
+  };
+  readonly pendingVerificationBadge: string;
+  readonly actionDirections: string;
+  readonly actionViewRoute: string;
+  readonly actionCall: string;
+  readonly actionWeb: string;
   readonly favoritesTitle: string;
-  readonly favoritesSubtitle: string;
-  readonly favoritesEmptyTitle: string;
-  readonly favoritesEmptyBody: string;
-  readonly recommenderTitle: string;
-  readonly recommenderSubtitle: string;
-  readonly recommenderBlockLabel: string;
-  readonly recommenderAllBlocksOption: string;
-  readonly recommenderDurationLabel: string;
-  readonly recommenderAnyDurationOption: string;
-  readonly recommenderWeatherLabel: string;
-  readonly recommenderAnyWeatherOption: string;
-  readonly recommenderReset: string;
-  readonly recommenderExactTitle: string;
-  readonly recommenderFallbackNote: string;
-  readonly recommenderEmpty: string;
-  readonly footerNote: string;
-  readonly footerProvisionalDisclaimer: string;
+  readonly favoritesEmpty: string;
+  readonly recommenderButton: string;
+  readonly recommenderModalTitle: string;
+  readonly recommenderActivityLabel: string;
+  readonly recommenderTimeLabel: string;
+  readonly recommenderEffortLabel: string;
+  readonly recommenderClose: string;
+  readonly recommenderSubmit: string;
+  readonly recommenderResultsTitle: string;
+  readonly recommenderClickHint: string;
+  readonly recommenderActivities: {
+    readonly naturaleza: string;
+    readonly aves: string;
+    readonly cultura: string;
+    readonly bici: string;
+    readonly agua: string;
+  };
+  readonly recommenderTimes: {
+    readonly corto: string;
+    readonly medio: string;
+    readonly largo: string;
+  };
+  readonly recommenderEfforts: {
+    readonly bajo: string;
+    readonly medio: string;
+    readonly alto: string;
+  };
+  readonly footerDisclaimer: string;
 }
 
 export const UI_COPY: Record<LanguageCode, UiDictionary> = {
   es: {
-    welcomeTitle: 'GUÍA HORECA CHINATA',
-    welcomeSubtitle: 'MALPARTIDA DE PLASENCIA',
     selectLanguagePrompt: 'Select your language',
-    welcomeProvisionalNote: 'Prototipo inicial · Datos e imágenes provisionales',
     brandTitle: 'Guía HORECA Chinata',
-    brandSubtitle: 'Malpartida de Plasencia',
-    provisionalBanner:
-      'Prototipo inicial: los datos, fichas e imágenes mostrados son provisionales hasta validación posterior.',
-    skipToContent: 'Saltar al contenido principal',
-    languageSelectorLabel: 'Seleccionar idioma',
     changeLanguageLabel: 'Cambiar idioma',
-    shareLabel: 'Compartir guía',
+    shareLabel: 'Compartir',
     shareCopied: 'Enlace copiado',
-    navAllBlocks: 'Todos los bloques',
-    navFavorites: 'Favoritos',
-    navRecommender: 'Recomendador',
-    heroEyebrow: 'Guía local interactiva',
+    favoritesLabel: 'Favoritos',
     heroTitle: 'Descubre Malpartida de Plasencia',
-    heroDescription:
-      'Explora los cuatro bloques de la localidad, consulta el clima, guarda tus favoritos y obtén recomendaciones rápidas.',
-    backButton: '← Volver',
+    heroSubtitle: 'Tu guía completa de gastronomía, alojamiento y experiencias',
+    backButton: 'Volver',
     readAloud: 'Leer',
     stopReading: 'Parar',
-    filterSectionTitle: 'EXPLORAR CATEGORÍAS',
-    filterAllCategories: 'Todas',
-    actionDirections: 'Cómo llegar',
-    actionCall: 'Llamar',
-    actionWeb: 'Web',
-    provisionalActionFeedback: 'Acción provisional de demostración (datos reales en fase 02).',
-    provisionalBadge: 'Provisional',
-    viewDetails: 'Ver ficha',
-    closeModal: 'Cerrar',
-    addFavorite: 'Guardar en favoritos',
-    removeFavorite: 'Quitar de favoritos',
-    zoneLabel: 'Zona',
-    scheduleLabel: 'Referencia horaria',
-    durationLabel: 'Duración estimada',
-    durationValues: {
-      corta: 'Menos de 2 h',
-      media: '2 a 4 h',
-      completa: 'Media jornada / noche',
-    },
-    weatherSuitabilityLabel: 'Entorno',
-    weatherSuitabilityValues: {
-      cualquiera: 'Exterior o interior',
-      exterior: 'Exterior',
-      interior: 'Interior',
-    },
-    weatherTitle: 'Clima en Malpartida',
-    weatherLocation: 'Malpartida de Plasencia',
     weatherTomorrowShort: 'Mañ.',
-    weatherLoading: '…',
-    weatherError: 'Clima n/d',
+    weatherLoading: 'Cargando…',
+    weatherError: 'Clima no disponible',
     weatherRetry: 'Reintentar',
-    weatherWindLabel: 'Viento',
+    weatherTitle: 'Clima en Malpartida de Plasencia',
     weatherConditions: {
       clear: 'Despejado',
       'partly-cloudy': 'Parcialmente nuboso',
@@ -148,84 +134,99 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
       storm: 'Tormenta',
       unknown: 'Variable',
     },
-    favoritesTitle: 'Tus favoritos guardados',
-    favoritesSubtitle: 'Se conservan en este navegador mediante localStorage.',
-    favoritesEmptyTitle: 'Aún no tienes favoritos guardados',
-    favoritesEmptyBody:
-      'Pulsa el corazón en cualquier tarjeta de los 4 bloques para tenerla a mano aquí.',
-    recommenderTitle: 'Recomendador rápido',
-    recommenderSubtitle: 'Elige hasta tres criterios sencillos para obtener ideas de visita.',
-    recommenderBlockLabel: 'Bloque',
-    recommenderAllBlocksOption: 'Cualquier bloque',
-    recommenderDurationLabel: 'Tiempo disponible',
-    recommenderAnyDurationOption: 'Cualquier duración',
-    recommenderWeatherLabel: 'Preferencia de entorno',
-    recommenderAnyWeatherOption: 'Indiferente',
-    recommenderReset: 'Limpiar filtros',
-    recommenderExactTitle: 'Sugerencias para tu plan',
-    recommenderFallbackNote:
-      'No hay coincidencia exacta con todos los filtros; mostramos las opciones más cercanas.',
-    recommenderEmpty: 'No hay sugerencias disponibles para esta combinación.',
-    footerNote: 'Guía HORECA Chinata · Base MVP estática lista para Netlify',
-    footerProvisionalDisclaimer:
-      'Datos, logos e imágenes provisionales del prototipo inicial (pendientes de validación en specs/02-datos-horeca.md).',
+    pointsOfInterestTitle: '📍 Puntos de interés',
+    queHacerIntro: 'Descubre las mejores actividades al aire libre, empresas locales y patrimonio cultural.',
+    comerIntro:
+      'Disfruta de la gastronomía local en los restaurantes, bares, cafeterías y pubs de Malpartida de Plasencia y alrededores.',
+    dormirIntro:
+      'Encuentra tu alojamiento ideal en Malpartida de Plasencia y entorno de Monfragüe.',
+    comerSectionTitle: 'Restaurantes, bares y pubs',
+    dormirSectionTitle: 'Alojamientos turísticos',
+    queHacerSectionTitle: 'Explorar qué hacer',
+    queHacerCompaniesTitle: 'Turismo activo y centros hípicos',
+    queHacerActivitiesTitle: 'Rutas, naturaleza y patrimonio',
+    filterAll: 'Todos',
+    queHacerFilters: {
+      all: 'Todos',
+      turismoActivo: 'Turismo Activo',
+      centrosHipicos: 'Centros Hípicos',
+      rutasNaturaleza: 'Rutas y Naturaleza',
+      patrimonioCultura: 'Patrimonio y Cultura',
+    },
+    comerFilters: {
+      all: 'Todos',
+      desayuno: 'Desayuno/Cafetería',
+      restaurante: 'Restaurante',
+      bar: 'Bar/Cafetería',
+      pub: 'Pub',
+    },
+    dormirFilters: {
+      all: 'Todos',
+      casaRural: 'Casa Rural',
+      hotelHostal: 'Hotel / Hostal',
+      campingCaravanas: 'Camping / Caravanas',
+      parking: 'Parking',
+      wifi: 'WiFi',
+      pool: 'Piscina',
+    },
+    badgeLabels: {
+      parking: 'Parking',
+      wifi: 'WiFi',
+      pool: 'Piscina',
+    },
+    pendingVerificationBadge: 'Datos pendientes de verificación',
+    actionDirections: 'Cómo llegar',
+    actionViewRoute: 'Ver ruta',
+    actionCall: 'Llamar',
+    actionWeb: 'Web',
+    favoritesTitle: '❤️ Mis favoritos',
+    favoritesEmpty:
+      'No tienes favoritos guardados. Añade lugares desde ¿Qué hacer?, ¿Dónde comer y beber? o ¿Dónde dormir?.',
+    recommenderButton: '🤖 Recomendador inteligente',
+    recommenderModalTitle: '🤔 ¿Qué te apetece hacer?',
+    recommenderActivityLabel: '🌿 Tipo de actividad',
+    recommenderTimeLabel: '⏱️ Tiempo disponible',
+    recommenderEffortLabel: '💪 Esfuerzo físico',
+    recommenderClose: 'Cerrar',
+    recommenderSubmit: 'Recomendarme',
+    recommenderResultsTitle: '🌟 Te recomendamos:',
+    recommenderClickHint: '🔍 Pulsa para abrir en la guía',
+    recommenderActivities: {
+      naturaleza: '🌳 Naturaleza y senderismo',
+      aves: '🦅 Avistamiento de aves',
+      cultura: '🏛️ Cultura y patrimonio',
+      bici: '🚵 Rutas en bici',
+      agua: '🛶 Piragüismo',
+    },
+    recommenderTimes: {
+      corto: '⬇️ Menos de 2 horas',
+      medio: '🔄 Entre 2 y 5 horas',
+      largo: '⬆️ Más de 5 horas',
+    },
+    recommenderEfforts: {
+      bajo: '🌿 Bajo (paseo tranquilo)',
+      medio: '⚡ Medio (algo de desnivel)',
+      alto: '⛰️ Alto (montaña o larga distancia)',
+    },
+    footerDisclaimer: 'Guía HORECA Chinata · Inventario y recursos locales en validación (specs/02-datos-horeca.md)',
   },
   en: {
-    welcomeTitle: 'HORECA CHINATA GUIDE',
-    welcomeSubtitle: 'MALPARTIDA DE PLASENCIA',
     selectLanguagePrompt: 'Select your language',
-    welcomeProvisionalNote: 'Initial prototype · Provisional data and images',
-    brandTitle: 'Guía HORECA Chinata',
-    brandSubtitle: 'Malpartida de Plasencia',
-    provisionalBanner:
-      'Initial prototype: displayed listings, details, and images are provisional pending later validation.',
-    skipToContent: 'Skip to main content',
-    languageSelectorLabel: 'Select language',
+    brandTitle: 'HORECA Chinata Guide',
     changeLanguageLabel: 'Change language',
-    shareLabel: 'Share guide',
+    shareLabel: 'Share',
     shareCopied: 'Link copied',
-    navAllBlocks: 'All sections',
-    navFavorites: 'Favorites',
-    navRecommender: 'Recommender',
-    heroEyebrow: 'Interactive local guide',
+    favoritesLabel: 'Favorites',
     heroTitle: 'Discover Malpartida de Plasencia',
-    heroDescription:
-      'Browse the four local sections, check live weather, save favorites on your device, and get quick visit ideas.',
-    backButton: '← Back',
+    heroSubtitle: 'Your complete guide to gastronomy, accommodation and experiences',
+    backButton: 'Back',
     readAloud: 'Read',
     stopReading: 'Stop',
-    filterSectionTitle: 'BROWSE CATEGORIES',
-    filterAllCategories: 'All',
-    actionDirections: 'Directions',
-    actionCall: 'Call',
-    actionWeb: 'Web',
-    provisionalActionFeedback: 'Provisional demo action (verified data in phase 02).',
-    provisionalBadge: 'Provisional',
-    viewDetails: 'View details',
-    closeModal: 'Close',
-    addFavorite: 'Save to favorites',
-    removeFavorite: 'Remove from favorites',
-    zoneLabel: 'Area',
-    scheduleLabel: 'Schedule note',
-    durationLabel: 'Estimated duration',
-    durationValues: {
-      corta: 'Under 2 hours',
-      media: '2 to 4 hours',
-      completa: 'Half day / overnight',
-    },
-    weatherSuitabilityLabel: 'Setting',
-    weatherSuitabilityValues: {
-      cualquiera: 'Indoor or outdoor',
-      exterior: 'Outdoor',
-      interior: 'Indoor',
-    },
-    weatherTitle: 'Weather in Malpartida',
-    weatherLocation: 'Malpartida de Plasencia',
     weatherTomorrowShort: 'Tom.',
-    weatherLoading: '…',
-    weatherError: 'Weather n/a',
+    weatherLoading: 'Loading…',
+    weatherError: 'Weather unavailable',
     weatherRetry: 'Retry',
-    weatherWindLabel: 'Wind',
+    weatherTitle: 'Weather in Malpartida de Plasencia',
     weatherConditions: {
       clear: 'Clear sky',
       'partly-cloudy': 'Partly cloudy',
@@ -234,84 +235,98 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
       storm: 'Thunderstorm',
       unknown: 'Variable',
     },
-    favoritesTitle: 'Saved favorites',
-    favoritesSubtitle: 'Stored locally in this browser via localStorage.',
-    favoritesEmptyTitle: 'No favorites saved yet',
-    favoritesEmptyBody:
-      'Tap the heart icon on any card across the 4 sections to keep it handy here.',
-    recommenderTitle: 'Quick recommender',
-    recommenderSubtitle: 'Pick up to three simple preferences to get tailored visit ideas.',
-    recommenderBlockLabel: 'Section',
-    recommenderAllBlocksOption: 'Any section',
-    recommenderDurationLabel: 'Available time',
-    recommenderAnyDurationOption: 'Any duration',
-    recommenderWeatherLabel: 'Setting preference',
-    recommenderAnyWeatherOption: 'Any setting',
-    recommenderReset: 'Reset filters',
-    recommenderExactTitle: 'Suggestions for your plan',
-    recommenderFallbackNote:
-      'No exact match for all filters; showing the closest available options.',
-    recommenderEmpty: 'No suggestions available for this combination.',
-    footerNote: 'HORECA Chinata Guide · Static MVP ready for Netlify',
-    footerProvisionalDisclaimer:
-      'Provisional prototype data, logos, and images (pending verified data in specs/02-datos-horeca.md).',
+    pointsOfInterestTitle: '📍 Points of interest',
+    queHacerIntro: 'Discover the best outdoor activities, local operators and cultural heritage.',
+    comerIntro:
+      'Enjoy local gastronomy in the restaurants, bars, cafés and pubs of Malpartida de Plasencia and surroundings.',
+    dormirIntro: 'Find your ideal accommodation in Malpartida de Plasencia and the Monfragüe area.',
+    comerSectionTitle: 'Restaurants, bars and pubs',
+    dormirSectionTitle: 'Tourist accommodation',
+    queHacerSectionTitle: 'Explore what to do',
+    queHacerCompaniesTitle: 'Active tourism & equestrian centers',
+    queHacerActivitiesTitle: 'Trails, nature & heritage',
+    filterAll: 'All',
+    queHacerFilters: {
+      all: 'All',
+      turismoActivo: 'Active Tourism',
+      centrosHipicos: 'Equestrian Centers',
+      rutasNaturaleza: 'Trails & Nature',
+      patrimonioCultura: 'Heritage & Culture',
+    },
+    comerFilters: {
+      all: 'All',
+      desayuno: 'Breakfast/Café',
+      restaurante: 'Restaurant',
+      bar: 'Bar/Café',
+      pub: 'Pub',
+    },
+    dormirFilters: {
+      all: 'All',
+      casaRural: 'Rural House',
+      hotelHostal: 'Hotel / Hostel',
+      campingCaravanas: 'Campsite / Caravans',
+      parking: 'Parking',
+      wifi: 'WiFi',
+      pool: 'Pool',
+    },
+    badgeLabels: {
+      parking: 'Parking',
+      wifi: 'WiFi',
+      pool: 'Pool',
+    },
+    pendingVerificationBadge: 'Details pending verification',
+    actionDirections: 'Directions',
+    actionViewRoute: 'View route',
+    actionCall: 'Call',
+    actionWeb: 'Website',
+    favoritesTitle: '❤️ My favorites',
+    favoritesEmpty:
+      'You have no saved favorites. Add places from What to do?, Where to eat & drink? or Where to stay?.',
+    recommenderButton: '🤖 Smart recommender',
+    recommenderModalTitle: '🤔 What do you feel like doing?',
+    recommenderActivityLabel: '🌿 Type of activity',
+    recommenderTimeLabel: '⏱️ Time available',
+    recommenderEffortLabel: '💪 Physical effort',
+    recommenderClose: 'Close',
+    recommenderSubmit: 'Recommend me',
+    recommenderResultsTitle: '🌟 We recommend:',
+    recommenderClickHint: '🔍 Click to open in guide',
+    recommenderActivities: {
+      naturaleza: '🌳 Nature and hiking',
+      aves: '🦅 Birdwatching',
+      cultura: '🏛️ Culture and heritage',
+      bici: '🚵 Cycling routes',
+      agua: '🛶 Canoeing',
+    },
+    recommenderTimes: {
+      corto: '⬇️ Less than 2 hours',
+      medio: '🔄 Between 2 and 5 hours',
+      largo: '⬆️ More than 5 hours',
+    },
+    recommenderEfforts: {
+      bajo: '🌿 Low (easy walk)',
+      medio: '⚡ Medium (some slope)',
+      alto: '⛰️ High (mountain or long distance)',
+    },
+    footerDisclaimer: 'HORECA Chinata Guide · Local inventory & assets pending validation (specs/02-datos-horeca.md)',
   },
   fr: {
-    welcomeTitle: 'GUIDE HORECA CHINATA',
-    welcomeSubtitle: 'MALPARTIDA DE PLASENCIA',
     selectLanguagePrompt: 'Select your language',
-    welcomeProvisionalNote: 'Prototype initial · Données et images provisoires',
-    brandTitle: 'Guía HORECA Chinata',
-    brandSubtitle: 'Malpartida de Plasencia',
-    provisionalBanner:
-      'Prototype initial : les données, fiches et images affichées sont provisoires jusqu’à validation ultérieure.',
-    skipToContent: 'Aller au contenu principal',
-    languageSelectorLabel: 'Choisir la langue',
+    brandTitle: 'Guide HORECA Chinata',
     changeLanguageLabel: 'Changer de langue',
-    shareLabel: 'Partager le guide',
+    shareLabel: 'Partager',
     shareCopied: 'Lien copié',
-    navAllBlocks: 'Tous les blocs',
-    navFavorites: 'Favoris',
-    navRecommender: 'Recommandation',
-    heroEyebrow: 'Guide local interactif',
+    favoritesLabel: 'Favoris',
     heroTitle: 'Découvrez Malpartida de Plasencia',
-    heroDescription:
-      'Parcourez les quatre blocs de la commune, consultez la météo, enregistrez vos favoris et obtenez des suggestions.',
-    backButton: '← Retour',
+    heroSubtitle: "Votre guide complet de la gastronomie, de l'hébergement et des expériences",
+    backButton: 'Retour',
     readAloud: 'Lire',
     stopReading: 'Arrêter',
-    filterSectionTitle: 'EXPLORER LES CATÉGORIES',
-    filterAllCategories: 'Toutes',
-    actionDirections: 'Itinéraire',
-    actionCall: 'Appeler',
-    actionWeb: 'Web',
-    provisionalActionFeedback: 'Action de démonstration provisoire (données vérifiées en phase 02).',
-    provisionalBadge: 'Provisoire',
-    viewDetails: 'Voir la fiche',
-    closeModal: 'Fermer',
-    addFavorite: 'Ajouter aux favoris',
-    removeFavorite: 'Retirer des favoris',
-    zoneLabel: 'Zone',
-    scheduleLabel: 'Horaires indicatifs',
-    durationLabel: 'Durée estimée',
-    durationValues: {
-      corta: 'Moins de 2 h',
-      media: '2 à 4 h',
-      completa: 'Demi-journée / nuit',
-    },
-    weatherSuitabilityLabel: 'Cadre',
-    weatherSuitabilityValues: {
-      cualquiera: 'Extérieur ou intérieur',
-      exterior: 'Extérieur',
-      interior: 'Intérieur',
-    },
-    weatherTitle: 'Météo à Malpartida',
-    weatherLocation: 'Malpartida de Plasencia',
     weatherTomorrowShort: 'Dem.',
-    weatherLoading: '…',
-    weatherError: 'Météo n/d',
+    weatherLoading: 'Chargement…',
+    weatherError: 'Météo indisponible',
     weatherRetry: 'Réessayer',
-    weatherWindLabel: 'Vent',
+    weatherTitle: 'Météo à Malpartida de Plasencia',
     weatherConditions: {
       clear: 'Ciel dégagé',
       'partly-cloudy': 'Partiellement nuageux',
@@ -320,84 +335,100 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
       storm: 'Orage',
       unknown: 'Variable',
     },
-    favoritesTitle: 'Vos favoris enregistrés',
-    favoritesSubtitle: 'Conservés localement dans ce navigateur via localStorage.',
-    favoritesEmptyTitle: 'Aucun favori enregistré',
-    favoritesEmptyBody:
-      'Cliquez sur le cœur de n’importe quelle fiche des 4 blocs pour la retrouver ici.',
-    recommenderTitle: 'Recommandation rapide',
-    recommenderSubtitle: 'Choisissez jusqu’à trois critères simples pour obtenir des idées.',
-    recommenderBlockLabel: 'Bloc',
-    recommenderAllBlocksOption: 'Tous les blocs',
-    recommenderDurationLabel: 'Temps disponible',
-    recommenderAnyDurationOption: 'Toute durée',
-    recommenderWeatherLabel: 'Cadre souhaité',
-    recommenderAnyWeatherOption: 'Indifférent',
-    recommenderReset: 'Réinitialiser',
-    recommenderExactTitle: 'Suggestions pour votre visite',
-    recommenderFallbackNote:
-      'Aucune correspondance exacte ; voici les options les plus proches.',
-    recommenderEmpty: 'Aucune suggestion disponible pour cette combinaison.',
-    footerNote: 'Guide HORECA Chinata · Base MVP statique prête pour Netlify',
-    footerProvisionalDisclaimer:
-      'Données, logos et images provisoires du prototype initial (validation prévue dans specs/02-datos-horeca.md).',
+    pointsOfInterestTitle: "📍 Points d'intérêt",
+    queHacerIntro:
+      'Découvrez les meilleures activités de plein air, les prestataires locaux et le patrimoine culturel.',
+    comerIntro:
+      'Dégustez la gastronomie locale dans les restaurants, bars, cafés et pubs de Malpartida de Plasencia et environs.',
+    dormirIntro:
+      'Trouvez votre hébergement idéal à Malpartida de Plasencia et autour de Monfragüe.',
+    comerSectionTitle: 'Restaurants, bars et pubs',
+    dormirSectionTitle: 'Hébergements touristiques',
+    queHacerSectionTitle: 'Explorer les activités',
+    queHacerCompaniesTitle: 'Tourisme actif et centres équestres',
+    queHacerActivitiesTitle: 'Sentiers, nature et patrimoine',
+    filterAll: 'Tous',
+    queHacerFilters: {
+      all: 'Tous',
+      turismoActivo: 'Tourisme Actif',
+      centrosHipicos: 'Centres Équestres',
+      rutasNaturaleza: 'Sentiers et Nature',
+      patrimonioCultura: 'Patrimoine et Culture',
+    },
+    comerFilters: {
+      all: 'Tous',
+      desayuno: 'Petit-déjeuner/Café',
+      restaurante: 'Restaurant',
+      bar: 'Bar/Café',
+      pub: 'Pub',
+    },
+    dormirFilters: {
+      all: 'Tous',
+      casaRural: 'Gîte Rural',
+      hotelHostal: 'Hôtel / Auberge',
+      campingCaravanas: 'Camping / Caravanes',
+      parking: 'Parking',
+      wifi: 'WiFi',
+      pool: 'Piscine',
+    },
+    badgeLabels: {
+      parking: 'Parking',
+      wifi: 'WiFi',
+      pool: 'Piscine',
+    },
+    pendingVerificationBadge: 'Données en attente de validation',
+    actionDirections: 'Itinéraire',
+    actionViewRoute: "Voir l'itinéraire",
+    actionCall: 'Appeler',
+    actionWeb: 'Site web',
+    favoritesTitle: '❤️ Mes favoris',
+    favoritesEmpty:
+      "Vous n'avez aucun favori enregistré. Ajoutez des lieux depuis Que faire ?, Où manger ? ou Où dormir ?.",
+    recommenderButton: '🤖 Recommandateur intelligent',
+    recommenderModalTitle: "🤔 Qu'avez-vous envie de faire ?",
+    recommenderActivityLabel: "🌿 Type d'activité",
+    recommenderTimeLabel: '⏱️ Temps disponible',
+    recommenderEffortLabel: '💪 Effort physique',
+    recommenderClose: 'Fermer',
+    recommenderSubmit: 'Recommandez-moi',
+    recommenderResultsTitle: '🌟 Nous vous recommandons :',
+    recommenderClickHint: '🔍 Cliquez pour ouvrir dans le guide',
+    recommenderActivities: {
+      naturaleza: '🌳 Nature et randonnée',
+      aves: '🦅 Observation des oiseaux',
+      cultura: '🏛️ Culture et patrimoine',
+      bici: '🚵 Itinéraires à vélo',
+      agua: '🛶 Canoë',
+    },
+    recommenderTimes: {
+      corto: '⬇️ Moins de 2 heures',
+      medio: '🔄 Entre 2 et 5 heures',
+      largo: '⬆️ Plus de 5 heures',
+    },
+    recommenderEfforts: {
+      bajo: '🌿 Faible (promenade tranquille)',
+      medio: '⚡ Moyen (un peu de dénivelé)',
+      alto: '⛰️ Élevé (montagne ou longue distance)',
+    },
+    footerDisclaimer: 'Guide HORECA Chinata · Inventaire et ressources locales en cours de validation (specs/02-datos-horeca.md)',
   },
   pt: {
-    welcomeTitle: 'GUIA HORECA CHINATA',
-    welcomeSubtitle: 'MALPARTIDA DE PLASENCIA',
     selectLanguagePrompt: 'Select your language',
-    welcomeProvisionalNote: 'Protótipo inicial · Dados e imagens provisórios',
-    brandTitle: 'Guía HORECA Chinata',
-    brandSubtitle: 'Malpartida de Plasencia',
-    provisionalBanner:
-      'Protótipo inicial: os dados, fichas e imagens apresentados são provisórios até validação posterior.',
-    skipToContent: 'Ir para o conteúdo principal',
-    languageSelectorLabel: 'Selecionar idioma',
+    brandTitle: 'Guia HORECA Chinata',
     changeLanguageLabel: 'Mudar idioma',
-    shareLabel: 'Partilhar guia',
+    shareLabel: 'Partilhar',
     shareCopied: 'Ligação copiada',
-    navAllBlocks: 'Todos os blocos',
-    navFavorites: 'Favoritos',
-    navRecommender: 'Recomendador',
-    heroEyebrow: 'Guia local interativo',
+    favoritesLabel: 'Favoritos',
     heroTitle: 'Descubra Malpartida de Plasencia',
-    heroDescription:
-      'Explore os quatro blocos da localidade, consulte o tempo, guarde favoritos e obtenha sugestões rápidas.',
-    backButton: '← Voltar',
+    heroSubtitle: 'O seu guia completo de gastronomia, alojamento e experiências',
+    backButton: 'Voltar',
     readAloud: 'Ler',
     stopReading: 'Parar',
-    filterSectionTitle: 'EXPLORAR CATEGORIAS',
-    filterAllCategories: 'Todas',
-    actionDirections: 'Como chegar',
-    actionCall: 'Ligar',
-    actionWeb: 'Web',
-    provisionalActionFeedback: 'Ação provisória de demonstração (dados reais na fase 02).',
-    provisionalBadge: 'Provisório',
-    viewDetails: 'Ver ficha',
-    closeModal: 'Fechar',
-    addFavorite: 'Guardar nos favoritos',
-    removeFavorite: 'Remover dos favoritos',
-    zoneLabel: 'Zona',
-    scheduleLabel: 'Referência horária',
-    durationLabel: 'Duração estimada',
-    durationValues: {
-      corta: 'Menos de 2 h',
-      media: '2 a 4 h',
-      completa: 'Meio dia / noite',
-    },
-    weatherSuitabilityLabel: 'Ambiente',
-    weatherSuitabilityValues: {
-      cualquiera: 'Exterior ou interior',
-      exterior: 'Exterior',
-      interior: 'Interior',
-    },
-    weatherTitle: 'Tempo em Malpartida',
-    weatherLocation: 'Malpartida de Plasencia',
     weatherTomorrowShort: 'Amanhã',
-    weatherLoading: '…',
-    weatherError: 'Tempo n/d',
+    weatherLoading: 'A carregar…',
+    weatherError: 'Tempo indisponível',
     weatherRetry: 'Tentar novamente',
-    weatherWindLabel: 'Vento',
+    weatherTitle: 'Tempo em Malpartida de Plasencia',
     weatherConditions: {
       clear: 'Céu limpo',
       'partly-cloudy': 'Parcialmente nublado',
@@ -406,27 +437,82 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
       storm: 'Trovoada',
       unknown: 'Variável',
     },
-    favoritesTitle: 'Os seus favoritos guardados',
-    favoritesSubtitle: 'Guardados localmente neste navegador através de localStorage.',
-    favoritesEmptyTitle: 'Ainda não tem favoritos guardados',
-    favoritesEmptyBody:
-      'Clique no coração em qualquer ficha dos 4 blocos para a ter sempre à mão.',
-    recommenderTitle: 'Recomendador rápido',
-    recommenderSubtitle: 'Escolha até três critérios simples para receber sugestões.',
-    recommenderBlockLabel: 'Bloco',
-    recommenderAllBlocksOption: 'Qualquer bloco',
-    recommenderDurationLabel: 'Tempo disponível',
-    recommenderAnyDurationOption: 'Qualquer duração',
-    recommenderWeatherLabel: 'Preferência de ambiente',
-    recommenderAnyWeatherOption: 'Indiferente',
-    recommenderReset: 'Limpar filtros',
-    recommenderExactTitle: 'Sugestões para o seu plano',
-    recommenderFallbackNote:
-      'Sem correspondência exata para todos os filtros; mostramos as opções mais próximas.',
-    recommenderEmpty: 'Não existem sugestões disponíveis para esta combinação.',
-    footerNote: 'Guia HORECA Chinata · Base MVP estática pronta para Netlify',
-    footerProvisionalDisclaimer:
-      'Dados, logótipos e imagens provisórios do protótipo inicial (pendentes de validação em specs/02-datos-horeca.md).',
+    pointsOfInterestTitle: '📍 Pontos de interesse',
+    queHacerIntro:
+      'Descubra as melhores atividades ao ar livre, empresas locais e património cultural.',
+    comerIntro:
+      'Desfrute da gastronomia local nos restaurantes, bares, cafés e pubs de Malpartida de Plasencia e arredores.',
+    dormirIntro:
+      'Encontre o seu alojamento ideal em Malpartida de Plasencia e na região de Monfragüe.',
+    comerSectionTitle: 'Restaurantes, bares e pubs',
+    dormirSectionTitle: 'Alojamentos turísticos',
+    queHacerSectionTitle: 'Explorar o que fazer',
+    queHacerCompaniesTitle: 'Turismo ativo e centros hípicos',
+    queHacerActivitiesTitle: 'Percursos, natureza e património',
+    filterAll: 'Todos',
+    queHacerFilters: {
+      all: 'Todos',
+      turismoActivo: 'Turismo Ativo',
+      centrosHipicos: 'Centros Hípicos',
+      rutasNaturaleza: 'Percursos e Natureza',
+      patrimonioCultura: 'Património e Cultura',
+    },
+    comerFilters: {
+      all: 'Todos',
+      desayuno: 'Pequeno-almoço/Café',
+      restaurante: 'Restaurante',
+      bar: 'Bar/Café',
+      pub: 'Pub',
+    },
+    dormirFilters: {
+      all: 'Todos',
+      casaRural: 'Casa Rural',
+      hotelHostal: 'Hotel / Hostal',
+      campingCaravanas: 'Camping / Caravanas',
+      parking: 'Estacionamento',
+      wifi: 'WiFi',
+      pool: 'Piscina',
+    },
+    badgeLabels: {
+      parking: 'Estacionamento',
+      wifi: 'WiFi',
+      pool: 'Piscina',
+    },
+    pendingVerificationBadge: 'Dados pendentes de verificação',
+    actionDirections: 'Como chegar',
+    actionViewRoute: 'Ver rota',
+    actionCall: 'Ligar',
+    actionWeb: 'Site',
+    favoritesTitle: '❤️ Os meus favoritos',
+    favoritesEmpty:
+      'Não tem favoritos guardados. Adicione locais em O que fazer?, Onde comer e beber? ou Onde dormir?.',
+    recommenderButton: '🤖 Recomendador inteligente',
+    recommenderModalTitle: '🤔 O que lhe apetece fazer?',
+    recommenderActivityLabel: '🌿 Tipo de atividade',
+    recommenderTimeLabel: '⏱️ Tempo disponível',
+    recommenderEffortLabel: '💪 Esforço físico',
+    recommenderClose: 'Fechar',
+    recommenderSubmit: 'Recomendar-me',
+    recommenderResultsTitle: '🌟 Recomendamos:',
+    recommenderClickHint: '🔍 Clique para abrir no guia',
+    recommenderActivities: {
+      naturaleza: '🌳 Natureza e caminhadas',
+      aves: '🦅 Observação de aves',
+      cultura: '🏛️ Cultura e património',
+      bici: '🚵 Rotas de bicicleta',
+      agua: '🛶 Canoagem',
+    },
+    recommenderTimes: {
+      corto: '⬇️ Menos de 2 horas',
+      medio: '🔄 Entre 2 e 5 horas',
+      largo: '⬆️ Mais de 5 horas',
+    },
+    recommenderEfforts: {
+      bajo: '🌿 Baixo (passeio tranquilo)',
+      medio: '⚡ Médio (algum desnível)',
+      alto: '⛰️ Alto (montanha ou longa distância)',
+    },
+    footerDisclaimer: 'Guia HORECA Chinata · Inventário e recursos locais em validação (specs/02-datos-horeca.md)',
   },
 };
 

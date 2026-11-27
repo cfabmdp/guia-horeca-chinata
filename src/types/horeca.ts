@@ -6,56 +6,91 @@ export type BlockId =
   | 'donde-comer-y-beber'
   | 'donde-dormir';
 
-export type DurationOption = 'corta' | 'media' | 'completa';
-
-export type WeatherSuitability = 'cualquiera' | 'exterior' | 'interior';
-
 export type LocalizedText = Record<LanguageCode, string>;
-
-export type LocalizedTags = Record<LanguageCode, readonly string[]>;
-
-export type BadgeTone = 'category' | 'parking' | 'wifi' | 'pool' | 'accent';
-
-export interface ItemBadge {
-  readonly tone: BadgeTone;
-  readonly label: LocalizedText;
-}
-
-export interface ProvisionalActions {
-  readonly mapQuery: string;
-  readonly phoneDisplay?: string;
-  readonly webUrl?: string;
-}
 
 export interface BlockDefinition {
   readonly id: BlockId;
   readonly colorHex: string;
-  readonly headerColorHex: string;
   readonly title: LocalizedText;
   readonly subtitle: LocalizedText;
-  readonly badge: LocalizedText;
 }
 
-export interface GuideItem {
+export interface SlideItem {
   readonly id: string;
-  readonly blockId: BlockId;
-  /** Todos los elementos del prototipo inicial son provisionales hasta validar specs/02-datos-horeca.md. */
-  readonly isProvisional: true;
+  readonly imagePath: string;
+  readonly title: LocalizedText;
+  readonly description: LocalizedText;
+}
+
+export interface PointOfInterest {
+  readonly id: string;
+  readonly icon: string;
+  readonly name: LocalizedText;
+  readonly lat?: number;
+  readonly lng?: number;
+  readonly mapUrl?: string;
+}
+
+export interface ActivityLinkItem {
+  readonly label: LocalizedText;
+  readonly detail?: LocalizedText;
+  readonly lat?: number;
+  readonly lng?: number;
+  readonly externalUrl?: string;
+}
+
+export interface ActivitySubSection {
+  readonly title: LocalizedText;
+  readonly summary?: LocalizedText;
+  readonly bullets?: Record<LanguageCode, readonly string[]>;
+  readonly links?: readonly ActivityLinkItem[];
+}
+
+export interface ActivityBlock {
+  readonly id: string;
+  readonly categoryKey: 'rutas-naturaleza' | 'patrimonio-cultura';
+  readonly imagePath: string;
+  readonly title: LocalizedText;
+  readonly sub1: ActivitySubSection;
+  readonly sub2: ActivitySubSection;
+}
+
+export type EntityBadgeTone =
+  | 'restaurante'
+  | 'desayuno'
+  | 'bar'
+  | 'pub'
+  | 'alojamiento'
+  | 'turismo-activo'
+  | 'centro-hipico';
+
+export interface EntityServices {
+  readonly parking?: boolean;
+  readonly wifi?: boolean;
+  readonly pool?: boolean;
+}
+
+export interface EntityCardItem {
+  readonly id: string;
+  readonly blockId: 'que-hacer' | 'donde-comer-y-beber' | 'donde-dormir';
+  readonly name: string;
   readonly categoryKey: string;
   readonly categoryLabel: LocalizedText;
-  readonly title: LocalizedText;
-  readonly summary: LocalizedText;
+  readonly badgeTone: EntityBadgeTone;
   readonly description: LocalizedText;
-  readonly zone: LocalizedText;
-  readonly scheduleNote: LocalizedText;
   readonly imagePath: string;
-  readonly imageAlt: LocalizedText;
-  readonly duration: DurationOption;
-  readonly weatherSuitability: WeatherSuitability;
-  readonly badges: readonly ItemBadge[];
-  readonly tags: LocalizedTags;
-  readonly actions: ProvisionalActions;
+  readonly services?: EntityServices;
+  readonly lat?: number;
+  readonly lng?: number;
+  readonly phone?: string;
+  readonly webUrl?: string;
+  /** True cuando el contacto/coordenadas/servicios están pendientes de validar en specs/02-datos-horeca.md. */
+  readonly isPendingVerification: boolean;
 }
+
+export type RecommenderActivityType = 'naturaleza' | 'aves' | 'cultura' | 'bici' | 'agua';
+export type RecommenderTimeOption = 'corto' | 'medio' | 'largo';
+export type RecommenderEffortOption = 'bajo' | 'medio' | 'alto';
 
 export type WeatherConditionKey =
   | 'clear'

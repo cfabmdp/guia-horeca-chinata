@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#312e81" />
+  <circle cx="240" cy="210" r="90" fill="#a855f7" opacity="0.35" />
+  <circle cx="560" cy="240" r="110" fill="#ec4899" opacity="0.3" />
+  <rect x="310" y="210" width="180" height="150" rx="22" fill="#e0e7ff" opacity="0.85" />
+  <text x="40" y="56" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#e0e7ff">PROVISIONAL · PUB Y OCIO NOCTURNO</text>
+</svg>

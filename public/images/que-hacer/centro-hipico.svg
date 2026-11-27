@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#fef3c7" />
+  <path d="M0 370 Q260 300 520 350 T800 320 L800 500 L0 500 Z" fill="#78350f" opacity="0.85" />
+  <path d="M230 350 L280 230 L345 215 L370 250 L330 275 L350 350 Z" fill="#92400e" />
+  <circle cx="620" cy="120" r="44" fill="#f59e0b" opacity="0.7" />
+  <text x="40" y="56" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#78350f">PROVISIONAL · CENTRO HÍPICO</text>
+</svg>

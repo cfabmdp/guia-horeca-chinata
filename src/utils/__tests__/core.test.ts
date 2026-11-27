@@ -1,29 +1,55 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { getUiCopy, isSupportedLanguage, SUPPORTED_LANGUAGES } from '../../data/i18n.ts';
-import { GUIDE_BLOCKS, PROVISIONAL_GUIDE_ITEMS } from '../../data/guideData.ts';
+import {
+  ACCOMMODATION_ITEMS,
+  GUIDE_BLOCKS,
+  HOSPITALITY_ITEMS,
+  QUE_HACER_COMPANIES,
+} from '../../data/guideData.ts';
 import { mapWeatherCodeToCondition, parseOpenMeteoResponse } from '../../data/weather.ts';
 import { FALLBACK_IMAGE_RELATIVE_PATH, resolvePublicAsset } from '../assets.ts';
 import { FAVORITES_STORAGE_KEY, loadFavorites, saveFavorites, toggleFavoriteId } from '../favorites.ts';
-import { recommendItems } from '../recommender.ts';
+import { recommendActivities } from '../recommender.ts';
 
-describe('i18n and guide structure', () => {
-  it('supports exactly es, en, fr, pt with fallback to es', () => {
+describe('i18n and exact sector inventories', () => {
+  it('supports es, en, fr, pt with fallback to es', () => {
     expect(SUPPORTED_LANGUAGES).toEqual(['es', 'en', 'fr', 'pt']);
     expect(isSupportedLanguage('pt')).toBe(true);
     expect(isSupportedLanguage('de')).toBe(false);
-    expect(getUiCopy('fr').navFavorites).toBe('Favoris');
-    expect(getUiCopy('invalid').navFavorites).toBe('Favoritos');
+    expect(getUiCopy('fr').favoritesLabel).toBe('Favoris');
+    expect(getUiCopy('invalid').favoritesLabel).toBe('Favoritos');
   });
 
-  it('defines the exact 4 blocks and marks all items as provisional', () => {
+  it('defines the 4 exact blocks and complete company lists per sector', () => {
     expect(GUIDE_BLOCKS.map((b) => b.title.es)).toEqual([
       'Conoce Malpartida',
       '¿Qué hacer?',
       '¿Dónde comer y beber?',
       '¿Dónde dormir?',
     ]);
-    expect(PROVISIONAL_GUIDE_ITEMS.length).toBeGreaterThanOrEqual(4);
-    expect(PROVISIONAL_GUIDE_ITEMS.every((item) => item.isProvisional)).toBe(true);
+
+    expect(QUE_HACER_COMPANIES.map((c) => c.name)).toEqual([
+      'En Ruta Rutas por Monfragüe',
+      'Monfragüe Treasure',
+      'Naturlingua',
+      'Centro Hípico La Luz',
+      'Equitación San Cristóbal',
+    ]);
+
+    expect(HOSPITALITY_ITEMS).toHaveLength(16);
+    expect(ACCOMMODATION_ITEMS).toHaveLength(16);
+
+    // Las fichas pendientes de verificación no inventan teléfono, web ni coordenadas
+    const pendingEntries = [...QUE_HACER_COMPANIES, ...HOSPITALITY_ITEMS, ...ACCOMMODATION_ITEMS].filter(
+      (item) => item.isPendingVerification
+    );
+    expect(pendingEntries.length).toBeGreaterThan(0);
+    for (const entry of pendingEntries) {
+      expect(entry.phone).toBeUndefined();
+      expect(entry.webUrl).toBeUndefined();
+      expect(entry.lat).toBeUndefined();
+      expect(entry.lng).toBeUndefined();
+    }
   });
 });
 
@@ -32,8 +58,8 @@ describe('public asset resolution', () => {
     expect(resolvePublicAsset(FALLBACK_IMAGE_RELATIVE_PATH, '/')).toBe(
       '/images/fallback/placeholder.svg'
     );
-    expect(resolvePublicAsset('/images/que-hacer/ruta-cultural.svg', '/horeca/')).toBe(
-      '/horeca/images/que-hacer/ruta-cultural.svg'
+    expect(resolvePublicAsset('/images/que-hacer/turismo-activo.svg', '/horeca/')).toBe(
+      '/horeca/images/que-hacer/turismo-activo.svg'
     );
   });
 });
@@ -44,21 +70,21 @@ describe('favorites storage', () => {
   });
 
   it('saves, loads, toggles and ignores invalid/unknown entries', () => {
-    const validIds = new Set(['cm-casco-historico', 'cb-tapeo-chinato']);
+    const validIds = new Set(['r-antares', 'a-camping-monfrague']);
     window.localStorage.setItem(
       FAVORITES_STORAGE_KEY,
-      JSON.stringify(['cm-casco-historico', 'unknown-id', 123, 'cm-casco-historico'])
+      JSON.stringify(['r-antares', 'unknown-id', 123, 'r-antares'])
     );
 
-    expect(loadFavorites(validIds)).toEqual(['cm-casco-historico']);
+    expect(loadFavorites(validIds)).toEqual(['r-antares']);
 
-    const toggledOn = toggleFavoriteId(['cm-casco-historico'], 'cb-tapeo-chinato');
-    expect(toggledOn).toEqual(['cm-casco-historico', 'cb-tapeo-chinato']);
+    const toggledOn = toggleFavoriteId(['r-antares'], 'a-camping-monfrague');
+    expect(toggledOn).toEqual(['r-antares', 'a-camping-monfrague']);
     expect(saveFavorites(toggledOn)).toBe(true);
-    expect(loadFavorites(validIds)).toEqual(['cm-casco-historico', 'cb-tapeo-chinato']);
+    expect(loadFavorites(validIds)).toEqual(['r-antares', 'a-camping-monfrague']);
 
-    const toggledOff = toggleFavoriteId(toggledOn, 'cm-casco-historico');
-    expect(toggledOff).toEqual(['cb-tapeo-chinato']);
+    const toggledOff = toggleFavoriteId(toggledOn, 'r-antares');
+    expect(toggledOff).toEqual(['a-camping-monfrague']);
   });
 
   it('handles corrupt JSON and unavailable localStorage safely', () => {
@@ -75,22 +101,20 @@ describe('favorites storage', () => {
 });
 
 describe('recommender', () => {
-  it('filters exact matches and falls back cleanly when no exact match exists', () => {
-    const exact = recommendItems(PROVISIONAL_GUIDE_ITEMS, {
-      blockId: 'donde-comer-y-beber',
-      duration: 'corta',
-      weatherPreference: 'exterior',
+  it('returns targeted activity recommendations matching prototype criteria', () => {
+    const birdwatching = recommendActivities({
+      tipoActividad: 'aves',
+      tiempoDisponible: 'medio',
+      esfuerzoFisico: 'bajo',
     });
-    expect(exact.isExactMatch).toBe(true);
-    expect(exact.items.map((i) => i.id)).toContain('cb-tapeo-chinato');
+    expect(birdwatching[0]?.targetActivityId).toBe('act-aves');
 
-    const fallback = recommendItems(PROVISIONAL_GUIDE_ITEMS, {
-      blockId: 'donde-dormir',
-      duration: 'corta',
-      weatherPreference: 'exterior',
+    const longNature = recommendActivities({
+      tipoActividad: 'naturaleza',
+      tiempoDisponible: 'largo',
+      esfuerzoFisico: 'medio',
     });
-    expect(fallback.isExactMatch).toBe(false);
-    expect(fallback.items.length).toBeGreaterThan(0);
+    expect(longNature).toHaveLength(2);
   });
 });
 
