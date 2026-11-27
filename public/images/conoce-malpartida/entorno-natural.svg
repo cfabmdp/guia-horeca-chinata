@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ecfccb" />
+      <stop offset="100%" stop-color="#d9f99d" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#g2)" />
+  <path d="M0 360 Q200 270 420 335 T800 310 L800 500 L0 500 Z" fill="#65a30d" opacity="0.8" />
+  <path d="M0 410 Q260 350 520 400 T800 385 L800 500 L0 500 Z" fill="#4d7c0f" opacity="0.85" />
+  <circle cx="180" cy="235" r="48" fill="#3f6212" opacity="0.85" />
+  <rect x="172" y="275" width="16" height="65" fill="#78350f" />
+  <text x="40" y="56" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#365314">PROVISIONAL · ENTORNO DEHESA</text>
+</svg>

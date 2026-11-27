@@ -1,0 +1,381 @@
+import type { LanguageCode, WeatherConditionKey } from '../types/horeca.ts';
+
+export const SUPPORTED_LANGUAGES: readonly LanguageCode[] = ['es', 'en', 'fr', 'pt'];
+
+export const DEFAULT_LANGUAGE: LanguageCode = 'es';
+
+const LANGUAGE_STORAGE_KEY = 'horeca_chinata_lang_v1';
+
+export const LANGUAGE_META: Record<LanguageCode, { short: string; name: string }> = {
+  es: { short: 'ES', name: 'Español' },
+  en: { short: 'EN', name: 'English' },
+  fr: { short: 'FR', name: 'Français' },
+  pt: { short: 'PT', name: 'Português' },
+};
+
+export interface UiDictionary {
+  readonly brandTitle: string;
+  readonly brandSubtitle: string;
+  readonly provisionalBanner: string;
+  readonly skipToContent: string;
+  readonly languageSelectorLabel: string;
+  readonly navAllBlocks: string;
+  readonly navFavorites: string;
+  readonly navRecommender: string;
+  readonly heroEyebrow: string;
+  readonly heroTitle: string;
+  readonly heroDescription: string;
+  readonly exploreBlocksCta: string;
+  readonly openRecommenderCta: string;
+  readonly provisionalBadge: string;
+  readonly viewDetails: string;
+  readonly closeModal: string;
+  readonly addFavorite: string;
+  readonly removeFavorite: string;
+  readonly zoneLabel: string;
+  readonly scheduleLabel: string;
+  readonly durationLabel: string;
+  readonly durationValues: Record<'corta' | 'media' | 'completa', string>;
+  readonly weatherSuitabilityLabel: string;
+  readonly weatherSuitabilityValues: Record<'cualquiera' | 'exterior' | 'interior', string>;
+  readonly weatherTitle: string;
+  readonly weatherLocation: string;
+  readonly weatherLoading: string;
+  readonly weatherError: string;
+  readonly weatherRetry: string;
+  readonly weatherWindLabel: string;
+  readonly weatherConditions: Record<WeatherConditionKey, string>;
+  readonly favoritesTitle: string;
+  readonly favoritesSubtitle: string;
+  readonly favoritesEmptyTitle: string;
+  readonly favoritesEmptyBody: string;
+  readonly recommenderTitle: string;
+  readonly recommenderSubtitle: string;
+  readonly recommenderBlockLabel: string;
+  readonly recommenderAllBlocksOption: string;
+  readonly recommenderDurationLabel: string;
+  readonly recommenderAnyDurationOption: string;
+  readonly recommenderWeatherLabel: string;
+  readonly recommenderAnyWeatherOption: string;
+  readonly recommenderReset: string;
+  readonly recommenderExactTitle: string;
+  readonly recommenderFallbackNote: string;
+  readonly recommenderEmpty: string;
+  readonly footerNote: string;
+  readonly footerProvisionalDisclaimer: string;
+}
+
+export const UI_COPY: Record<LanguageCode, UiDictionary> = {
+  es: {
+    brandTitle: 'Guía HORECA Chinata',
+    brandSubtitle: 'Malpartida de Plasencia · Prototipo MVP',
+    provisionalBanner:
+      'Prototipo inicial: los datos, fichas e imágenes mostrados son provisionales hasta validación posterior.',
+    skipToContent: 'Saltar al contenido principal',
+    languageSelectorLabel: 'Seleccionar idioma',
+    navAllBlocks: 'Todos los bloques',
+    navFavorites: 'Favoritos',
+    navRecommender: 'Recomendador',
+    heroEyebrow: 'Malpartida de Plasencia y entorno Chinata',
+    heroTitle: 'Descubre qué ver, qué hacer, dónde comer y dónde dormir',
+    heroDescription:
+      'Guía práctica organizada en cuatro bloques para planificar tu visita con información clara, clima local y favoritos guardados en tu dispositivo.',
+    exploreBlocksCta: 'Explorar los 4 bloques',
+    openRecommenderCta: 'Probar recomendador',
+    provisionalBadge: 'Provisional',
+    viewDetails: 'Ver ficha',
+    closeModal: 'Cerrar detalle',
+    addFavorite: 'Guardar en favoritos',
+    removeFavorite: 'Quitar de favoritos',
+    zoneLabel: 'Zona',
+    scheduleLabel: 'Referencia horaria',
+    durationLabel: 'Duración estimada',
+    durationValues: {
+      corta: 'Menos de 2 h',
+      media: '2 a 4 h',
+      completa: 'Media jornada / noche',
+    },
+    weatherSuitabilityLabel: 'Entorno',
+    weatherSuitabilityValues: {
+      cualquiera: 'Exterior o interior',
+      exterior: 'Exterior',
+      interior: 'Interior',
+    },
+    weatherTitle: 'Clima en Malpartida',
+    weatherLocation: 'Malpartida de Plasencia',
+    weatherLoading: 'Consultando el tiempo actual…',
+    weatherError: 'No se pudo cargar el clima ahora mismo. Puedes consultar la guía con normalidad.',
+    weatherRetry: 'Reintentar',
+    weatherWindLabel: 'Viento',
+    weatherConditions: {
+      clear: 'Despejado',
+      'partly-cloudy': 'Parcialmente nuboso',
+      fog: 'Niebla',
+      rain: 'Lluvia',
+      storm: 'Tormenta',
+      unknown: 'Variable',
+    },
+    favoritesTitle: 'Tus favoritos guardados',
+    favoritesSubtitle: 'Se conservan en este navegador mediante localStorage.',
+    favoritesEmptyTitle: 'Aún no tienes favoritos guardados',
+    favoritesEmptyBody:
+      'Pulsa el botón de favorito en cualquier ficha de los 4 bloques para tenerla a mano aquí.',
+    recommenderTitle: 'Recomendador rápido',
+    recommenderSubtitle: 'Elige hasta tres criterios sencillos para obtener ideas de visita.',
+    recommenderBlockLabel: 'Bloque',
+    recommenderAllBlocksOption: 'Cualquier bloque',
+    recommenderDurationLabel: 'Tiempo disponible',
+    recommenderAnyDurationOption: 'Cualquier duración',
+    recommenderWeatherLabel: 'Preferencia de entorno',
+    recommenderAnyWeatherOption: 'Indiferente',
+    recommenderReset: 'Limpiar filtros',
+    recommenderExactTitle: 'Sugerencias para tu plan',
+    recommenderFallbackNote:
+      'No hay coincidencia exacta con todos los filtros; mostramos las opciones más cercanas.',
+    recommenderEmpty: 'No hay sugerencias disponibles para esta combinación.',
+    footerNote: 'Guía HORECA Chinata · Base MVP estática lista para Netlify',
+    footerProvisionalDisclaimer:
+      'Datos e imágenes provisionales del prototipo inicial (pendientes de validación en specs/02-datos-horeca.md).',
+  },
+  en: {
+    brandTitle: 'HORECA Chinata Guide',
+    brandSubtitle: 'Malpartida de Plasencia · MVP Prototype',
+    provisionalBanner:
+      'Initial prototype: displayed listings, details, and images are provisional pending later validation.',
+    skipToContent: 'Skip to main content',
+    languageSelectorLabel: 'Select language',
+    navAllBlocks: 'All sections',
+    navFavorites: 'Favorites',
+    navRecommender: 'Recommender',
+    heroEyebrow: 'Malpartida de Plasencia & Chinata area',
+    heroTitle: 'Discover what to see, what to do, where to eat and where to stay',
+    heroDescription:
+      'Practical guide organized in four sections to plan your visit with clear information, local weather, and favorites saved on your device.',
+    exploreBlocksCta: 'Explore the 4 sections',
+    openRecommenderCta: 'Try recommender',
+    provisionalBadge: 'Provisional',
+    viewDetails: 'View details',
+    closeModal: 'Close details',
+    addFavorite: 'Save to favorites',
+    removeFavorite: 'Remove from favorites',
+    zoneLabel: 'Area',
+    scheduleLabel: 'Schedule note',
+    durationLabel: 'Estimated duration',
+    durationValues: {
+      corta: 'Under 2 hours',
+      media: '2 to 4 hours',
+      completa: 'Half day / overnight',
+    },
+    weatherSuitabilityLabel: 'Setting',
+    weatherSuitabilityValues: {
+      cualquiera: 'Indoor or outdoor',
+      exterior: 'Outdoor',
+      interior: 'Indoor',
+    },
+    weatherTitle: 'Weather in Malpartida',
+    weatherLocation: 'Malpartida de Plasencia',
+    weatherLoading: 'Loading current weather…',
+    weatherError: 'Weather data is unavailable right now. You can continue browsing normally.',
+    weatherRetry: 'Retry',
+    weatherWindLabel: 'Wind',
+    weatherConditions: {
+      clear: 'Clear sky',
+      'partly-cloudy': 'Partly cloudy',
+      fog: 'Fog',
+      rain: 'Rain',
+      storm: 'Thunderstorm',
+      unknown: 'Variable',
+    },
+    favoritesTitle: 'Saved favorites',
+    favoritesSubtitle: 'Stored locally in this browser via localStorage.',
+    favoritesEmptyTitle: 'No favorites saved yet',
+    favoritesEmptyBody:
+      'Tap the favorite button on any card across the 4 sections to keep it handy here.',
+    recommenderTitle: 'Quick recommender',
+    recommenderSubtitle: 'Pick up to three simple preferences to get tailored visit ideas.',
+    recommenderBlockLabel: 'Section',
+    recommenderAllBlocksOption: 'Any section',
+    recommenderDurationLabel: 'Available time',
+    recommenderAnyDurationOption: 'Any duration',
+    recommenderWeatherLabel: 'Setting preference',
+    recommenderAnyWeatherOption: 'Any setting',
+    recommenderReset: 'Reset filters',
+    recommenderExactTitle: 'Suggestions for your plan',
+    recommenderFallbackNote:
+      'No exact match for all filters; showing the closest available options.',
+    recommenderEmpty: 'No suggestions available for this combination.',
+    footerNote: 'HORECA Chinata Guide · Static MVP ready for Netlify',
+    footerProvisionalDisclaimer:
+      'Provisional prototype data and images (pending verified data in specs/02-datos-horeca.md).',
+  },
+  fr: {
+    brandTitle: 'Guide HORECA Chinata',
+    brandSubtitle: 'Malpartida de Plasencia · Prototype MVP',
+    provisionalBanner:
+      'Prototype initial : les données, fiches et images affichées sont provisoires jusqu’à validation ultérieure.',
+    skipToContent: 'Aller au contenu principal',
+    languageSelectorLabel: 'Choisir la langue',
+    navAllBlocks: 'Tous les blocs',
+    navFavorites: 'Favoris',
+    navRecommender: 'Recommandation',
+    heroEyebrow: 'Malpartida de Plasencia et environs de la Chinata',
+    heroTitle: 'Découvrez quoi voir, quoi faire, où manger et où dormir',
+    heroDescription:
+      'Guide pratique structuré en quatre blocs pour préparer votre visite avec une information claire, la météo locale et vos favoris enregistrés.',
+    exploreBlocksCta: 'Explorer les 4 blocs',
+    openRecommenderCta: 'Essayer l’assistant',
+    provisionalBadge: 'Provisoire',
+    viewDetails: 'Voir la fiche',
+    closeModal: 'Fermer la fiche',
+    addFavorite: 'Ajouter aux favoris',
+    removeFavorite: 'Retirer des favoris',
+    zoneLabel: 'Zone',
+    scheduleLabel: 'Horaires indicatifs',
+    durationLabel: 'Durée estimée',
+    durationValues: {
+      corta: 'Moins de 2 h',
+      media: '2 à 4 h',
+      completa: 'Demi-journée / nuit',
+    },
+    weatherSuitabilityLabel: 'Cadre',
+    weatherSuitabilityValues: {
+      cualquiera: 'Extérieur ou intérieur',
+      exterior: 'Extérieur',
+      interior: 'Intérieur',
+    },
+    weatherTitle: 'Météo à Malpartida',
+    weatherLocation: 'Malpartida de Plasencia',
+    weatherLoading: 'Chargement de la météo actuelle…',
+    weatherError: 'Météo indisponible pour le moment. La navigation reste accessible.',
+    weatherRetry: 'Réessayer',
+    weatherWindLabel: 'Vent',
+    weatherConditions: {
+      clear: 'Ciel dégagé',
+      'partly-cloudy': 'Partiellement nuageux',
+      fog: 'Brouillard',
+      rain: 'Pluie',
+      storm: 'Orage',
+      unknown: 'Variable',
+    },
+    favoritesTitle: 'Vos favoris enregistrés',
+    favoritesSubtitle: 'Conservés localement dans ce navigateur via localStorage.',
+    favoritesEmptyTitle: 'Aucun favori enregistré',
+    favoritesEmptyBody:
+      'Cliquez sur le bouton favori de n’importe quelle fiche des 4 blocs pour la retrouver ici.',
+    recommenderTitle: 'Recommandation rapide',
+    recommenderSubtitle: 'Choisissez jusqu’à trois critères simples pour obtenir des idées.',
+    recommenderBlockLabel: 'Bloc',
+    recommenderAllBlocksOption: 'Tous les blocs',
+    recommenderDurationLabel: 'Temps disponible',
+    recommenderAnyDurationOption: 'Toute durée',
+    recommenderWeatherLabel: 'Cadre souhaité',
+    recommenderAnyWeatherOption: 'Indifférent',
+    recommenderReset: 'Réinitialiser',
+    recommenderExactTitle: 'Suggestions pour votre visite',
+    recommenderFallbackNote:
+      'Aucune correspondance exacte ; voici les options les plus proches.',
+    recommenderEmpty: 'Aucune suggestion disponible pour cette combinaison.',
+    footerNote: 'Guide HORECA Chinata · Base MVP statique prête pour Netlify',
+    footerProvisionalDisclaimer:
+      'Données et images provisoires du prototype initial (validation prévue dans specs/02-datos-horeca.md).',
+  },
+  pt: {
+    brandTitle: 'Guia HORECA Chinata',
+    brandSubtitle: 'Malpartida de Plasencia · Protótipo MVP',
+    provisionalBanner:
+      'Protótipo inicial: os dados, fichas e imagens apresentados são provisórios até validação posterior.',
+    skipToContent: 'Ir para o conteúdo principal',
+    languageSelectorLabel: 'Selecionar idioma',
+    navAllBlocks: 'Todos os blocos',
+    navFavorites: 'Favoritos',
+    navRecommender: 'Recomendador',
+    heroEyebrow: 'Malpartida de Plasencia e área da Chinata',
+    heroTitle: 'Descubra o que ver, o que fazer, onde comer e onde dormir',
+    heroDescription:
+      'Guia prático organizado em quatro blocos para planear a sua visita com informação clara, meteorologia local e favoritos guardados no dispositivo.',
+    exploreBlocksCta: 'Explorar os 4 blocos',
+    openRecommenderCta: 'Testar recomendador',
+    provisionalBadge: 'Provisório',
+    viewDetails: 'Ver ficha',
+    closeModal: 'Fechar ficha',
+    addFavorite: 'Guardar nos favoritos',
+    removeFavorite: 'Remover dos favoritos',
+    zoneLabel: 'Zona',
+    scheduleLabel: 'Referência horária',
+    durationLabel: 'Duração estimada',
+    durationValues: {
+      corta: 'Menos de 2 h',
+      media: '2 a 4 h',
+      completa: 'Meio dia / noite',
+    },
+    weatherSuitabilityLabel: 'Ambiente',
+    weatherSuitabilityValues: {
+      cualquiera: 'Exterior ou interior',
+      exterior: 'Exterior',
+      interior: 'Interior',
+    },
+    weatherTitle: 'Tempo em Malpartida',
+    weatherLocation: 'Malpartida de Plasencia',
+    weatherLoading: 'A consultar o tempo atual…',
+    weatherError: 'Não foi possível carregar o tempo agora. Pode continuar a navegar.',
+    weatherRetry: 'Tentar novamente',
+    weatherWindLabel: 'Vento',
+    weatherConditions: {
+      clear: 'Céu limpo',
+      'partly-cloudy': 'Parcialmente nublado',
+      fog: 'Nevoeiro',
+      rain: 'Chuva',
+      storm: 'Trovoada',
+      unknown: 'Variável',
+    },
+    favoritesTitle: 'Os seus favoritos guardados',
+    favoritesSubtitle: 'Guardados localmente neste navegador através de localStorage.',
+    favoritesEmptyTitle: 'Ainda não tem favoritos guardados',
+    favoritesEmptyBody:
+      'Clique no botão de favorito em qualquer ficha dos 4 blocos para a ter sempre à mão.',
+    recommenderTitle: 'Recomendador rápido',
+    recommenderSubtitle: 'Escolha até três critérios simples para receber sugestões.',
+    recommenderBlockLabel: 'Bloco',
+    recommenderAllBlocksOption: 'Qualquer bloco',
+    recommenderDurationLabel: 'Tempo disponível',
+    recommenderAnyDurationOption: 'Qualquer duração',
+    recommenderWeatherLabel: 'Preferência de ambiente',
+    recommenderAnyWeatherOption: 'Indiferente',
+    recommenderReset: 'Limpar filtros',
+    recommenderExactTitle: 'Sugestões para o seu plano',
+    recommenderFallbackNote:
+      'Sem correspondência exata para todos os filtros; mostramos as opções mais próximas.',
+    recommenderEmpty: 'Não existem sugestões disponíveis para esta combinação.',
+    footerNote: 'Guia HORECA Chinata · Base MVP estática pronta para Netlify',
+    footerProvisionalDisclaimer:
+      'Dados e imagens provisórios do protótipo inicial (pendentes de validação em specs/02-datos-horeca.md).',
+  },
+};
+
+export function isSupportedLanguage(value: unknown): value is LanguageCode {
+  return typeof value === 'string' && (SUPPORTED_LANGUAGES as readonly string[]).includes(value);
+}
+
+export function getUiCopy(language?: string): UiDictionary {
+  if (isSupportedLanguage(language)) {
+    return UI_COPY[language];
+  }
+  return UI_COPY[DEFAULT_LANGUAGE];
+}
+
+export function loadStoredLanguage(): LanguageCode {
+  try {
+    const raw = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    return isSupportedLanguage(raw) ? raw : DEFAULT_LANGUAGE;
+  } catch {
+    return DEFAULT_LANGUAGE;
+  }
+}
+
+export function saveStoredLanguage(language: LanguageCode): void {
+  try {
+    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+  } catch {
+    // Ignoramos errores de almacenamiento en entornos restringidos.
+  }
+}

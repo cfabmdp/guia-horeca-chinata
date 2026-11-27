@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Imagen provisional de respaldo Guía HORECA Chinata">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5f5f4" />
+      <stop offset="100%" stop-color="#e7e5e4" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)" />
+  <circle cx="400" cy="200" r="64" fill="#d6d3d1" />
+  <path d="M260 360 L360 250 L435 320 L500 265 L570 360 Z" fill="#a8a29e" />
+  <rect x="275" y="388" width="250" height="32" rx="16" fill="#991b1b" opacity="0.12" />
+  <text x="400" y="409" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#7f1d1d">
+    GUÍA HORECA CHINATA · PROVISIONAL
+  </text>
+</svg>

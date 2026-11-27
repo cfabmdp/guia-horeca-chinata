@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#f1f5f9" />
+  <path d="M160 250 L400 120 L640 250 L640 410 L160 410 Z" fill="#334155" opacity="0.85" />
+  <rect x="355" y="305" width="90" height="105" rx="8" fill="#cbd5e1" />
+  <rect x="225" y="275" width="75" height="65" rx="6" fill="#bae6fd" />
+  <rect x="500" y="275" width="75" height="65" rx="6" fill="#bae6fd" />
+  <text x="40" y="56" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#1e293b">PROVISIONAL · DÓNDE DORMIR (RURAL)</text>
+</svg>

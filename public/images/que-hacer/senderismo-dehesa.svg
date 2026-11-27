@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#e0f2fe" />
+  <path d="M0 350 L180 210 L350 320 L540 175 L800 360 L800 500 L0 500 Z" fill="#0369a1" opacity="0.75" />
+  <path d="M290 500 C330 420 440 405 470 340 C495 290 550 280 610 245" fill="none" stroke="#fef08a" stroke-width="14" stroke-linecap="round" />
+  <text x="40" y="56" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#0c4a6e">PROVISIONAL · QUÉ HACER (SENDERISMO)</text>
+</svg>

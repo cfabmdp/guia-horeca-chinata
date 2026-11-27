@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#ede9fe" />
+  <rect x="170" y="160" width="460" height="230" rx="20" fill="#6d28d9" opacity="0.8" />
+  <circle cx="400" cy="275" r="56" fill="#ddd6fe" />
+  <polygon points="385,250 432,275 385,300" fill="#5b21b6" />
+  <text x="40" y="56" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#4c1d95">PROVISIONAL · QUÉ HACER (CULTURA)</text>
+</svg>
