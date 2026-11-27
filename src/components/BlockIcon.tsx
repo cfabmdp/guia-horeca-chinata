@@ -5,53 +5,84 @@ interface BlockIconProps {
   readonly className?: string;
 }
 
+/**
+ * Iconos SVG fieles a Tabler Icons usados en docs/boceto-original.html:
+ * ti-map-pin, ti-compass, ti-chef-hat, ti-bed (rejilla 24x24, strokeWidth 2).
+ */
 export function BlockIcon({ blockId, className = 'h-12 w-12' }: BlockIconProps) {
   switch (blockId) {
     case 'conoce-malpartida':
-      // Marcador de ubicación (pin)
+      // ti-map-pin
       return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className={className} aria-hidden="true">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 1113 0C18.5 15.4 12 21 12 21z"
-          />
-          <circle cx="12" cy="10.5" r="2.5" />
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={className}
+          aria-hidden="true"
+        >
+          <path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
+          <path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z" />
         </svg>
       );
     case 'que-hacer':
-      // Brújula
+      // ti-compass
       return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className={className} aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={className}
+          aria-hidden="true"
+        >
+          <path d="M8 16l2 -6l6 -2l-2 6l-6 2" />
           <circle cx="12" cy="12" r="9" />
-          <polygon
-            points="15.5,8.5 13.4,13.4 8.5,15.5 10.6,10.6"
-            strokeLinejoin="round"
-            fill="currentColor"
-            fillOpacity="0.22"
-          />
-          <circle cx="12" cy="12" r="1" fill="currentColor" />
+          <path d="M12 3v2" />
+          <path d="M12 19v2" />
+          <path d="M3 12h2" />
+          <path d="M19 12h2" />
         </svg>
       );
     case 'donde-comer-y-beber':
-      // Gorro de chef
+      // ti-chef-hat
       return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className={className} aria-hidden="true">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M6.5 14.5C4.5 14.2 3.2 12.6 3.5 10.6c.3-1.8 1.9-3 3.7-2.9A4.4 4.4 0 0112 4.5a4.4 4.4 0 014.8 3.2c1.8-.1 3.4 1.1 3.7 2.9.3 2-1 3.6-3 3.9v4a1.5 1.5 0 01-1.5 1.5H8a1.5 1.5 0 01-1.5-1.5v-4z"
-          />
-          <path strokeLinecap="round" d="M6.5 16.5h11M10 10.5v2.5M14 10.5v2.5" />
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={className}
+          aria-hidden="true"
+        >
+          <path d="M12 3c1.918 0 3.52 1.35 3.91 3.151a4 4 0 0 1 2.09 7.723v7.126h-12v-7.126a4 4 0 1 1 2.092 -7.723a4 4 0 0 1 3.908 -3.151z" />
+          <path d="M6.161 17.009l11.839 -.009" />
         </svg>
       );
     case 'donde-dormir':
-      // Cama clara y reconocible
+      // ti-bed
       return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className={className} aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M3 18V7M21 18v-5a2 2 0 00-2-2H9v7M3 15h18" />
-          <rect x="4.5" y="9" width="4" height="3.2" rx="1" fill="currentColor" fillOpacity="0.25" />
-          <path strokeLinecap="round" d="M3 18v1.5M21 18v1.5" />
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={className}
+          aria-hidden="true"
+        >
+          <circle cx="7" cy="9" r="2" />
+          <path d="M22 17v-3h-20" />
+          <path d="M2 8v9" />
+          <path d="M12 14h10v-2a3 3 0 0 0 -3 -3h-7v5z" />
         </svg>
       );
   }
