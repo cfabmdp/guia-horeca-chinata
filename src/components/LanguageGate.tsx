@@ -11,25 +11,6 @@ interface LanguageGateProps {
   readonly onSelectLanguage: (language: LanguageCode) => void;
 }
 
-const INSTITUTIONAL_LOGOS = [
-  {
-    src: 'images/institutional/ayuntamiento.svg',
-    alt: 'Ayuntamiento de Malpartida de Plasencia',
-  },
-  {
-    src: 'images/institutional/espacios-digitalex.svg',
-    alt: 'Espacios Digitalex',
-  },
-  {
-    src: 'images/institutional/red-cit-circular-fab.svg',
-    alt: 'Red CIT Circular FAB',
-  },
-  {
-    src: 'images/institutional/diputacion-caceres.svg',
-    alt: 'Diputación de Cáceres',
-  },
-] as const;
-
 export function LanguageGate({ onSelectLanguage }: LanguageGateProps) {
   const copy = UI_COPY[DEFAULT_LANGUAGE];
 
@@ -88,17 +69,11 @@ export function LanguageGate({ onSelectLanguage }: LanguageGateProps) {
         aria-label="Organizaciones participantes"
         className="relative z-10 w-full border-t border-white/40 bg-white/92 px-4 py-2.5 backdrop-blur-sm"
       >
-        <div className="mx-auto grid max-w-[680px] grid-cols-2 items-center gap-2 sm:grid-cols-4">
-          {INSTITUTIONAL_LOGOS.map((logo) => (
-            <div key={logo.src} className="flex items-center justify-center">
-              <ImageWithFallback
-                src={logo.src}
-                alt={logo.alt}
-                className="h-8 w-auto max-w-full object-contain sm:h-9"
-              />
-            </div>
-          ))}
-        </div>
+        <ImageWithFallback
+          src="images/institutional/logos-footer.png"
+          alt="Organizaciones participantes"
+          className="mx-auto h-10 w-auto max-w-full object-contain sm:h-12"
+        />
       </footer>
     </div>
   );
