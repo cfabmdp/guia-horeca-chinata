@@ -101,10 +101,10 @@ export const CONOCE_SLIDES: readonly SlideItem[] = [
     imagePath: 'images/welcome/malpartida-bg.jpg',
     title: { es: 'Historia', en: 'History', fr: 'Histoire', pt: 'História' },
     description: {
-      es: "El origen 'chinatos': defendieron el pueblo lanzando piedras (chinarros).",
-      en: "The 'chinatos' origin: they defended the village by throwing stones (chinarros).",
-      fr: "L'origine 'chinatos' : ils ont défendu le village en lançant des pierres (chinarros).",
-      pt: "A origem 'chinatos': defenderam a aldeia atirando pedras (chinarros).",
+      es: 'Municipio de origen medieval junto a la Vía de la Plata (Cáceres, Extremadura). Su apodo «chinatos» proviene de la defensa del pueblo a pedradas; el dialecto local fue estudiado por Ramón Menéndez Pidal.',
+      en: 'Medieval town beside the Via de la Plata (Cáceres, Extremadura). The nickname «chinatos» comes from defending the village with stones; the local dialect was studied by Ramón Menéndez Pidal.',
+      fr: 'Village médiéval sur la Via de la Plata (Cáceres, Estrémadure). Le surnom «chinatos» vient de la défense du village à coups de pierres ; le dialecte local fut étudié par Ramón Menéndez Pidal.',
+      pt: 'Município de origem medieval junto à Via da Prata (Cáceres, Estremadura). O apelido «chinatos» vem da defesa da aldeia com pedras; o dialeto local foi estudado por Ramón Menéndez Pidal.',
     },
   },
   {
@@ -133,10 +133,10 @@ export const CONOCE_SLIDES: readonly SlideItem[] = [
       pt: 'Dados de interesse',
     },
     description: {
-      es: 'Altitud 467 m | Fiesta principal: Abril (Virgen de la Luz).',
-      en: 'Altitude 467 m | Main festival: April (Virgen de la Luz).',
-      fr: 'Altitude 467 m | Fête principale : Avril (Virgen de la Luz).',
-      pt: 'Altitude 467 m | Festa principal: Abril (Virgen de la Luz).',
+      es: 'Altitud 467 m · 4.600 hab. · A 12 km de Monfragüe y 12 km de Plasencia. Fiesta principal: Virgen de la Luz (Abril). Fiestas de verano, Semana Santa y Carnaval de Verano completan el calendario.',
+      en: 'Altitude 467 m · 4,600 inhabitants · 12 km from Monfragüe, 12 km from Plasencia. Main festival: Virgen de la Luz (April). Summer festivals, Holy Week and Summer Carnival complete the calendar.',
+      fr: 'Altitude 467 m · 4 600 hab. · À 12 km de Monfragüe et 12 km de Plasencia. Fête principale : Virgen de la Luz (Avril). Fêtes d'été, Semaine Sainte et Carnaval d'été complètent le calendrier.',
+      pt: 'Altitude 467 m · 4.600 hab. · A 12 km de Monfragüe e 12 km de Plasencia. Festa principal: Virgem da Luz (Abril). Festas de verão, Semana Santa e Carnaval de Verão completam o calendário.',
     },
   },
   {
@@ -152,7 +152,7 @@ export const CONOCE_SLIDES: readonly SlideItem[] = [
   },
   {
     id: 'gentilicio-chinato',
-    imagePath: 'images/conoce-malpartida/casco-historico.jpg',
+    imagePath: 'images/que-hacer/aves-monfrague.jpg',
     title: {
       es: 'Gentilicio «chinato»',
       en: "Demonym 'chinato'",
