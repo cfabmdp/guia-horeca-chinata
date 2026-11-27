@@ -135,7 +135,7 @@ export const CONOCE_SLIDES: readonly SlideItem[] = [
     description: {
       es: 'Altitud 467 m · 4.600 hab. · A 12 km de Monfragüe y 12 km de Plasencia. Fiesta principal: Virgen de la Luz (Abril). Fiestas de verano, Semana Santa y Carnaval de Verano completan el calendario.',
       en: 'Altitude 467 m · 4,600 inhabitants · 12 km from Monfragüe, 12 km from Plasencia. Main festival: Virgen de la Luz (April). Summer festivals, Holy Week and Summer Carnival complete the calendar.',
-      fr: 'Altitude 467 m · 4 600 hab. · À 12 km de Monfragüe et 12 km de Plasencia. Fête principale : Virgen de la Luz (Avril). Fêtes d'été, Semaine Sainte et Carnaval d'été complètent le calendrier.',
+      fr: "Altitude 467 m · 4 600 hab. · À 12 km de Monfragüe et 12 km de Plasencia. Fête principale : Virgen de la Luz (Avril). Fêtes d'été, Semaine Sainte et Carnaval d'été complètent le calendrier.",
       pt: 'Altitude 467 m · 4.600 hab. · A 12 km de Monfragüe e 12 km de Plasencia. Festa principal: Virgem da Luz (Abril). Festas de verão, Semana Santa e Carnaval de Verão completam o calendário.',
     },
   },
