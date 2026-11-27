@@ -39,7 +39,7 @@ export function LanguageGate({ onSelectLanguage }: LanguageGateProps) {
       className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-stone-900"
     >
       <ImageWithFallback
-        src="images/welcome/malpartida-bg.svg"
+        src="images/welcome/malpartida-bg.jpg"
         alt="Malpartida de Plasencia"
         className="absolute inset-0 h-full w-full object-cover"
       />

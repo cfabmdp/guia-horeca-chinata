@@ -19,7 +19,7 @@ La estructura de navegación y contenido del MVP se organiza exactamente en **4 
 3. **¿Dónde comer y beber?**: restaurantes, bares, tapeo, gastronomía local y oferta vinculada al producto de la zona.
 4. **¿Dónde dormir?**: opciones de alojamiento (hoteles, casas rurales, apartamentos turísticos y similares).
 
-Cada bloque debe permitir navegar desde la cuadrícula principal hacia una vista interior de detalle con cabecera del color del bloque, filtro de subcategoría, lectura por voz (`Leer`) y tarjetas visuales de fichas provisionales.
+Cada bloque debe permitir navegar desde la cuadrícula principal hacia una vista interior de detalle con cabecera del color del bloque, filtro de subcategoría, lectura por voz (`Leer`) del contenido visible activo en el idioma seleccionado (cancelando la locución previa al detener o cambiar de vista) y tarjetas visuales de fichas provisionales.
 
 ### 1.1 Estructura de pantallas y estética del prototipo
 
@@ -29,7 +29,7 @@ Cada bloque debe permitir navegar desde la cuadrícula principal hacia una vista
 2. **Pantalla principal (Home)**:
    - Cabecera blanca sticky distribuida en 3 bloques horizontales sin título textual: logo de la app a la izquierda, píldora de clima (hoy y mañana) en el centro, y selector de idioma, compartir y favoritos con contador rojo a la derecha.
    - Hero centrado con logo enriquecido encima del título en verde (`#2e5c3d`) con salto de línea explícito (`Descubre` / `Malpartida de Plasencia`) y subtítulo.
-   - Cuadrícula 2x2 de tarjetas grandes (`rounded-[20px]`), franja superior translúcida con icono blanco representativo (pin, brújula, gorro de chef, cama) y franja inferior más intensa con título blanco en negrita y colores exactos por bloque: `Conoce Malpartida` (`#8AB0BE`), `¿Qué hacer?` (`#7A8C3E`), `¿Dónde comer y beber?` (`#C2603A`) y `¿Dónde dormir?` (`#e8c45a`).
+   - Cuadrícula 2x2 de tarjetas grandes (`rounded-[20px]`), franja superior translúcida con icono Tabler blanco (`ti-map-pin`, `ti-compass`, `ti-chef-hat`, `ti-bed`) y franja inferior más intensa con título blanco en negrita y colores exactos por bloque: `Conoce Malpartida` (`#8AB0BE`), `¿Qué hacer?` (`#7A8C3E`), `¿Dónde comer y beber?` (`#C2603A`) y `¿Dónde dormir?` (`#e8c45a`).
    - Recomendador limpio y acceso a favoritos sin romper la jerarquía visual, además de footer blanco fijo inferior con la tira de logos institucionales provisionales (*Ayuntamiento*, *Espacios Digitalex*, *Red CIT Circular FAB*, *Diputación de Cáceres*).
 3. **Pantallas interiores de cada bloque**:
    - **Conoce Malpartida** (`#8AB0BE`): carrusel táctil de 6 diapositivas con texto inferior translúcido e indicadores, más acordeón colapsable de puntos de interés con acceso a indicaciones.
@@ -83,7 +83,7 @@ Requisitos de internacionalización:
 
 ### 7. Estructura de imágenes locales en `public/images/` con fallback
 
-- Todas las imágenes del prototipo deben servirse de forma local desde `public/images/` para evitar enlaces externos rotos y garantizar un build estático autocontenido en Netlify.
+- Todas las imágenes de tarjetas y fondos deben servirse de forma local como `.jpg` reales (con respaldo en `public/images/fallback/placeholder.svg`) desde `public/images/` para evitar enlaces externos rotos y garantizar un build estático autocontenido en Netlify.
 - Convención de estructura recomendada bajo `public/images/`:
   - `public/images/conoce-malpartida/`
   - `public/images/que-hacer/`

@@ -350,7 +350,7 @@ export function QueHacerView({
           id="act-turismo-activo"
           title={copy.queHacerTurismoActivoTitle}
           icon="🧭"
-          imagePath="images/que-hacer/turismo-activo.svg"
+          imagePath="images/que-hacer/turismo-activo.jpg"
           companies={turismoActivoCompanies}
           isOpen={Boolean(openAccordions['act-turismo-activo'])}
           language={language}
@@ -364,7 +364,7 @@ export function QueHacerView({
           id="act-hipica"
           title={copy.queHacerHipicaTitle}
           icon="🐎"
-          imagePath="images/que-hacer/centro-hipico.svg"
+          imagePath="images/que-hacer/centro-hipico.jpg"
           companies={hipicaCompanies}
           isOpen={Boolean(openAccordions['act-hipica'])}
           language={language}

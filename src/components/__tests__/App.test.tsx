@@ -149,4 +149,49 @@ describe('Guia HORECA Chinata prototype-aligned App', () => {
     fireEvent.error(brokenImg);
     expect(brokenImg).toHaveAttribute('src', '/images/fallback/placeholder.svg');
   });
+
+  it('reads active visible view content in the selected language when clicking Leer and cancels on stop', async () => {
+    const speakMock = vi.fn();
+    const cancelMock = vi.fn();
+    const capturedUtterances: Array<{ text: string; lang: string }> = [];
+
+    class MockSpeechSynthesisUtterance {
+      text: string;
+      lang = '';
+      onend: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(text: string) {
+        this.text = text;
+        capturedUtterances.push(this);
+      }
+    }
+
+    vi.stubGlobal('SpeechSynthesisUtterance', MockSpeechSynthesisUtterance);
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: {
+        speak: speakMock,
+        cancel: cancelMock,
+      },
+    });
+
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'English' }));
+    await user.click(screen.getByRole('button', { name: 'Where to eat & drink?' }));
+
+    const readBtn = screen.getByRole('button', { name: 'Read' });
+    await user.click(readBtn);
+
+    expect(cancelMock).toHaveBeenCalled();
+    expect(speakMock).toHaveBeenCalledTimes(1);
+    expect(capturedUtterances[0]?.lang).toBe('en-GB');
+    expect(capturedUtterances[0]?.text).toContain('Bar Antares');
+
+    const callsBeforeStop = cancelMock.mock.calls.length;
+    const stopBtn = screen.getByRole('button', { name: 'Stop' });
+    await user.click(stopBtn);
+    expect(cancelMock).toHaveBeenCalledTimes(callsBeforeStop + 1);
+    vi.unstubAllGlobals();
+  });
 });
