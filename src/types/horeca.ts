@@ -98,6 +98,7 @@ export interface EntityCardItem {
   readonly phone?: string;
   readonly webUrl?: string;
   /** True cuando el contacto/coordenadas/servicios están pendientes de validar en specs/02-datos-horeca.md. */
+  readonly address?: string;
   readonly isPendingVerification: boolean;
 }
 

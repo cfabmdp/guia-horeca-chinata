@@ -103,6 +103,11 @@ export function PlacePhotoCard({
         <h3 className="text-sm font-extrabold leading-tight text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
           {item.name}
         </h3>
+        {item.address && (
+          <p className="mt-0.5 text-[10px] leading-tight text-white/70 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
+            📍 {item.address}
+          </p>
+        )}
         <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-[#f0f0f0] drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
           {item.description[language]}
         </p>
