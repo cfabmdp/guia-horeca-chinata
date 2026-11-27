@@ -273,10 +273,10 @@ export const MUNICIPAL_ACTIVITIES: readonly ActivityBlock[] = [
     categoryKey: 'rutas-naturaleza',
     imagePath: 'images/conoce-malpartida/entorno-natural.jpg',
     title: {
-      es: 'Centro de Visitantes Norte',
-      en: 'North Visitor Centre',
-      fr: "Centre d'accueil Nord",
-      pt: 'Centro de Visitantes Norte',
+      es: '🏕️ Centro de Visitantes Norte',
+      en: '🏕️ North Visitor Centre',
+      fr: "🏕️ Centre d'accueil Nord",
+      pt: '🏕️ Centro de Visitantes Norte',
     },
     sub1: {
       title: {
@@ -342,10 +342,10 @@ export const MUNICIPAL_ACTIVITIES: readonly ActivityBlock[] = [
     categoryKey: 'patrimonio-cultura',
     imagePath: 'images/que-hacer/ruta-cultural.jpg',
     title: {
-      es: 'Patrimonio Cultural',
-      en: 'Cultural Heritage',
-      fr: 'Patrimoine culturel',
-      pt: 'Património Cultural',
+      es: '🏛️ Patrimonio Cultural',
+      en: '🏛️ Cultural Heritage',
+      fr: '🏛️ Patrimoine culturel',
+      pt: '🏛️ Património Cultural',
     },
     sub1: {
       title: {
@@ -554,10 +554,10 @@ export const MUNICIPAL_ACTIVITIES: readonly ActivityBlock[] = [
     categoryKey: 'rutas-naturaleza',
     imagePath: 'images/que-hacer/senderismo-dehesa.jpg',
     title: {
-      es: 'Senderismo',
-      en: 'Hiking',
-      fr: 'Randonnée',
-      pt: 'Caminhadas',
+      es: '🥾 Senderismo',
+      en: '🥾 Hiking',
+      fr: '🥾 Randonnée',
+      pt: '🥾 Caminhadas',
     },
     sub1: {
       title: {
@@ -696,10 +696,10 @@ export const MUNICIPAL_ACTIVITIES: readonly ActivityBlock[] = [
     categoryKey: 'rutas-naturaleza',
     imagePath: 'images/que-hacer/aves-monfrague.jpg',
     title: {
-      es: 'Avistamiento de Aves',
-      en: 'Birdwatching',
-      fr: 'Observation des oiseaux',
-      pt: 'Observação de Aves',
+      es: '🦅 Avistamiento de Aves',
+      en: '🦅 Birdwatching',
+      fr: '🦅 Observation des oiseaux',
+      pt: '🦅 Observação de Aves',
     },
     sub1: {
       title: {
