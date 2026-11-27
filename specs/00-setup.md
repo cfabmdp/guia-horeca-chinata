@@ -13,7 +13,7 @@ En concreto, esta fase inicial fija:
 ## No-objetivos
 
 Queda explícitamente **fuera de alcance** en `00-setup`:
-- Inicializar el proyecto Node/Next.js (`package.json`, `node_modules/`, configuración de bundler o framework).
+- Inicializar el proyecto Node/Vite (`package.json`, `node_modules/`, configuración de bundler o framework).
 - Diseñar o implementar modelos de datos, base de datos, autenticación, roles o lógica de negocio de HORECA.
 - Construir pantallas, componentes de interfaz, rutas API o integraciones externas (TPV, ERP, facturación, proveedores, pasarelas de pago).
 - Configurar pipelines de CI/CD, contenedores o entornos de despliegue.

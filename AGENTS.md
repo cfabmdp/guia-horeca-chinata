@@ -9,14 +9,16 @@ Guía operativa para agentes y desarrolladores que trabajen en el repositorio **
 - Antes de implementar cualquier funcionalidad o cambio estructural, revisa la especificación correspondiente en `specs/`.
 - Si no existe una spec para el alcance pedido, define o actualiza primero el documento en `specs/` antes de escribir código de producción.
 - Mantén los cambios estrictamente acotados a lo solicitado.
+- **Prototipo inicial provisional**: los datos e imágenes del prototipo inicial son **provisionales hasta validación posterior**. No deben asumirse como definitivos ni acoplar lógica productiva o integraciones reales sin especificación y validación previa.
 
 ---
 
-## 2. Stack web moderno
+## 2. Stack web moderno y despliegue
 
 - **Gestor de paquetes**: `npm` (`package-lock.json` como lockfile único).
 - **Lenguaje**: TypeScript en modo estricto (`"strict": true`). Evitar `any` y aserciones inseguras.
-- **Frontend / Fullstack**: Next.js (App Router) + React + Tailwind CSS.
+- **Frontend**: Vite + React + Tailwind CSS.
+- **Despliegue**: Orientado a despliegue estático en **Netlify** (artefacto de build generado en `dist/`).
 - **Calidad de código**: ESLint + Prettier con configuración consistente.
 - **Testing**:
   - **Unitario e integración**: Vitest (y Testing Library para componentes cuando aplique).
@@ -38,7 +40,7 @@ Guía operativa para agentes y desarrolladores que trabajen en el repositorio **
    - `refactor:` reestructuración sin cambio de comportamiento
    - `chore:` configuración, dependencias o mantenimiento
 4. **Revisión previa**: ejecuta `git status` y `git diff` antes de confirmar cambios.
-5. **Higiene del repositorio**: nunca hagas commit de secretos, archivos `.env*` con credenciales, dependencias (`node_modules/`) ni artefactos generados o temporales.
+5. **Higiene del repositorio**: nunca hagas commit de secretos, archivos `.env*` con credenciales, dependencias (`node_modules/`), salidas de build (`dist/`) ni artefactos generados o temporales.
 
 ---
 
@@ -50,9 +52,9 @@ Ninguna tarea puede darse por terminada sin completar y reportar las comprobacio
    - Comprobación de tipos (`npm run typecheck` o `npx tsc --noEmit`).
    - Linter (`npm run lint`).
    - Tests relevantes pasando sin omitir ni relajar aserciones (`npm test` / Playwright según aplique).
-   - Build de producción sin errores (`npm run build`).
-2. **Verificación funcional y visual**:
-   - Para cambios de UI o flujos web, comprobar el comportamiento real en navegador (layout, consola sin errores, estados de carga/error).
+   - Build de producción estático sin errores (`npm run build`, comprobando la generación limpia de `dist/`).
+2. **Verificación funcional y revisión visual**:
+   - Para cambios de UI o flujos web, comprobar visualmente el resultado real en navegador (layout, responsive, consola sin errores, estados de carga/error).
 3. **Criterios de aceptación**:
    - Contrastar explícitamente el resultado final contra cada criterio de aceptación de la spec en `specs/`.
 4. **Reporte honesto**:
