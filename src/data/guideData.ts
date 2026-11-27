@@ -9,6 +9,8 @@ import type { BlockDefinition, GuideItem } from '../types/horeca.ts';
 export const GUIDE_BLOCKS: readonly BlockDefinition[] = [
   {
     id: 'conoce-malpartida',
+    colorHex: '#8AB0BE',
+    headerColorHex: '#739aa8',
     title: {
       es: 'Conoce Malpartida',
       en: 'Discover Malpartida',
@@ -16,10 +18,10 @@ export const GUIDE_BLOCKS: readonly BlockDefinition[] = [
       pt: 'Conheça Malpartida',
     },
     subtitle: {
-      es: 'Patrimonio, identidad local y puertas de entrada a la dehesa y Monfragüe.',
-      en: 'Heritage, local identity, and gateways to the dehesa and Monfragüe.',
-      fr: 'Patrimoine, identité locale et portes d’entrée vers la dehesa et Monfragüe.',
-      pt: 'Património, identidade local e portas de entrada para a dehesa e Monfragüe.',
+      es: 'Patrimonio, historia local y puertas de entrada a la dehesa y Monfragüe.',
+      en: 'Heritage, local history, and gateways to the dehesa and Monfragüe.',
+      fr: 'Patrimoine, histoire locale et portes d’entrée vers la dehesa et Monfragüe.',
+      pt: 'Património, história local e portas de entrada para a dehesa e Monfragüe.',
     },
     badge: {
       es: 'Bloque 1',
@@ -30,6 +32,8 @@ export const GUIDE_BLOCKS: readonly BlockDefinition[] = [
   },
   {
     id: 'que-hacer',
+    colorHex: '#7A8C3E',
+    headerColorHex: '#667632',
     title: {
       es: '¿Qué hacer?',
       en: 'What to do?',
@@ -37,10 +41,10 @@ export const GUIDE_BLOCKS: readonly BlockDefinition[] = [
       pt: 'O que fazer?',
     },
     subtitle: {
-      es: 'Rutas al aire libre, cultura local y planes de medio día o jornada.',
-      en: 'Outdoor trails, local culture, and half-day or full-day plans.',
-      fr: 'Sentiers en plein air, culture locale et idées à la demi-journée.',
-      pt: 'Percursos ao ar livre, cultura local e planos de meio dia ou dia inteiro.',
+      es: 'Rutas al aire libre, cultura local y experiencias de medio día o jornada.',
+      en: 'Outdoor trails, local culture, and half-day or full-day experiences.',
+      fr: 'Sentiers en plein air, culture locale et activités à la demi-journée.',
+      pt: 'Percursos ao ar livre, cultura local e experiências de meio dia.',
     },
     badge: {
       es: 'Bloque 2',
@@ -51,6 +55,8 @@ export const GUIDE_BLOCKS: readonly BlockDefinition[] = [
   },
   {
     id: 'donde-comer-y-beber',
+    colorHex: '#C2603A',
+    headerColorHex: '#aa502e',
     title: {
       es: '¿Dónde comer y beber?',
       en: 'Where to eat & drink?',
@@ -58,10 +64,10 @@ export const GUIDE_BLOCKS: readonly BlockDefinition[] = [
       pt: 'Onde comer e beber?',
     },
     subtitle: {
-      es: 'Espacios de referencia provisional para gastronomía tradicional y tapeo.',
-      en: 'Provisional sample spots for traditional cuisine and local tapas.',
-      fr: 'Adresses provisoires pour la cuisine traditionnelle et les tapas.',
-      pt: 'Sugestões provisórias de gastronomia tradicional e tapas locais.',
+      es: 'Restaurantes, desayunos, cafeterías y barras de tapeo provisionales.',
+      en: 'Provisional restaurants, breakfast spots, cafés, and tapas bars.',
+      fr: 'Restaurants, petits-déjeuners, cafés et bars à tapas provisoires.',
+      pt: 'Restaurantes, pequenos-almoços, cafés e bares de tapas provisórios.',
     },
     badge: {
       es: 'Bloque 3',
@@ -72,6 +78,8 @@ export const GUIDE_BLOCKS: readonly BlockDefinition[] = [
   },
   {
     id: 'donde-dormir',
+    colorHex: '#e8c45a',
+    headerColorHex: '#d4ae3f',
     title: {
       es: '¿Dónde dormir?',
       en: 'Where to stay?',
@@ -79,10 +87,10 @@ export const GUIDE_BLOCKS: readonly BlockDefinition[] = [
       pt: 'Onde dormir?',
     },
     subtitle: {
-      es: 'Tipologías provisionales de alojamiento urbano y rural para descansar.',
-      en: 'Provisional sample options for town and rural stays.',
-      fr: 'Hébergements provisoires en centre-bourg ou en milieu rural.',
-      pt: 'Opções provisórias de alojamento urbano e rural para descansar.',
+      es: 'Casas rurales, apartamentos y hoteles de muestra provisionales.',
+      en: 'Provisional rural houses, apartments, and town hotels.',
+      fr: 'Gîtes ruraux, appartements et hôtels provisoires.',
+      pt: 'Casas rurais, apartamentos e hotéis provisórios.',
     },
     badge: {
       es: 'Bloque 4',
@@ -98,6 +106,13 @@ export const PROVISIONAL_GUIDE_ITEMS: readonly GuideItem[] = [
     id: 'cm-casco-historico',
     blockId: 'conoce-malpartida',
     isProvisional: true,
+    categoryKey: 'patrimonio',
+    categoryLabel: {
+      es: 'Patrimonio',
+      en: 'Heritage',
+      fr: 'Patrimoine',
+      pt: 'Património',
+    },
     title: {
       es: 'Casco histórico y plaza mayor (Ejemplo)',
       en: 'Historic center & main square (Sample)',
@@ -137,17 +152,37 @@ export const PROVISIONAL_GUIDE_ITEMS: readonly GuideItem[] = [
     },
     duration: 'corta',
     weatherSuitability: 'exterior',
+    badges: [
+      {
+        tone: 'category',
+        label: { es: 'Patrimonio', en: 'Heritage', fr: 'Patrimoine', pt: 'Património' },
+      },
+      {
+        tone: 'parking',
+        label: { es: 'Parking', en: 'Parking', fr: 'Parking', pt: 'Estacionamento' },
+      },
+    ],
     tags: {
       es: ['Patrimonio', 'Paseo'],
       en: ['Heritage', 'Walk'],
       fr: ['Patrimoine', 'Balade'],
       pt: ['Património', 'Passeio'],
     },
+    actions: {
+      mapQuery: 'Malpartida de Plasencia, Cáceres',
+    },
   },
   {
     id: 'cm-entorno-dehesa',
     blockId: 'conoce-malpartida',
     isProvisional: true,
+    categoryKey: 'naturaleza',
+    categoryLabel: {
+      es: 'Entorno natural',
+      en: 'Nature',
+      fr: 'Nature',
+      pt: 'Natureza',
+    },
     title: {
       es: 'Entorno natural y dehesa chinata (Ejemplo)',
       en: 'Natural surroundings & dehesa (Sample)',
@@ -161,7 +196,7 @@ export const PROVISIONAL_GUIDE_ITEMS: readonly GuideItem[] = [
       pt: 'Visão geral da paisagem de dehesa que rodeia o município.',
     },
     description: {
-      es: 'Contenido provisional pensado para contextualizar la relación de la localidad con la dehesa extremeña y la cercanía al entorno de Monfragüe.',
+      es: 'Contenido provisional pensado para contextualizar la relación de la localidad con la dehesa extremeña y la cercanía a Monfragüe.',
       en: 'Provisional content introducing the town’s link with the Extremadura dehesa and proximity to Monfragüe.',
       fr: 'Contenu provisoire présentant le lien de la commune avec la dehesa d’Estrémadure et la proximité de Monfragüe.',
       pt: 'Conteúdo provisório pensado para contextualizar a ligação da localidade à dehesa estremenha e a Monfragüe.',
@@ -187,17 +222,33 @@ export const PROVISIONAL_GUIDE_ITEMS: readonly GuideItem[] = [
     },
     duration: 'media',
     weatherSuitability: 'exterior',
+    badges: [
+      {
+        tone: 'category',
+        label: { es: 'Naturaleza', en: 'Nature', fr: 'Nature', pt: 'Natureza' },
+      },
+    ],
     tags: {
       es: ['Naturaleza', 'Paisaje'],
       en: ['Nature', 'Landscape'],
       fr: ['Nature', 'Paysage'],
       pt: ['Natureza', 'Paisagem'],
     },
+    actions: {
+      mapQuery: 'Dehesa Malpartida de Plasencia',
+    },
   },
   {
     id: 'qh-senderismo-dehesa',
     blockId: 'que-hacer',
     isProvisional: true,
+    categoryKey: 'senderismo',
+    categoryLabel: {
+      es: 'Senderismo',
+      en: 'Hiking',
+      fr: 'Randonnée',
+      pt: 'Caminhada',
+    },
     title: {
       es: 'Ruta circular por sendero rural (Ejemplo)',
       en: 'Circular rural trail walk (Sample)',
@@ -211,10 +262,10 @@ export const PROVISIONAL_GUIDE_ITEMS: readonly GuideItem[] = [
       pt: 'Trilho provisório de dificuldade baixa para manhãs limpas.',
     },
     description: {
-      es: 'Ejemplo provisional de actividad al aire libre. Las rutas oficiales y tracks verificados se añadirán en la fase de datos validados.',
-      en: 'Provisional sample outdoor activity. Verified official routes and GPS tracks will be added in the validated data phase.',
-      fr: 'Exemple provisoire d’activité de plein air. Les itinéraires officiels vérifiés seront ajoutés ultérieurement.',
-      pt: 'Exemplo provisório de atividade ao ar livre. As rotas oficiais e tracks verificados serão adicionados na fase seguinte.',
+      es: 'Ejemplo provisional de actividad al aire libre. Las rutas oficiales y tracks verificados se añadirán en specs/02-datos-horeca.md.',
+      en: 'Provisional sample outdoor activity. Verified official routes and GPS tracks will be added in specs/02-datos-horeca.md.',
+      fr: 'Exemple provisoire d’activité de plein air. Les itinéraires officiels vérifiés seront ajoutés dans specs/02-datos-horeca.md.',
+      pt: 'Exemplo provisório de atividade ao ar livre. As rotas oficiais e tracks verificados serão adicionados em specs/02-datos-horeca.md.',
     },
     zone: {
       es: 'Senderos norte',
@@ -237,17 +288,37 @@ export const PROVISIONAL_GUIDE_ITEMS: readonly GuideItem[] = [
     },
     duration: 'media',
     weatherSuitability: 'exterior',
+    badges: [
+      {
+        tone: 'category',
+        label: { es: 'Senderismo', en: 'Hiking', fr: 'Randonnée', pt: 'Caminhada' },
+      },
+      {
+        tone: 'parking',
+        label: { es: 'Parking', en: 'Parking', fr: 'Parking', pt: 'Estacionamento' },
+      },
+    ],
     tags: {
       es: ['Senderismo', 'Aire libre'],
       en: ['Hiking', 'Outdoors'],
       fr: ['Randonnée', 'Plein air'],
       pt: ['Caminhada', 'Ar livre'],
     },
+    actions: {
+      mapQuery: 'Malpartida de Plasencia senderos',
+    },
   },
   {
     id: 'qh-ruta-cultural',
     blockId: 'que-hacer',
     isProvisional: true,
+    categoryKey: 'cultura',
+    categoryLabel: {
+      es: 'Cultura',
+      en: 'Culture',
+      fr: 'Culture',
+      pt: 'Cultura',
+    },
     title: {
       es: 'Espacio interpretativo y cultura local (Ejemplo)',
       en: 'Interpretive space & local culture (Sample)',
@@ -287,17 +358,37 @@ export const PROVISIONAL_GUIDE_ITEMS: readonly GuideItem[] = [
     },
     duration: 'corta',
     weatherSuitability: 'interior',
+    badges: [
+      {
+        tone: 'category',
+        label: { es: 'Cultura', en: 'Culture', fr: 'Culture', pt: 'Cultura' },
+      },
+      {
+        tone: 'wifi',
+        label: { es: 'WiFi', en: 'WiFi', fr: 'WiFi', pt: 'WiFi' },
+      },
+    ],
     tags: {
       es: ['Cultura', 'Interior'],
       en: ['Culture', 'Indoor'],
       fr: ['Culture', 'Intérieur'],
       pt: ['Cultura', 'Interior'],
     },
+    actions: {
+      mapQuery: 'Malpartida de Plasencia centro cultural',
+    },
   },
   {
     id: 'cb-cocina-tradicional',
     blockId: 'donde-comer-y-beber',
     isProvisional: true,
+    categoryKey: 'restaurante',
+    categoryLabel: {
+      es: 'Restaurante',
+      en: 'Restaurant',
+      fr: 'Restaurant',
+      pt: 'Restaurante',
+    },
     title: {
       es: 'Mesón de cocina extremeña (Ejemplo)',
       en: 'Traditional Extremaduran dining spot (Sample)',
@@ -311,8 +402,8 @@ export const PROVISIONAL_GUIDE_ITEMS: readonly GuideItem[] = [
       pt: 'Sugestão provisória de pratos tradicionais, carnes e produtos sazonais.',
     },
     description: {
-      es: 'Registro provisional sin vínculo comercial definitivo; ilustra cómo se mostrarán los establecimientos de restauración tras la validación de datos.',
-      en: 'Provisional entry with no final commercial details; illustrates how dining listings will appear once validated.',
+      es: 'Registro provisional sin vínculo comercial definitivo; ilustra cómo se mostrarán los restaurantes tras la validación de datos.',
+      en: 'Provisional entry with no final commercial details; illustrates how restaurants will appear once validated.',
       fr: 'Fiche provisoire sans données commerciales définitives ; illustre la présentation des restaurants après validation.',
       pt: 'Registo provisório sem dados comerciais definitivos; ilustra como os restaurantes serão mostrados após validação.',
     },
@@ -337,34 +428,60 @@ export const PROVISIONAL_GUIDE_ITEMS: readonly GuideItem[] = [
     },
     duration: 'media',
     weatherSuitability: 'interior',
+    badges: [
+      {
+        tone: 'category',
+        label: { es: 'Restaurante', en: 'Restaurant', fr: 'Restaurant', pt: 'Restaurante' },
+      },
+      {
+        tone: 'parking',
+        label: { es: 'Parking', en: 'Parking', fr: 'Parking', pt: 'Estacionamento' },
+      },
+      {
+        tone: 'wifi',
+        label: { es: 'WiFi', en: 'WiFi', fr: 'WiFi', pt: 'WiFi' },
+      },
+    ],
     tags: {
-      es: ['Gastronomía', 'Mesa'],
-      en: ['Gastronomy', 'Dining'],
-      fr: ['Gastronomie', 'Table'],
-      pt: ['Gastronomia', 'Restauração'],
+      es: ['Restaurante', 'Mesa'],
+      en: ['Restaurant', 'Dining'],
+      fr: ['Restaurant', 'Table'],
+      pt: ['Restaurante', 'Mesa'],
+    },
+    actions: {
+      mapQuery: 'Malpartida de Plasencia restaurante',
+      phoneDisplay: '+34 927 000 001 (Provisional)',
+      webUrl: 'https://example.com/provisional-restaurante',
     },
   },
   {
     id: 'cb-tapeo-chinato',
     blockId: 'donde-comer-y-beber',
     isProvisional: true,
+    categoryKey: 'bar-cafeteria',
+    categoryLabel: {
+      es: 'Bar/Cafetería',
+      en: 'Bar/Café',
+      fr: 'Bar/Café',
+      pt: 'Bar/Café',
+    },
     title: {
-      es: 'Barra de tapas y terraza local (Ejemplo)',
-      en: 'Local tapas bar & terrace (Sample)',
-      fr: 'Bar à tapas et terrasse locale (Exemple)',
-      pt: 'Bar de tapas e esplanada local (Exemplo)',
+      es: 'Barra de desayunos, tapas y terraza (Ejemplo)',
+      en: 'Breakfast, tapas bar & terrace (Sample)',
+      fr: 'Bar à petits-déjeuners, tapas et terrasse (Exemple)',
+      pt: 'Bar de pequenos-almoços, tapas e esplanada (Exemplo)',
     },
     summary: {
-      es: 'Opción ágil de picoteo, cafés y bebidas en ambiente informal.',
-      en: 'Casual option for quick tapas, coffee, and drinks.',
-      fr: 'Option conviviale pour des tapas rapides, cafés et boissons.',
-      pt: 'Opção descontraída para petiscos rápidos, cafés e bebidas.',
+      es: 'Opción ágil de desayunos, picoteo, cafés y bebidas en ambiente informal.',
+      en: 'Casual option for breakfast, quick tapas, coffee, and drinks.',
+      fr: 'Option conviviale pour petits-déjeuners, tapas rapides, cafés et boissons.',
+      pt: 'Opção descontraída para pequenos-almoços, petiscos rápidos e cafés.',
     },
     description: {
-      es: 'Ejemplo provisional de local orientado a tapeo rápido o pausa entre rutas, con terraza e interior.',
-      en: 'Provisional sample venue suited for quick tapas or a break between walks, offering indoor and terrace seating.',
-      fr: 'Exemple provisoire de lieu dédié aux tapas rapides ou à une pause entre visites, en salle ou en terrasse.',
-      pt: 'Exemplo provisório de espaço orientado para petiscos rápidos ou pausa entre percursos, com esplanada e interior.',
+      es: 'Ejemplo provisional de local orientado a desayunos o tapeo rápido, con terraza e interior.',
+      en: 'Provisional sample venue suited for breakfast or quick tapas, offering indoor and terrace seating.',
+      fr: 'Exemple provisoire de lieu dédié aux petits-déjeuners ou tapas rapides, en salle ou en terrasse.',
+      pt: 'Exemplo provisório de espaço orientado para pequenos-almoços ou petiscos rápidos.',
     },
     zone: {
       es: 'Plaza y aledaños',
@@ -387,17 +504,47 @@ export const PROVISIONAL_GUIDE_ITEMS: readonly GuideItem[] = [
     },
     duration: 'corta',
     weatherSuitability: 'cualquiera',
+    badges: [
+      {
+        tone: 'accent',
+        label: {
+          es: 'Desayuno/Cafetería',
+          en: 'Breakfast/Café',
+          fr: 'Petit-déjeuner/Café',
+          pt: 'Peq.-almoço/Café',
+        },
+      },
+      {
+        tone: 'category',
+        label: { es: 'Bar/Cafetería', en: 'Bar/Café', fr: 'Bar/Café', pt: 'Bar/Café' },
+      },
+      {
+        tone: 'wifi',
+        label: { es: 'WiFi', en: 'WiFi', fr: 'WiFi', pt: 'WiFi' },
+      },
+    ],
     tags: {
-      es: ['Tapeo', 'Terraza'],
-      en: ['Tapas', 'Terrace'],
-      fr: ['Tapas', 'Terrasse'],
-      pt: ['Tapas', 'Esplanada'],
+      es: ['Desayuno/Cafetería', 'Terraza'],
+      en: ['Breakfast/Café', 'Terrace'],
+      fr: ['Petit-déjeuner', 'Terrasse'],
+      pt: ['Café', 'Esplanada'],
+    },
+    actions: {
+      mapQuery: 'Malpartida de Plasencia plaza mayor',
+      phoneDisplay: '+34 927 000 002 (Provisional)',
     },
   },
   {
     id: 'dd-casa-rural',
     blockId: 'donde-dormir',
     isProvisional: true,
+    categoryKey: 'casa-rural',
+    categoryLabel: {
+      es: 'Casa Rural',
+      en: 'Rural House',
+      fr: 'Gîte Rural',
+      pt: 'Casa Rural',
+    },
     title: {
       es: 'Casa rural en entorno tranquilo (Ejemplo)',
       en: 'Rural house in peaceful setting (Sample)',
@@ -411,10 +558,10 @@ export const PROVISIONAL_GUIDE_ITEMS: readonly GuideItem[] = [
       pt: 'Alojamento provisório ideal para escapadinhas de fim de semana em família ou grupo.',
     },
     description: {
-      es: 'Ficha de muestra provisional para la categoría de alojamientos rurales; los establecimientos reales se validarán en specs/02-datos-horeca.md.',
-      en: 'Provisional sample card for rural stays; real establishments will be validated in specs/02-datos-horeca.md.',
-      fr: 'Fiche exemple provisoire pour les hébergements ruraux ; les établissements réels seront validés dans specs/02-datos-horeca.md.',
-      pt: 'Ficha de amostra provisória para alojamentos rurais; os estabelecimentos reais serão validados em specs/02-datos-horeca.md.',
+      es: 'Ficha de muestra provisional para casas rurales; los establecimientos reales se validarán en specs/02-datos-horeca.md.',
+      en: 'Provisional sample card for rural houses; real establishments will be validated in specs/02-datos-horeca.md.',
+      fr: 'Fiche exemple provisoire pour les gîtes ruraux ; les établissements réels seront validés dans specs/02-datos-horeca.md.',
+      pt: 'Ficha de amostra provisória para casas rurais; os estabelecimentos reais serão validados em specs/02-datos-horeca.md.',
     },
     zone: {
       es: 'Zona tranquila / afueras',
@@ -437,22 +584,52 @@ export const PROVISIONAL_GUIDE_ITEMS: readonly GuideItem[] = [
     },
     duration: 'completa',
     weatherSuitability: 'cualquiera',
+    badges: [
+      {
+        tone: 'category',
+        label: { es: 'Casa Rural', en: 'Rural House', fr: 'Gîte Rural', pt: 'Casa Rural' },
+      },
+      {
+        tone: 'parking',
+        label: { es: 'Parking', en: 'Parking', fr: 'Parking', pt: 'Estacionamento' },
+      },
+      {
+        tone: 'wifi',
+        label: { es: 'WiFi', en: 'WiFi', fr: 'WiFi', pt: 'WiFi' },
+      },
+      {
+        tone: 'pool',
+        label: { es: 'Piscina', en: 'Pool', fr: 'Piscine', pt: 'Piscina' },
+      },
+    ],
     tags: {
-      es: ['Rural', 'Descanso'],
-      en: ['Rural', 'Relax'],
-      fr: ['Rural', 'Repos'],
-      pt: ['Rural', 'Descanso'],
+      es: ['Casa Rural', 'Descanso'],
+      en: ['Rural House', 'Relax'],
+      fr: ['Gîte Rural', 'Repos'],
+      pt: ['Casa Rural', 'Descanso'],
+    },
+    actions: {
+      mapQuery: 'Malpartida de Plasencia casa rural',
+      phoneDisplay: '+34 927 000 003 (Provisional)',
+      webUrl: 'https://example.com/provisional-casa-rural',
     },
   },
   {
     id: 'dd-alojamiento-centro',
     blockId: 'donde-dormir',
     isProvisional: true,
+    categoryKey: 'hotel-apartamento',
+    categoryLabel: {
+      es: 'Hotel / Apartamento',
+      en: 'Hotel / Apartment',
+      fr: 'Hôtel / Appartement',
+      pt: 'Hotel / Apartamento',
+    },
     title: {
-      es: 'Alojamiento céntrico para estancias cortas (Ejemplo)',
-      en: 'Central stay for short trips (Sample)',
-      fr: 'Hébergement central pour courts séjours (Exemple)',
-      pt: 'Alojamento central para estadias curtas (Exemplo)',
+      es: 'Hotel y apartamentos céntricos (Ejemplo)',
+      en: 'Central hotel & apartments (Sample)',
+      fr: 'Hôtel et appartements centraux (Exemple)',
+      pt: 'Hotel e apartamentos centrais (Exemplo)',
     },
     summary: {
       es: 'Opción provisional práctica para moverse a pie por el casco urbano.',
@@ -461,10 +638,10 @@ export const PROVISIONAL_GUIDE_ITEMS: readonly GuideItem[] = [
       pt: 'Opção provisória prática para circular a pé pelo centro urbano.',
     },
     description: {
-      es: 'Ejemplo provisional de alojamiento urbano próximo a servicios, restauración y paradas principales.',
-      en: 'Provisional sample town stay close to local services, dining, and main stops.',
-      fr: 'Exemple provisoire d’hébergement urbain proche des services, restaurants et arrêts principaux.',
-      pt: 'Exemplo provisório de alojamento urbano próximo de serviços, restauração e paragens principais.',
+      es: 'Ejemplo provisional de hotel o apartamento urbano próximo a servicios, restauración y paradas principales.',
+      en: 'Provisional sample town hotel or apartment close to local services, dining, and main stops.',
+      fr: 'Exemple provisoire d’hôtel ou d’appartement urbain proche des services et restaurants.',
+      pt: 'Exemplo provisório de hotel ou apartamento urbano próximo de serviços e restauração.',
     },
     zone: {
       es: 'Centro urbano',
@@ -487,11 +664,29 @@ export const PROVISIONAL_GUIDE_ITEMS: readonly GuideItem[] = [
     },
     duration: 'completa',
     weatherSuitability: 'interior',
+    badges: [
+      {
+        tone: 'category',
+        label: { es: 'Hotel', en: 'Hotel', fr: 'Hôtel', pt: 'Hotel' },
+      },
+      {
+        tone: 'accent',
+        label: { es: 'Apartamento', en: 'Apartment', fr: 'Appartement', pt: 'Apartamento' },
+      },
+      {
+        tone: 'wifi',
+        label: { es: 'WiFi', en: 'WiFi', fr: 'WiFi', pt: 'WiFi' },
+      },
+    ],
     tags: {
-      es: ['Céntrico', 'Práctico'],
-      en: ['Central', 'Convenient'],
-      fr: ['Central', 'Pratique'],
-      pt: ['Central', 'Prático'],
+      es: ['Hotel', 'Apartamento'],
+      en: ['Hotel', 'Apartment'],
+      fr: ['Hôtel', 'Appartement'],
+      pt: ['Hotel', 'Apartamento'],
+    },
+    actions: {
+      mapQuery: 'Malpartida de Plasencia alojamiento centro',
+      phoneDisplay: '+34 927 000 004 (Provisional)',
     },
   },
 ];

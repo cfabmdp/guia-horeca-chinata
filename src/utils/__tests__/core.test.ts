@@ -108,8 +108,12 @@ describe('weather parsing', () => {
         is_day: 1,
         time: '2026-11-27T11:00',
       },
+      daily: {
+        temperature_2m_max: [21.8, 23.4],
+      },
     });
     expect(parsed.temperatureC).toBe(21);
+    expect(parsed.tomorrowMaxC).toBe(23);
     expect(parsed.windKmh).toBe(12);
     expect(parsed.condition).toBe('partly-cloudy');
   });

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 56">
+  <rect width="220" height="56" rx="10" fill="#f8fafc" stroke="#e2e8f0" />
+  <circle cx="28" cy="28" r="14" fill="none" stroke="#7A8C3E" stroke-width="4" stroke-dasharray="18 5" />
+  <circle cx="28" cy="28" r="5" fill="#2e5c3d" />
+  <text x="50" y="25" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">RED CIT</text>
+  <text x="50" y="39" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#2e5c3d">CIRCULAR FAB</text>
+</svg>

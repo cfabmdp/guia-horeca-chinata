@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 56">
+  <rect width="210" height="56" rx="10" fill="#f8fafc" stroke="#e2e8f0" />
+  <rect x="14" y="14" width="28" height="28" rx="7" fill="#0f766e" />
+  <circle cx="28" cy="28" r="6" fill="#ccfbf1" />
+  <text x="50" y="25" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">ESPACIOS</text>
+  <text x="50" y="39" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#0f766e">DIGITALEX</text>
+</svg>

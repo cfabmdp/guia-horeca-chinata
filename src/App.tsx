@@ -7,14 +7,16 @@ import { PlaceDetailModal } from './components/PlaceDetailModal.tsx';
 import { Recommender } from './components/Recommender.tsx';
 import { WeatherWidget } from './components/WeatherWidget.tsx';
 import { GUIDE_BLOCKS, PROVISIONAL_GUIDE_ITEMS } from './data/guideData.ts';
-import { getUiCopy, loadStoredLanguage, saveStoredLanguage } from './data/i18n.ts';
+import { DEFAULT_LANGUAGE, getUiCopy, loadStoredLanguage, saveStoredLanguage } from './data/i18n.ts';
 import type { BlockId, GuideItem, LanguageCode } from './types/horeca.ts';
 import { loadFavorites, saveFavorites, toggleFavoriteId } from './utils/favorites.ts';
 
 const VALID_ITEM_IDS = new Set(PROVISIONAL_GUIDE_ITEMS.map((item) => item.id));
 
 export default function App() {
-  const [language, setLanguage] = useState<LanguageCode>(() => loadStoredLanguage());
+  const [language, setLanguage] = useState<LanguageCode>(
+    () => loadStoredLanguage() ?? DEFAULT_LANGUAGE
+  );
   const [activeBlock, setActiveBlock] = useState<BlockId | 'all'>('all');
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() => loadFavorites(VALID_ITEM_IDS));
   const [selectedItem, setSelectedItem] = useState<GuideItem | null>(null);
