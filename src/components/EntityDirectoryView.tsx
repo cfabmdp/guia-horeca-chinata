@@ -52,7 +52,7 @@ export function EntityDirectoryView({
       </div>
 
       {/* Barra blanca de filtro */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-white px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
+      <div className="flex flex-col items-start gap-2 rounded-[20px] bg-white px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
         <span className="text-xs font-bold uppercase tracking-[0.06em] text-[#5a6b5e]">
           {isComer ? copy.comerSectionTitle : copy.dormirSectionTitle}
         </span>
