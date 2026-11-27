@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { MUNICIPAL_ACTIVITIES, QUE_HACER_COMPANIES } from '../data/guideData.ts';
 import type { UiDictionary } from '../data/i18n.ts';
-import type { ActivitySubSection, EntityCardItem, LanguageCode } from '../types/horeca.ts';
+import type { ActivityBlock, ActivitySubSection, EntityCardItem, LanguageCode } from '../types/horeca.ts';
+import { ActivityVisualCard } from './ActivityVisualCard.tsx';
 import { BlockIcon } from './BlockIcon.tsx';
 import { ImageWithFallback } from './ImageWithFallback.tsx';
 import { PlacePhotoCard } from './PlacePhotoCard.tsx';
@@ -35,6 +36,14 @@ function SubSectionContent({
         </ul>
       )}
 
+      {sub.cards && (
+        <div className="grid grid-cols-1 gap-3 pt-1 md:grid-cols-2">
+          {sub.cards.map((card) => (
+            <ActivityVisualCard key={card.id} card={card} language={language} copy={copy} />
+          ))}
+        </div>
+      )}
+
       {sub.links && (
         <div className="space-y-2.5 pt-1">
           {sub.links.map((link, idx) => {
@@ -47,9 +56,7 @@ function SubSectionContent({
             return (
               <div key={idx} className="rounded-xl bg-white p-3 shadow-2xs">
                 <p className="font-bold text-[#1f2a24]">{link.label[language]}</p>
-                {link.detail && (
-                  <p className="text-xs text-stone-600">{link.detail[language]}</p>
-                )}
+                {link.detail && <p className="text-xs text-stone-600">{link.detail[language]}</p>}
                 {href && (
                   <a
                     href={href}
@@ -66,6 +73,51 @@ function SubSectionContent({
         </div>
       )}
     </div>
+  );
+}
+
+function AccordionHeader({
+  title,
+  icon,
+  imagePath,
+  isOpen,
+  onToggle,
+}: {
+  readonly title: string;
+  readonly icon?: string;
+  readonly imagePath: string;
+  readonly isOpen: boolean;
+  readonly onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={isOpen}
+      className="relative flex w-full items-center justify-between gap-4 overflow-hidden px-6 py-5 text-left text-lg font-extrabold text-white"
+    >
+      <ImageWithFallback
+        src={imagePath}
+        alt={title}
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+      <div
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/20"
+        aria-hidden="true"
+      />
+      <span className="relative z-10 flex items-center gap-3 drop-shadow">
+        {icon && <span aria-hidden="true">{icon}</span>}
+        <span>{title}</span>
+      </span>
+      <span
+        aria-hidden="true"
+        className={`relative z-10 text-2xl transition-transform duration-200 ${
+          isOpen ? 'rotate-90' : ''
+        }`}
+      >
+        ›
+      </span>
+    </button>
   );
 }
 
@@ -96,34 +148,13 @@ function CompanyAccordion({
 }) {
   return (
     <div id={id} className="overflow-hidden rounded-[20px] bg-white shadow-xs">
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={isOpen}
-        className="relative flex w-full items-center justify-between gap-4 overflow-hidden px-6 py-5 text-left text-lg font-extrabold text-white"
-      >
-        <ImageWithFallback
-          src={imagePath}
-          alt={title}
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-        <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/20"
-          aria-hidden="true"
-        />
-        <span className="relative z-10 flex items-center gap-3 drop-shadow">
-          <span aria-hidden="true">{icon}</span>
-          <span>{title}</span>
-        </span>
-        <span
-          aria-hidden="true"
-          className={`relative z-10 text-2xl transition-transform duration-200 ${
-            isOpen ? 'rotate-90' : ''
-          }`}
-        >
-          ›
-        </span>
-      </button>
+      <AccordionHeader
+        title={title}
+        icon={icon}
+        imagePath={imagePath}
+        isOpen={isOpen}
+        onToggle={onToggle}
+      />
 
       {isOpen && (
         <div className="grid grid-cols-1 gap-3 p-3.5 md:grid-cols-2">
@@ -137,6 +168,85 @@ function CompanyAccordion({
               onToggleFavorite={onToggleFavorite}
             />
           ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ActivityAccordion({
+  activity,
+  isOpen,
+  openSubs,
+  language,
+  copy,
+  onToggle,
+  onToggleSub,
+}: {
+  readonly activity: ActivityBlock;
+  readonly isOpen: boolean;
+  readonly openSubs: Readonly<Record<string, boolean>>;
+  readonly language: LanguageCode;
+  readonly copy: UiDictionary;
+  readonly onToggle: () => void;
+  readonly onToggleSub: (key: string) => void;
+}) {
+  const subSections = [
+    { key: `${activity.id}-sub1`, sub: activity.sub1 },
+    ...(activity.sub2 ? [{ key: `${activity.id}-sub2`, sub: activity.sub2 }] : []),
+  ];
+
+  return (
+    <div id={activity.id} className="overflow-hidden rounded-[20px] bg-white shadow-xs">
+      <AccordionHeader
+        title={activity.title[language]}
+        imagePath={activity.imagePath}
+        isOpen={isOpen}
+        onToggle={onToggle}
+      />
+
+      {isOpen && (
+        <div className="space-y-3 p-4">
+          {subSections.map(({ key, sub }) => {
+            const subOpen = Boolean(openSubs[key]);
+            return (
+              <div
+                key={key}
+                className="overflow-hidden rounded-2xl border border-[#e2e8e0] bg-[#f9faf7]"
+              >
+                <button
+                  type="button"
+                  onClick={() => onToggleSub(key)}
+                  aria-expanded={subOpen}
+                  className="flex w-full items-center justify-between bg-white px-4 py-3 text-left text-sm font-bold text-[#1f2a24] transition hover:bg-[#f1f5ef]"
+                >
+                  <span>{sub.title[language]}</span>
+                  <span
+                    aria-hidden="true"
+                    className={`text-lg transition-transform duration-200 ${
+                      subOpen ? 'rotate-90' : ''
+                    }`}
+                  >
+                    ›
+                  </span>
+                </button>
+
+                {subOpen && (
+                  <div className="border-t border-stone-200/80 px-4 py-3">
+                    <SubSectionContent sub={sub} language={language} copy={copy} />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
+          {activity.directCards && (
+            <div className="grid grid-cols-1 gap-3 pt-1 md:grid-cols-2">
+              {activity.directCards.map((card) => (
+                <ActivityVisualCard key={card.id} card={card} language={language} copy={copy} />
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -157,6 +267,9 @@ export function QueHacerView({
     (c) => c.categoryKey === 'turismo-activo'
   );
   const hipicaCompanies = QUE_HACER_COMPANIES.filter((c) => c.categoryKey === 'centro-hipico');
+
+  const centroVisitantes = MUNICIPAL_ACTIVITIES.find((a) => a.id === 'act-centro-visitantes');
+  const otherActivities = MUNICIPAL_ACTIVITIES.filter((a) => a.id !== 'act-centro-visitantes');
 
   const toggleAccordion = (id: string) => {
     setOpenAccordions((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -183,8 +296,26 @@ export function QueHacerView({
         <span>{copy.recommenderButton}</span>
       </button>
 
-      {/* Acordeones homogéneos: Turismo activo, Hípica y actividades/rutas */}
-      <section className="space-y-3">
+      {/* 6 desplegables en el orden exacto:
+          1. Centro de Visitantes Norte
+          2. Turismo activo
+          3. Hípica
+          4. Patrimonio Cultural
+          5. Senderismo
+          6. Avistamiento de Aves */}
+      <section aria-label="Actividades" className="space-y-3">
+        {centroVisitantes && (
+          <ActivityAccordion
+            activity={centroVisitantes}
+            isOpen={Boolean(openAccordions[centroVisitantes.id])}
+            openSubs={openSubs}
+            language={language}
+            copy={copy}
+            onToggle={() => toggleAccordion(centroVisitantes.id)}
+            onToggleSub={toggleSub}
+          />
+        )}
+
         <CompanyAccordion
           id="act-turismo-activo"
           title={copy.queHacerTurismoActivoTitle}
@@ -213,82 +344,18 @@ export function QueHacerView({
           onToggleFavorite={onToggleFavorite}
         />
 
-        {MUNICIPAL_ACTIVITIES.map((activity) => {
-          const isOpen = Boolean(openAccordions[activity.id]);
-          return (
-            <div
-              key={activity.id}
-              id={activity.id}
-              className="overflow-hidden rounded-[20px] bg-white shadow-xs"
-            >
-              <button
-                type="button"
-                onClick={() => toggleAccordion(activity.id)}
-                aria-expanded={isOpen}
-                className="relative flex w-full items-center justify-between gap-4 overflow-hidden px-6 py-5 text-left text-lg font-extrabold text-white"
-              >
-                <ImageWithFallback
-                  src={activity.imagePath}
-                  alt={activity.title[language]}
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-                <div
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/20"
-                  aria-hidden="true"
-                />
-                <span className="relative z-10 drop-shadow">{activity.title[language]}</span>
-                <span
-                  aria-hidden="true"
-                  className={`relative z-10 text-2xl transition-transform duration-200 ${
-                    isOpen ? 'rotate-90' : ''
-                  }`}
-                >
-                  ›
-                </span>
-              </button>
-
-              {isOpen && (
-                <div className="space-y-3 p-4">
-                  {[
-                    { key: `${activity.id}-sub1`, sub: activity.sub1 },
-                    { key: `${activity.id}-sub2`, sub: activity.sub2 },
-                  ].map(({ key, sub }) => {
-                    const subOpen = Boolean(openSubs[key]);
-                    return (
-                      <div
-                        key={key}
-                        className="overflow-hidden rounded-2xl border border-[#e2e8e0] bg-[#f9faf7]"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => toggleSub(key)}
-                          aria-expanded={subOpen}
-                          className="flex w-full items-center justify-between bg-white px-4 py-3 text-left text-sm font-bold text-[#1f2a24] transition hover:bg-[#f1f5ef]"
-                        >
-                          <span>{sub.title[language]}</span>
-                          <span
-                            aria-hidden="true"
-                            className={`text-lg transition-transform duration-200 ${
-                              subOpen ? 'rotate-90' : ''
-                            }`}
-                          >
-                            ›
-                          </span>
-                        </button>
-
-                        {subOpen && (
-                          <div className="border-t border-stone-200/80 px-4 py-3">
-                            <SubSectionContent sub={sub} language={language} copy={copy} />
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          );
-        })}
+        {otherActivities.map((activity) => (
+          <ActivityAccordion
+            key={activity.id}
+            activity={activity}
+            isOpen={Boolean(openAccordions[activity.id])}
+            openSubs={openSubs}
+            language={language}
+            copy={copy}
+            onToggle={() => toggleAccordion(activity.id)}
+            onToggleSub={toggleSub}
+          />
+        ))}
       </section>
 
       <RecommenderModal

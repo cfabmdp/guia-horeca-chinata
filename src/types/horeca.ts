@@ -39,11 +39,23 @@ export interface ActivityLinkItem {
   readonly externalUrl?: string;
 }
 
+export interface VisualActivityCard {
+  readonly id: string;
+  readonly title: LocalizedText;
+  readonly badge: LocalizedText;
+  readonly description: LocalizedText;
+  readonly imagePath: string;
+  readonly lat?: number;
+  readonly lng?: number;
+  readonly externalUrl?: string;
+}
+
 export interface ActivitySubSection {
   readonly title: LocalizedText;
   readonly summary?: LocalizedText;
   readonly bullets?: Record<LanguageCode, readonly string[]>;
   readonly links?: readonly ActivityLinkItem[];
+  readonly cards?: readonly VisualActivityCard[];
 }
 
 export interface ActivityBlock {
@@ -52,7 +64,8 @@ export interface ActivityBlock {
   readonly imagePath: string;
   readonly title: LocalizedText;
   readonly sub1: ActivitySubSection;
-  readonly sub2: ActivitySubSection;
+  readonly sub2?: ActivitySubSection;
+  readonly directCards?: readonly VisualActivityCard[];
 }
 
 export type EntityBadgeTone =

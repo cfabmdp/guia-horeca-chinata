@@ -51,31 +51,55 @@ describe('Guia HORECA Chinata prototype-aligned App', () => {
     });
   });
 
-  it('renders ¿Qué hacer? with Turismo activo and Hípica accordions and recommender modal', async () => {
+  it('renders ¿Qué hacer? in exact order with direct cards for Senderismo & Avistamiento and visual cards in Patrimonio', async () => {
     const user = userEvent.setup();
     window.localStorage.setItem('horeca_chinata_lang_v1', 'es');
     render(<App />);
 
     await user.click(screen.getByRole('button', { name: '¿Qué hacer?' }));
 
-    const turismoBtn = screen.getByRole('button', { name: /Turismo activo/i });
-    const hipicaBtn = screen.getByRole('button', { name: /Hípica/i });
-    expect(turismoBtn).toBeInTheDocument();
-    expect(hipicaBtn).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Avistamiento de Aves/i })).toBeInTheDocument();
+    const section = screen.getByRole('region', { name: 'Actividades' });
+    const accordionButtons = Array.from(section.querySelectorAll('button[aria-expanded]')).map(
+      (btn) => btn.textContent?.trim() ?? ''
+    );
 
-    // Empresas ocultas hasta abrir su desplegable
+    expect(accordionButtons.map((t) => t.replace(/(?:🧭|🐎|›|\s)+/gu, ' ').trim())).toEqual([
+      'Centro de Visitantes Norte',
+      'Turismo activo',
+      'Hípica',
+      'Patrimonio Cultural',
+      'Senderismo',
+      'Avistamiento de Aves',
+    ]);
+
+    // Empresas ocultas hasta abrir Turismo activo e Hípica
     expect(screen.queryByText('En Ruta Rutas por Monfragüe')).not.toBeInTheDocument();
-
-    await user.click(turismoBtn);
+    await user.click(screen.getByRole('button', { name: /Turismo activo/i }));
     expect(screen.getByText('En Ruta Rutas por Monfragüe')).toBeInTheDocument();
     expect(screen.getByText('Monfragüe Treasure')).toBeInTheDocument();
     expect(screen.getByText('Naturlingua')).toBeInTheDocument();
 
-    await user.click(hipicaBtn);
+    await user.click(screen.getByRole('button', { name: /Hípica/i }));
     expect(screen.getByText('Centro Hípico La Luz')).toBeInTheDocument();
     expect(screen.getByText('Equitación San Cristóbal')).toBeInTheDocument();
 
+    // Senderismo: Recomendaciones generales + rutas directas como fichas visuales
+    await user.click(screen.getByRole('button', { name: /Senderismo/i }));
+    expect(screen.getByRole('button', { name: /Recomendaciones generales/i })).toBeInTheDocument();
+    expect(screen.getByText('🐫 Cañada Real de San Polo')).toBeInTheDocument();
+
+    // Avistamiento de Aves: Recomendaciones generales + puntos directos
+    await user.click(screen.getByRole('button', { name: /Avistamiento de Aves/i }));
+    expect(screen.getByText('🦅 Salto del Gitano (Peña Falcón)')).toBeInTheDocument();
+
+    // Patrimonio Cultural: sub-acordeones con fichas visuales compactas
+    await user.click(screen.getByRole('button', { name: /Patrimonio Cultural/i }));
+    await user.click(screen.getByRole('button', { name: /Monumentos y yacimientos/i }));
+    expect(screen.getByText('Iglesia de San Juan Bautista')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Eventos y tradiciones/i }));
+    expect(screen.getByText('Romería de San Cristóbal')).toBeInTheDocument();
+
+    // Recomendador inteligente
     await user.click(screen.getByRole('button', { name: /Recomendador inteligente/i }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Recomendarme' }));
