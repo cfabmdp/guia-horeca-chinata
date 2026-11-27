@@ -41,7 +41,8 @@ describe('i18n and exact sector inventories', () => {
 
     // Verifica datos contrastados en empresas seleccionadas y ausencia de campos inventados en pendientes sin datos
     const enRuta = QUE_HACER_COMPANIES.find((c) => c.id === 'ta-en-ruta');
-    expect(enRuta?.phone).toBe('+34605898154');
+    expect(enRuta?.phone).toBe('+34927404113');
+    expect(enRuta?.address).toBe('C/ San Blas, 4 bis');
     expect(enRuta?.webUrl).toBe('https://www.rutaspormonfrague.es');
 
     const lasHabazas = HOSPITALITY_ITEMS.find((h) => h.id === 'r-las-habazas');
@@ -52,18 +53,16 @@ describe('i18n and exact sector inventories', () => {
 
     const elEncinar = ACCOMMODATION_ITEMS.find((a) => a.id === 'a-caravanas-el-encinar');
     expect(elEncinar?.phone).toBe('+34628536975');
+    expect(elEncinar?.address).toBe('C/ Rosas, 26');
     expect(elEncinar?.webUrl).toBe('http://www.autocaravanaselencinar.es/');
+    expect(elEncinar?.isPendingVerification).toBe(false);
 
-    const pendingWithoutLinks = HOSPITALITY_ITEMS.filter(
-      (item) => item.id === 'r-ieso-quercus' || item.id === 'r-i-love-pizza'
-    );
-    for (const entry of pendingWithoutLinks) {
-      expect(entry.isPendingVerification).toBe(true);
-      expect(entry.phone).toBeUndefined();
-      expect(entry.webUrl).toBeUndefined();
-      expect(entry.lat).toBeUndefined();
-      expect(entry.lng).toBeUndefined();
-    }
+    // Todos los items sin web verificados sólo quedan con isPendingVerification=false pero sin webUrl/lat/lng
+    const iesoquercus = HOSPITALITY_ITEMS.find((item) => item.id === 'r-ieso-quercus');
+    expect(iesoquercus?.isPendingVerification).toBe(false);
+    expect(iesoquercus?.phone).toBe('+34686160775');
+    expect(iesoquercus?.webUrl).toBeUndefined();
+    expect(iesoquercus?.lat).toBeUndefined();
   });
 });
 

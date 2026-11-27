@@ -37,8 +37,7 @@ describe('Guia HORECA Chinata prototype-aligned App', () => {
     render(<App />);
 
     expect(screen.getByText('Select your language')).toBeInTheDocument();
-    expect(screen.getByAltText('Ayuntamiento de Malpartida de Plasencia')).toBeInTheDocument();
-    expect(screen.getByAltText('Diputación de Cáceres')).toBeInTheDocument();
+    expect(screen.getByAltText('Organizaciones participantes')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Español' }));
 
@@ -79,7 +78,7 @@ describe('Guia HORECA Chinata prototype-aligned App', () => {
     const accordionButtons = Array.from(section.querySelectorAll('button[aria-expanded]')).map(
       (btn) => btn.textContent?.trim() ?? ''
     );
-    expect(accordionButtons.map((t) => t.replace(/(?:🧭|🐎|›|\s)+/gu, ' ').trim())).toEqual([
+    expect(accordionButtons.map((t) => t.replace(/(?:🧭|🐎|🏕️|🏛️|🥾|🦅|›|\s)+/gu, ' ').trim())).toEqual([
       'Centro de Visitantes Norte',
       'Turismo activo',
       'Hípica',
