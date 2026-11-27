@@ -103,50 +103,53 @@ export function PlacePhotoCard({
         <h3 className="text-sm font-extrabold leading-tight text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
           {item.name}
         </h3>
-        {item.address && (
-          <p className="mt-0.5 text-[10px] leading-tight text-white/70 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
-            📍 {item.address}
-          </p>
-        )}
         <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-[#f0f0f0] drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
           {item.description[language]}
         </p>
 
-        {(item.lat !== undefined && item.lng !== undefined) || item.phone || item.webUrl ? (
-          <div className="mt-2 flex flex-wrap justify-end gap-1.5">
-            {item.lat !== undefined && item.lng !== undefined && (
-              <a
-                href={`https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-[40px] bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-[4px] transition hover:scale-95 hover:bg-black/75"
-              >
-                <span aria-hidden="true">📍</span>
-                <span>{copy.actionDirections}</span>
-              </a>
-            )}
-            {item.phone && (
-              <a
-                href={`tel:${item.phone}`}
-                className="inline-flex items-center gap-1 rounded-[40px] bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-[4px] transition hover:scale-95 hover:bg-black/75"
-              >
-                <span aria-hidden="true">📞</span>
-                <span>{copy.actionCall}</span>
-              </a>
-            )}
-            {item.webUrl && (
-              <a
-                href={item.webUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-[40px] bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-[4px] transition hover:scale-95 hover:bg-black/75"
-              >
-                <span aria-hidden="true">🌐</span>
-                <span>{copy.actionWeb}</span>
-              </a>
-            )}
-          </div>
-        ) : null}
+        {(() => {
+          const mapsHref =
+            item.lat !== undefined && item.lng !== undefined
+              ? `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}`
+              : item.address
+                ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.address + ', Malpartida de Plasencia, Cáceres')}`
+                : undefined;
+          return mapsHref || item.phone || item.webUrl ? (
+            <div className="mt-2 flex flex-wrap justify-end gap-1.5">
+              {mapsHref && (
+                <a
+                  href={mapsHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-[40px] bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-[4px] transition hover:scale-95 hover:bg-black/75"
+                >
+                  <span aria-hidden="true">📍</span>
+                  <span>{copy.actionDirections}</span>
+                </a>
+              )}
+              {item.phone && (
+                <a
+                  href={`tel:${item.phone}`}
+                  className="inline-flex items-center gap-1 rounded-[40px] bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-[4px] transition hover:scale-95 hover:bg-black/75"
+                >
+                  <span aria-hidden="true">📞</span>
+                  <span>{copy.actionCall}</span>
+                </a>
+              )}
+              {item.webUrl && (
+                <a
+                  href={item.webUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-[40px] bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-[4px] transition hover:scale-95 hover:bg-black/75"
+                >
+                  <span aria-hidden="true">🌐</span>
+                  <span>{copy.actionWeb}</span>
+                </a>
+              )}
+            </div>
+          ) : null;
+        })()}
       </div>
     </article>
   );
