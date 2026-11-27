@@ -70,7 +70,6 @@ export interface ActivityBlock {
 
 export type EntityBadgeTone =
   | 'restaurante'
-  | 'desayuno'
   | 'bar'
   | 'pub'
   | 'alojamiento'

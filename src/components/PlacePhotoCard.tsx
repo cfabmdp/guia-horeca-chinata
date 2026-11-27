@@ -12,8 +12,6 @@ interface PlacePhotoCardProps {
 
 function getMainBadgeColor(tone: EntityBadgeTone): string {
   switch (tone) {
-    case 'desayuno':
-      return 'bg-[#d97706] text-white';
     case 'restaurante':
       return 'bg-[#c2603a] text-white';
     case 'bar':

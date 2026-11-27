@@ -45,7 +45,6 @@ export interface UiDictionary {
   readonly filterAll: string;
   readonly comerFilters: {
     readonly all: string;
-    readonly desayuno: string;
     readonly restaurante: string;
     readonly bar: string;
     readonly pub: string;
@@ -141,7 +140,6 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     filterAll: 'Todos',
     comerFilters: {
       all: 'Todos',
-      desayuno: 'Desayuno/Cafetería',
       restaurante: 'Restaurante',
       bar: 'Bar/Cafetería',
       pub: 'Pub',
@@ -235,7 +233,6 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     filterAll: 'All',
     comerFilters: {
       all: 'All',
-      desayuno: 'Breakfast/Café',
       restaurante: 'Restaurant',
       bar: 'Bar/Café',
       pub: 'Pub',
@@ -331,7 +328,6 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     filterAll: 'Tous',
     comerFilters: {
       all: 'Tous',
-      desayuno: 'Petit-déjeuner/Café',
       restaurante: 'Restaurant',
       bar: 'Bar/Café',
       pub: 'Pub',
@@ -427,7 +423,6 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     filterAll: 'Todos',
     comerFilters: {
       all: 'Todos',
-      desayuno: 'Pequeno-almoço/Café',
       restaurante: 'Restaurante',
       bar: 'Bar/Café',
       pub: 'Pub',

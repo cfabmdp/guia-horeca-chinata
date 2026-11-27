@@ -110,7 +110,6 @@ export function EntityDirectoryView({
             className="rounded-[40px] border border-stone-300 bg-[#f8f9f5] px-4 py-2 text-xs font-semibold text-[#1f2a24] focus:border-[#2e5c3d] focus:outline-none sm:text-sm"
           >
             <option value="all">{copy.comerFilters.all}</option>
-            <option value="desayuno">{copy.comerFilters.desayuno}</option>
             <option value="restaurante">{copy.comerFilters.restaurante}</option>
             <option value="bar">{copy.comerFilters.bar}</option>
             <option value="pub">{copy.comerFilters.pub}</option>
