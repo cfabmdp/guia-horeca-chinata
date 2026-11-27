@@ -40,17 +40,9 @@ export interface UiDictionary {
   readonly dormirIntro: string;
   readonly comerSectionTitle: string;
   readonly dormirSectionTitle: string;
-  readonly queHacerSectionTitle: string;
-  readonly queHacerCompaniesTitle: string;
-  readonly queHacerActivitiesTitle: string;
+  readonly queHacerTurismoActivoTitle: string;
+  readonly queHacerHipicaTitle: string;
   readonly filterAll: string;
-  readonly queHacerFilters: {
-    readonly all: string;
-    readonly turismoActivo: string;
-    readonly centrosHipicos: string;
-    readonly rutasNaturaleza: string;
-    readonly patrimonioCultura: string;
-  };
   readonly comerFilters: {
     readonly all: string;
     readonly desayuno: string;
@@ -142,17 +134,9 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
       'Encuentra tu alojamiento ideal en Malpartida de Plasencia y entorno de Monfragüe.',
     comerSectionTitle: 'Restaurantes, bares y pubs',
     dormirSectionTitle: 'Alojamientos turísticos',
-    queHacerSectionTitle: 'Explorar qué hacer',
-    queHacerCompaniesTitle: 'Turismo activo y centros hípicos',
-    queHacerActivitiesTitle: 'Rutas, naturaleza y patrimonio',
+    queHacerTurismoActivoTitle: 'Turismo activo',
+    queHacerHipicaTitle: 'Hípica',
     filterAll: 'Todos',
-    queHacerFilters: {
-      all: 'Todos',
-      turismoActivo: 'Turismo Activo',
-      centrosHipicos: 'Centros Hípicos',
-      rutasNaturaleza: 'Rutas y Naturaleza',
-      patrimonioCultura: 'Patrimonio y Cultura',
-    },
     comerFilters: {
       all: 'Todos',
       desayuno: 'Desayuno/Cafetería',
@@ -242,17 +226,9 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     dormirIntro: 'Find your ideal accommodation in Malpartida de Plasencia and the Monfragüe area.',
     comerSectionTitle: 'Restaurants, bars and pubs',
     dormirSectionTitle: 'Tourist accommodation',
-    queHacerSectionTitle: 'Explore what to do',
-    queHacerCompaniesTitle: 'Active tourism & equestrian centers',
-    queHacerActivitiesTitle: 'Trails, nature & heritage',
+    queHacerTurismoActivoTitle: 'Active tourism',
+    queHacerHipicaTitle: 'Equestrian',
     filterAll: 'All',
-    queHacerFilters: {
-      all: 'All',
-      turismoActivo: 'Active Tourism',
-      centrosHipicos: 'Equestrian Centers',
-      rutasNaturaleza: 'Trails & Nature',
-      patrimonioCultura: 'Heritage & Culture',
-    },
     comerFilters: {
       all: 'All',
       desayuno: 'Breakfast/Café',
@@ -344,17 +320,9 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
       'Trouvez votre hébergement idéal à Malpartida de Plasencia et autour de Monfragüe.',
     comerSectionTitle: 'Restaurants, bars et pubs',
     dormirSectionTitle: 'Hébergements touristiques',
-    queHacerSectionTitle: 'Explorer les activités',
-    queHacerCompaniesTitle: 'Tourisme actif et centres équestres',
-    queHacerActivitiesTitle: 'Sentiers, nature et patrimoine',
+    queHacerTurismoActivoTitle: 'Tourisme actif',
+    queHacerHipicaTitle: 'Équitation',
     filterAll: 'Tous',
-    queHacerFilters: {
-      all: 'Tous',
-      turismoActivo: 'Tourisme Actif',
-      centrosHipicos: 'Centres Équestres',
-      rutasNaturaleza: 'Sentiers et Nature',
-      patrimonioCultura: 'Patrimoine et Culture',
-    },
     comerFilters: {
       all: 'Tous',
       desayuno: 'Petit-déjeuner/Café',
@@ -446,17 +414,9 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
       'Encontre o seu alojamento ideal em Malpartida de Plasencia e na região de Monfragüe.',
     comerSectionTitle: 'Restaurantes, bares e pubs',
     dormirSectionTitle: 'Alojamentos turísticos',
-    queHacerSectionTitle: 'Explorar o que fazer',
-    queHacerCompaniesTitle: 'Turismo ativo e centros hípicos',
-    queHacerActivitiesTitle: 'Percursos, natureza e património',
+    queHacerTurismoActivoTitle: 'Turismo ativo',
+    queHacerHipicaTitle: 'Hipismo',
     filterAll: 'Todos',
-    queHacerFilters: {
-      all: 'Todos',
-      turismoActivo: 'Turismo Ativo',
-      centrosHipicos: 'Centros Hípicos',
-      rutasNaturaleza: 'Percursos e Natureza',
-      patrimonioCultura: 'Património e Cultura',
-    },
     comerFilters: {
       all: 'Todos',
       desayuno: 'Pequeno-almoço/Café',

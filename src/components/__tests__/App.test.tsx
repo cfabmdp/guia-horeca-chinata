@@ -51,22 +51,30 @@ describe('Guia HORECA Chinata prototype-aligned App', () => {
     });
   });
 
-  it('renders ¿Qué hacer? with active tourism, equestrian cards, quick filter and recommender modal', async () => {
+  it('renders ¿Qué hacer? with Turismo activo and Hípica accordions and recommender modal', async () => {
     const user = userEvent.setup();
     window.localStorage.setItem('horeca_chinata_lang_v1', 'es');
     render(<App />);
 
     await user.click(screen.getByRole('button', { name: '¿Qué hacer?' }));
 
+    const turismoBtn = screen.getByRole('button', { name: /Turismo activo/i });
+    const hipicaBtn = screen.getByRole('button', { name: /Hípica/i });
+    expect(turismoBtn).toBeInTheDocument();
+    expect(hipicaBtn).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Avistamiento de Aves/i })).toBeInTheDocument();
+
+    // Empresas ocultas hasta abrir su desplegable
+    expect(screen.queryByText('En Ruta Rutas por Monfragüe')).not.toBeInTheDocument();
+
+    await user.click(turismoBtn);
     expect(screen.getByText('En Ruta Rutas por Monfragüe')).toBeInTheDocument();
     expect(screen.getByText('Monfragüe Treasure')).toBeInTheDocument();
     expect(screen.getByText('Naturlingua')).toBeInTheDocument();
+
+    await user.click(hipicaBtn);
     expect(screen.getByText('Centro Hípico La Luz')).toBeInTheDocument();
     expect(screen.getByText('Equitación San Cristóbal')).toBeInTheDocument();
-
-    await user.selectOptions(screen.getByLabelText('Explorar qué hacer'), 'centro-hipico');
-    expect(screen.getByText('Centro Hípico La Luz')).toBeInTheDocument();
-    expect(screen.queryByText('En Ruta Rutas por Monfragüe')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Recomendador inteligente/i }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { MUNICIPAL_ACTIVITIES, QUE_HACER_COMPANIES } from '../data/guideData.ts';
 import type { UiDictionary } from '../data/i18n.ts';
-import type { ActivitySubSection, LanguageCode } from '../types/horeca.ts';
+import type { ActivitySubSection, EntityCardItem, LanguageCode } from '../types/horeca.ts';
 import { BlockIcon } from './BlockIcon.tsx';
 import { ImageWithFallback } from './ImageWithFallback.tsx';
 import { PlacePhotoCard } from './PlacePhotoCard.tsx';
@@ -13,13 +13,6 @@ interface QueHacerViewProps {
   readonly favoriteIds: readonly string[];
   readonly onToggleFavorite: (id: string) => void;
 }
-
-type QueHacerFilter =
-  | 'all'
-  | 'turismo-activo'
-  | 'centro-hipico'
-  | 'rutas-naturaleza'
-  | 'patrimonio-cultura';
 
 function SubSectionContent({
   sub,
@@ -76,27 +69,97 @@ function SubSectionContent({
   );
 }
 
+function CompanyAccordion({
+  id,
+  title,
+  icon,
+  imagePath,
+  companies,
+  isOpen,
+  language,
+  copy,
+  favoriteIds,
+  onToggle,
+  onToggleFavorite,
+}: {
+  readonly id: string;
+  readonly title: string;
+  readonly icon: string;
+  readonly imagePath: string;
+  readonly companies: readonly EntityCardItem[];
+  readonly isOpen: boolean;
+  readonly language: LanguageCode;
+  readonly copy: UiDictionary;
+  readonly favoriteIds: readonly string[];
+  readonly onToggle: () => void;
+  readonly onToggleFavorite: (id: string) => void;
+}) {
+  return (
+    <div id={id} className="overflow-hidden rounded-[20px] bg-white shadow-xs">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={isOpen}
+        className="relative flex w-full items-center justify-between gap-4 overflow-hidden px-6 py-5 text-left text-lg font-extrabold text-white"
+      >
+        <ImageWithFallback
+          src={imagePath}
+          alt={title}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/20"
+          aria-hidden="true"
+        />
+        <span className="relative z-10 flex items-center gap-3 drop-shadow">
+          <span aria-hidden="true">{icon}</span>
+          <span>{title}</span>
+        </span>
+        <span
+          aria-hidden="true"
+          className={`relative z-10 text-2xl transition-transform duration-200 ${
+            isOpen ? 'rotate-90' : ''
+          }`}
+        >
+          ›
+        </span>
+      </button>
+
+      {isOpen && (
+        <div className="grid grid-cols-1 gap-3 p-3.5 md:grid-cols-2">
+          {companies.map((company) => (
+            <PlacePhotoCard
+              key={company.id}
+              item={company}
+              language={language}
+              copy={copy}
+              isFavorite={favoriteIds.includes(company.id)}
+              onToggleFavorite={onToggleFavorite}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function QueHacerView({
   language,
   copy,
   favoriteIds,
   onToggleFavorite,
 }: QueHacerViewProps) {
-  const [filter, setFilter] = useState<QueHacerFilter>('all');
   const [isRecommenderOpen, setIsRecommenderOpen] = useState(false);
-  const [openActivities, setOpenActivities] = useState<Record<string, boolean>>({});
+  const [openAccordions, setOpenAccordions] = useState<Record<string, boolean>>({});
   const [openSubs, setOpenSubs] = useState<Record<string, boolean>>({});
 
-  const visibleCompanies = QUE_HACER_COMPANIES.filter(
-    (company) => filter === 'all' || company.categoryKey === filter
+  const turismoActivoCompanies = QUE_HACER_COMPANIES.filter(
+    (c) => c.categoryKey === 'turismo-activo'
   );
+  const hipicaCompanies = QUE_HACER_COMPANIES.filter((c) => c.categoryKey === 'centro-hipico');
 
-  const visibleActivities = MUNICIPAL_ACTIVITIES.filter(
-    (activity) => filter === 'all' || activity.categoryKey === filter
-  );
-
-  const toggleActivity = (id: string) => {
-    setOpenActivities((prev) => ({ ...prev, [id]: !prev[id] }));
+  const toggleAccordion = (id: string) => {
+    setOpenAccordions((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   const toggleSub = (key: string) => {
@@ -120,133 +183,113 @@ export function QueHacerView({
         <span>{copy.recommenderButton}</span>
       </button>
 
-      {/* Filtro rápido de categoría */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-white px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
-        <span className="text-xs font-bold uppercase tracking-wider text-[#5a6b5e]">
-          {copy.queHacerSectionTitle}
-        </span>
-        <select
-          aria-label={copy.queHacerSectionTitle}
-          value={filter}
-          onChange={(event) => setFilter(event.target.value as QueHacerFilter)}
-          className="rounded-[40px] border border-stone-300 bg-[#f8f9f5] px-4 py-2 text-xs font-semibold text-[#1f2a24] focus:border-[#2e5c3d] focus:outline-none sm:text-sm"
-        >
-          <option value="all">{copy.queHacerFilters.all}</option>
-          <option value="turismo-activo">{copy.queHacerFilters.turismoActivo}</option>
-          <option value="centro-hipico">{copy.queHacerFilters.centrosHipicos}</option>
-          <option value="rutas-naturaleza">{copy.queHacerFilters.rutasNaturaleza}</option>
-          <option value="patrimonio-cultura">{copy.queHacerFilters.patrimonioCultura}</option>
-        </select>
-      </div>
+      {/* Acordeones homogéneos: Turismo activo, Hípica y actividades/rutas */}
+      <section className="space-y-3">
+        <CompanyAccordion
+          id="act-turismo-activo"
+          title={copy.queHacerTurismoActivoTitle}
+          icon="🧭"
+          imagePath="images/que-hacer/turismo-activo.svg"
+          companies={turismoActivoCompanies}
+          isOpen={Boolean(openAccordions['act-turismo-activo'])}
+          language={language}
+          copy={copy}
+          favoriteIds={favoriteIds}
+          onToggle={() => toggleAccordion('act-turismo-activo')}
+          onToggleFavorite={onToggleFavorite}
+        />
 
-      {/* Tarjetas visuales de Turismo Activo y Centros Hípicos */}
-      {visibleCompanies.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="px-1 text-xs font-bold uppercase tracking-wider text-[#5a6b5e]">
-            {copy.queHacerCompaniesTitle}
-          </h2>
-          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-            {visibleCompanies.map((company) => (
-              <PlacePhotoCard
-                key={company.id}
-                item={company}
-                language={language}
-                copy={copy}
-                isFavorite={favoriteIds.includes(company.id)}
-                onToggleFavorite={onToggleFavorite}
-              />
-            ))}
-          </div>
-        </section>
-      )}
+        <CompanyAccordion
+          id="act-hipica"
+          title={copy.queHacerHipicaTitle}
+          icon="🐎"
+          imagePath="images/que-hacer/centro-hipico.svg"
+          companies={hipicaCompanies}
+          isOpen={Boolean(openAccordions['act-hipica'])}
+          language={language}
+          copy={copy}
+          favoriteIds={favoriteIds}
+          onToggle={() => toggleAccordion('act-hipica')}
+          onToggleFavorite={onToggleFavorite}
+        />
 
-      {/* Acordeones de actividades, rutas y patrimonio */}
-      {visibleActivities.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="px-1 text-xs font-bold uppercase tracking-wider text-[#5a6b5e]">
-            {copy.queHacerActivitiesTitle}
-          </h2>
-
-          <div className="space-y-3">
-            {visibleActivities.map((activity) => {
-              const isOpen = Boolean(openActivities[activity.id]);
-              return (
+        {MUNICIPAL_ACTIVITIES.map((activity) => {
+          const isOpen = Boolean(openAccordions[activity.id]);
+          return (
+            <div
+              key={activity.id}
+              id={activity.id}
+              className="overflow-hidden rounded-[20px] bg-white shadow-xs"
+            >
+              <button
+                type="button"
+                onClick={() => toggleAccordion(activity.id)}
+                aria-expanded={isOpen}
+                className="relative flex w-full items-center justify-between gap-4 overflow-hidden px-6 py-5 text-left text-lg font-extrabold text-white"
+              >
+                <ImageWithFallback
+                  src={activity.imagePath}
+                  alt={activity.title[language]}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
                 <div
-                  key={activity.id}
-                  id={activity.id}
-                  className="overflow-hidden rounded-[20px] bg-white shadow-xs"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/20"
+                  aria-hidden="true"
+                />
+                <span className="relative z-10 drop-shadow">{activity.title[language]}</span>
+                <span
+                  aria-hidden="true"
+                  className={`relative z-10 text-2xl transition-transform duration-200 ${
+                    isOpen ? 'rotate-90' : ''
+                  }`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => toggleActivity(activity.id)}
-                    aria-expanded={isOpen}
-                    className="relative flex w-full items-center justify-between gap-4 overflow-hidden px-6 py-5 text-left text-lg font-extrabold text-white"
-                  >
-                    <ImageWithFallback
-                      src={activity.imagePath}
-                      alt={activity.title[language]}
-                      className="absolute inset-0 h-full w-full object-cover"
-                    />
-                    <div
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/20"
-                      aria-hidden="true"
-                    />
-                    <span className="relative z-10 drop-shadow">{activity.title[language]}</span>
-                    <span
-                      aria-hidden="true"
-                      className={`relative z-10 text-2xl transition-transform duration-200 ${
-                        isOpen ? 'rotate-90' : ''
-                      }`}
-                    >
-                      ›
-                    </span>
-                  </button>
+                  ›
+                </span>
+              </button>
 
-                  {isOpen && (
-                    <div className="space-y-3 p-4">
-                      {[
-                        { key: `${activity.id}-sub1`, sub: activity.sub1 },
-                        { key: `${activity.id}-sub2`, sub: activity.sub2 },
-                      ].map(({ key, sub }) => {
-                        const subOpen = Boolean(openSubs[key]);
-                        return (
-                          <div
-                            key={key}
-                            className="overflow-hidden rounded-2xl border border-[#e2e8e0] bg-[#f9faf7]"
+              {isOpen && (
+                <div className="space-y-3 p-4">
+                  {[
+                    { key: `${activity.id}-sub1`, sub: activity.sub1 },
+                    { key: `${activity.id}-sub2`, sub: activity.sub2 },
+                  ].map(({ key, sub }) => {
+                    const subOpen = Boolean(openSubs[key]);
+                    return (
+                      <div
+                        key={key}
+                        className="overflow-hidden rounded-2xl border border-[#e2e8e0] bg-[#f9faf7]"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => toggleSub(key)}
+                          aria-expanded={subOpen}
+                          className="flex w-full items-center justify-between bg-white px-4 py-3 text-left text-sm font-bold text-[#1f2a24] transition hover:bg-[#f1f5ef]"
+                        >
+                          <span>{sub.title[language]}</span>
+                          <span
+                            aria-hidden="true"
+                            className={`text-lg transition-transform duration-200 ${
+                              subOpen ? 'rotate-90' : ''
+                            }`}
                           >
-                            <button
-                              type="button"
-                              onClick={() => toggleSub(key)}
-                              aria-expanded={subOpen}
-                              className="flex w-full items-center justify-between bg-white px-4 py-3 text-left text-sm font-bold text-[#1f2a24] transition hover:bg-[#f1f5ef]"
-                            >
-                              <span>{sub.title[language]}</span>
-                              <span
-                                aria-hidden="true"
-                                className={`text-lg transition-transform duration-200 ${
-                                  subOpen ? 'rotate-90' : ''
-                                }`}
-                              >
-                                ›
-                              </span>
-                            </button>
+                            ›
+                          </span>
+                        </button>
 
-                            {subOpen && (
-                              <div className="border-t border-stone-200/80 px-4 py-3">
-                                <SubSectionContent sub={sub} language={language} copy={copy} />
-                              </div>
-                            )}
+                        {subOpen && (
+                          <div className="border-t border-stone-200/80 px-4 py-3">
+                            <SubSectionContent sub={sub} language={language} copy={copy} />
                           </div>
-                        );
-                      })}
-                    </div>
-                  )}
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
+              )}
+            </div>
+          );
+        })}
+      </section>
 
       <RecommenderModal
         isOpen={isRecommenderOpen}
@@ -255,8 +298,7 @@ export function QueHacerView({
         onClose={() => setIsRecommenderOpen(false)}
         onSelectRecommendation={(rec) => {
           setIsRecommenderOpen(false);
-          setFilter('all');
-          setOpenActivities((prev) => ({ ...prev, [rec.targetActivityId]: true }));
+          setOpenAccordions((prev) => ({ ...prev, [rec.targetActivityId]: true }));
         }}
       />
     </div>
