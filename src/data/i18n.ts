@@ -84,6 +84,7 @@ export interface UiDictionary {
     readonly naturaleza: string;
     readonly aves: string;
     readonly cultura: string;
+    readonly hipica: string;
     readonly bici: string;
     readonly agua: string;
   };
@@ -179,6 +180,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
       naturaleza: '🌳 Naturaleza y senderismo',
       aves: '🦅 Avistamiento de aves',
       cultura: '🏛️ Cultura y patrimonio',
+      hipica: '🐎 Rutas a caballo / Hípica',
       bici: '🚵 Rutas en bici',
       agua: '🛶 Piragüismo',
     },
@@ -271,6 +273,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
       naturaleza: '🌳 Nature and hiking',
       aves: '🦅 Birdwatching',
       cultura: '🏛️ Culture and heritage',
+      hipica: '🐎 Horse riding / Equestrian',
       bici: '🚵 Cycling routes',
       agua: '🛶 Canoeing',
     },
@@ -365,6 +368,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
       naturaleza: '🌳 Nature et randonnée',
       aves: '🦅 Observation des oiseaux',
       cultura: '🏛️ Culture et patrimoine',
+      hipica: '🐎 Équitation',
       bici: '🚵 Itinéraires à vélo',
       agua: '🛶 Canoë',
     },
@@ -459,6 +463,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
       naturaleza: '🌳 Natureza e caminhadas',
       aves: '🦅 Observação de aves',
       cultura: '🏛️ Cultura e património',
+      hipica: '🐎 Hipismo / Passeios a cavalo',
       bici: '🚵 Rotas de bicicleta',
       agua: '🛶 Canoagem',
     },

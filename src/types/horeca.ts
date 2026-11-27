@@ -101,7 +101,7 @@ export interface EntityCardItem {
   readonly isPendingVerification: boolean;
 }
 
-export type RecommenderActivityType = 'naturaleza' | 'aves' | 'cultura' | 'bici' | 'agua';
+export type RecommenderActivityType = 'naturaleza' | 'aves' | 'cultura' | 'hipica' | 'bici' | 'agua';
 export type RecommenderTimeOption = 'corto' | 'medio' | 'largo';
 export type RecommenderEffortOption = 'bajo' | 'medio' | 'alto';
 

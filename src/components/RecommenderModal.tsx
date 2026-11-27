@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { UiDictionary } from '../data/i18n.ts';
 import type {
   LanguageCode,
@@ -31,7 +31,26 @@ export function RecommenderModal({
   const [criteria, setCriteria] = useState<RecommenderCriteria>(DEFAULT_RECOMMENDER_CRITERIA);
   const [results, setResults] = useState<readonly RecommendationResult[] | null>(null);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
+
+  const updateCriteria = (patch: Partial<RecommenderCriteria>) => {
+    setCriteria((prev) => {
+      const next = { ...prev, ...patch };
+      if (results !== null) {
+        setResults(recommendActivities(next));
+      }
+      return next;
+    });
+  };
 
   const handleRecommend = () => {
     setResults(recommendActivities(criteria));
@@ -46,7 +65,7 @@ export function RecommenderModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[420px] rounded-[32px] bg-white p-6 shadow-2xl"
+        className="max-h-[90vh] w-full max-w-[420px] overflow-y-auto rounded-[32px] bg-white p-6 shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
         <h3 id="recommender-modal-title" className="mb-4 text-center text-lg font-bold text-[#2e5c3d]">
@@ -61,16 +80,14 @@ export function RecommenderModal({
             <select
               value={criteria.tipoActividad}
               onChange={(event) =>
-                setCriteria((prev) => ({
-                  ...prev,
-                  tipoActividad: event.target.value as RecommenderActivityType,
-                }))
+                updateCriteria({ tipoActividad: event.target.value as RecommenderActivityType })
               }
               className="w-full rounded-[40px] border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900"
             >
               <option value="naturaleza">{copy.recommenderActivities.naturaleza}</option>
               <option value="aves">{copy.recommenderActivities.aves}</option>
               <option value="cultura">{copy.recommenderActivities.cultura}</option>
+              <option value="hipica">{copy.recommenderActivities.hipica}</option>
               <option value="bici">{copy.recommenderActivities.bici}</option>
               <option value="agua">{copy.recommenderActivities.agua}</option>
             </select>
@@ -83,10 +100,7 @@ export function RecommenderModal({
             <select
               value={criteria.tiempoDisponible}
               onChange={(event) =>
-                setCriteria((prev) => ({
-                  ...prev,
-                  tiempoDisponible: event.target.value as RecommenderTimeOption,
-                }))
+                updateCriteria({ tiempoDisponible: event.target.value as RecommenderTimeOption })
               }
               className="w-full rounded-[40px] border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900"
             >
@@ -103,10 +117,7 @@ export function RecommenderModal({
             <select
               value={criteria.esfuerzoFisico}
               onChange={(event) =>
-                setCriteria((prev) => ({
-                  ...prev,
-                  esfuerzoFisico: event.target.value as RecommenderEffortOption,
-                }))
+                updateCriteria({ esfuerzoFisico: event.target.value as RecommenderEffortOption })
               }
               className="w-full rounded-[40px] border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900"
             >

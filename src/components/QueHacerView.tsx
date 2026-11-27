@@ -398,6 +398,16 @@ export function QueHacerView({
         onSelectRecommendation={(rec) => {
           setIsRecommenderOpen(false);
           setOpenAccordions((prev) => ({ ...prev, [rec.targetActivityId]: true }));
+          const subKey = rec.targetSubKey;
+          if (subKey) {
+            setOpenSubs((prev) => ({ ...prev, [subKey]: true }));
+          }
+          window.setTimeout(() => {
+            document.getElementById(rec.targetActivityId)?.scrollIntoView?.({
+              behavior: 'smooth',
+              block: 'start',
+            });
+          }, 60);
         }}
       />
     </div>

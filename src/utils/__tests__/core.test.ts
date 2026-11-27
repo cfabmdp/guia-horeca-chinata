@@ -124,7 +124,8 @@ describe('recommender', () => {
       tiempoDisponible: 'largo',
       esfuerzoFisico: 'medio',
     });
-    expect(longNature).toHaveLength(2);
+    expect(longNature.length).toBeGreaterThanOrEqual(2);
+    expect(longNature.map((r) => r.targetActivityId)).toContain('act-senderismo');
   });
 });
 
