@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ACCOMMODATION_ITEMS,
   HOSPITALITY_ITEMS,
@@ -41,17 +41,22 @@ export function BlockDetailView({
   onToggleFavorite,
 }: BlockDetailViewProps) {
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const contentRef = useRef<HTMLElement | null>(null);
 
   const headerColor = isFavoritesView ? '#f8b195' : (block?.colorHex ?? '#2e5c3d');
   const headerTitle = isFavoritesView ? copy.favoritesTitle : (block?.title[language] ?? '');
 
   useEffect(() => {
+    setIsSpeaking(false);
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
     return () => {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
     };
-  }, [block?.id, isFavoritesView]);
+  }, [block?.id, isFavoritesView, language]);
 
   const handleToggleSpeech = () => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
@@ -64,15 +69,11 @@ export function BlockDetailView({
       return;
     }
 
-    const contentText = isFavoritesView
-      ? `${copy.favoritesTitle}. ${
-          favoriteIds.length === 0
-            ? copy.favoritesEmpty
-            : allFavoritableItems
-                .filter((i) => favoriteIds.includes(i.id))
-                .map((i) => i.name)
-                .join(', ')
-        }`
+    const rawVisibleText =
+      contentRef.current?.innerText || contentRef.current?.textContent || '';
+    const cleanedVisibleText = rawVisibleText.replace(/\s+/g, ' ').trim();
+    const contentText = cleanedVisibleText
+      ? `${headerTitle}. ${cleanedVisibleText}`
       : `${headerTitle}. ${block?.subtitle[language] ?? ''}`;
 
     window.speechSynthesis.cancel();
@@ -123,7 +124,7 @@ export function BlockDetailView({
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-5 sm:px-6">
+      <main ref={contentRef} className="mx-auto max-w-5xl px-4 py-5 sm:px-6">
         {isFavoritesView ? (
           totalFavoritesShown === 0 ? (
             <div className="rounded-[20px] border border-[#cbd5e1] bg-white p-6 text-center text-sm text-[#5a6b5e]">
