@@ -50,8 +50,12 @@ describe('i18n and exact sector inventories', () => {
     const palacio = ACCOMMODATION_ITEMS.find((a) => a.id === 'a-haza-concepcion');
     expect(palacio?.webUrl).toBe('https://www.hazadelaconcepcion.com');
 
-    const pendingWithoutLinks = [...HOSPITALITY_ITEMS, ...ACCOMMODATION_ITEMS].filter(
-      (item) => item.id === 'r-ieso-quercus' || item.id === 'a-caravanas-el-encinar'
+    const elEncinar = ACCOMMODATION_ITEMS.find((a) => a.id === 'a-caravanas-el-encinar');
+    expect(elEncinar?.phone).toBe('+34628536975');
+    expect(elEncinar?.webUrl).toBe('http://www.autocaravanaselencinar.es/');
+
+    const pendingWithoutLinks = HOSPITALITY_ITEMS.filter(
+      (item) => item.id === 'r-ieso-quercus' || item.id === 'r-i-love-pizza'
     );
     for (const entry of pendingWithoutLinks) {
       expect(entry.isPendingVerification).toBe(true);

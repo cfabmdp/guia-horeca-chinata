@@ -24,12 +24,12 @@ Cada bloque debe permitir navegar desde la cuadrícula principal hacia una vista
 ### 1.1 Estructura de pantallas y estética del prototipo
 
 1. **Pantalla inicial de selección de idioma**:
-   - Vista a pantalla completa con fondo local de Malpartida y tarjeta central translúcida (`backdrop-blur`), logotipo `GUÍA HORECA CHINATA - MALPARTIDA DE PLASENCIA`, texto `Select your language` y cuadrícula 2x2 de banderas circulares (`ES`, `EN`, `FR`, `PT`).
+   - Vista a pantalla completa con fondo local de Malpartida y tarjeta central translúcida (`backdrop-blur`), logotipo `GUÍA HORECA CHINATA - MALPARTIDA DE PLASENCIA`, texto `Select your language`, cuadrícula 2x2 de banderas circulares (`ES`, `EN`, `FR`, `PT`) y tira de logos institucionales en la parte inferior.
    - Se muestra **siempre al abrir o recargar la aplicación**; al seleccionar un idioma se accede a la pantalla principal (Home), pudiendo reabrir el selector desde la cabecera.
 2. **Pantalla principal (Home)**:
    - Cabecera blanca sticky distribuida en 3 bloques horizontales sin título textual: logo de la app a la izquierda, píldora de clima (hoy y mañana) en el centro, y selector de idioma, compartir y favoritos con contador rojo a la derecha.
    - Hero centrado con logo enriquecido encima del título en verde (`#2e5c3d`) con salto de línea explícito (`Descubre` / `Malpartida de Plasencia`) y subtítulo.
-   - Cuadrícula 2x2 de tarjetas grandes (`rounded-[20px]`), franja superior translúcida con icono blanco y franja inferior más intensa con título blanco en negrita y colores exactos por bloque: `Conoce Malpartida` (`#8AB0BE`), `¿Qué hacer?` (`#7A8C3E`), `¿Dónde comer y beber?` (`#C2603A`) y `¿Dónde dormir?` (`#e8c45a`).
+   - Cuadrícula 2x2 de tarjetas grandes (`rounded-[20px]`), franja superior translúcida con icono blanco representativo (pin, brújula, gorro de chef, cama) y franja inferior más intensa con título blanco en negrita y colores exactos por bloque: `Conoce Malpartida` (`#8AB0BE`), `¿Qué hacer?` (`#7A8C3E`), `¿Dónde comer y beber?` (`#C2603A`) y `¿Dónde dormir?` (`#e8c45a`).
    - Recomendador limpio y acceso a favoritos sin romper la jerarquía visual, además de footer blanco fijo inferior con la tira de logos institucionales provisionales (*Ayuntamiento*, *Espacios Digitalex*, *Red CIT Circular FAB*, *Diputación de Cáceres*).
 3. **Pantallas interiores de cada bloque**:
    - **Conoce Malpartida** (`#8AB0BE`): carrusel táctil de 6 diapositivas con texto inferior translúcido e indicadores, más acordeón colapsable de puntos de interés con acceso a indicaciones.

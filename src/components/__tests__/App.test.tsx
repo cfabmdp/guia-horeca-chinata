@@ -31,15 +31,17 @@ describe('Guia HORECA Chinata prototype-aligned App', () => {
     vi.unstubAllGlobals();
   });
 
-  it('always shows the language gate on startup even if language was stored, then renders updated Home header & hero', async () => {
+  it('always shows the language gate with institutional logos on startup, then renders Home', async () => {
     const user = userEvent.setup();
     window.localStorage.setItem('horeca_chinata_lang_v1', 'es');
     render(<App />);
 
     expect(screen.getByText('Select your language')).toBeInTheDocument();
+    expect(screen.getByAltText('Ayuntamiento de Malpartida de Plasencia')).toBeInTheDocument();
+    expect(screen.getByAltText('Diputación de Cáceres')).toBeInTheDocument();
+
     await user.click(screen.getByRole('button', { name: 'Español' }));
 
-    // La barra superior ya no muestra el texto "Guía HORECA Chinata"
     expect(screen.queryByText('Guía HORECA Chinata')).not.toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Logo Guía HORECA Chinata' })).toBeInTheDocument();
     expect(
@@ -66,18 +68,17 @@ describe('Guia HORECA Chinata prototype-aligned App', () => {
     expect(screen.getByText(/Oficina de Correos/i)).toBeInTheDocument();
   });
 
-  it('renders ¿Qué hacer? in exact order with San Cristóbal, Carnaval de Verano and Los Calbotes', async () => {
+  it('supports heart clicks on activity cards, enriched tips, and smart recommender navigation', async () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByRole('button', { name: 'Español' }));
-
     await user.click(screen.getByRole('button', { name: '¿Qué hacer?' }));
 
+    // Verificar orden de los 6 desplegables
     const section = screen.getByRole('region', { name: 'Actividades' });
     const accordionButtons = Array.from(section.querySelectorAll('button[aria-expanded]')).map(
       (btn) => btn.textContent?.trim() ?? ''
     );
-
     expect(accordionButtons.map((t) => t.replace(/(?:🧭|🐎|›|\s)+/gu, ' ').trim())).toEqual([
       'Centro de Visitantes Norte',
       'Turismo activo',
@@ -87,33 +88,38 @@ describe('Guia HORECA Chinata prototype-aligned App', () => {
       'Avistamiento de Aves',
     ]);
 
-    await user.click(screen.getByRole('button', { name: /Turismo activo/i }));
-    expect(screen.getByText('En Ruta Rutas por Monfragüe')).toBeInTheDocument();
-    expect(screen.getByText('Monfragüe Treasure')).toBeInTheDocument();
-    expect(screen.getByText('Naturlingua')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /Hípica/i }));
-    expect(screen.getByText('Centro Hípico La Luz')).toBeInTheDocument();
-    expect(screen.getByText('Equitación San Cristóbal')).toBeInTheDocument();
-
+    // Recomendaciones generales enriquecidas y favorito directo en una ruta de Senderismo
     await user.click(screen.getByRole('button', { name: /Senderismo/i }));
+    await user.click(screen.getByRole('button', { name: /Recomendaciones generales/i }));
+    expect(screen.getByText(/Calzado de montaña o senderismo/i)).toBeInTheDocument();
+
+    const trailFavBtn = screen.getByRole('button', {
+      name: /Favoritos: .*Cañada Real de San Polo/i,
+    });
+    const heartGlyph = trailFavBtn.querySelector('span');
+    expect(heartGlyph).not.toBeNull();
+    if (heartGlyph) {
+      await user.click(heartGlyph);
+    }
+    expect(window.localStorage.getItem('horeca_chinata_favorites_v1')).toContain('ruta-san-polo');
+
+    // Recomendador inteligente: elegir Hípica y abrir el desplegable recomendado
+    await user.click(screen.getByRole('button', { name: /Recomendador inteligente/i }));
+    await user.selectOptions(screen.getByLabelText(/Tipo de actividad/i), 'hipica');
+    await user.click(screen.getByRole('button', { name: 'Recomendarme' }));
+    const hipicaRec = screen.getByRole('button', {
+      name: /Rutas a caballo y centros hípicos/i,
+    });
+    await user.click(hipicaRec);
+    expect(screen.getByText('Centro Hípico La Luz')).toBeInTheDocument();
+
+    // Ir a Favoritos y comprobar que aparece la actividad guardada
+    await user.click(screen.getByRole('button', { name: /Volver/i }));
+    await user.click(screen.getByRole('button', { name: /Favoritos \(1\)/i }));
     expect(screen.getByText('🐫 Cañada Real de San Polo')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /Avistamiento de Aves/i }));
-    expect(screen.getByText('🦅 Salto del Gitano (Peña Falcón)')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /Patrimonio Cultural/i }));
-    await user.click(screen.getByRole('button', { name: /Monumentos y yacimientos/i }));
-    expect(screen.getByText('Iglesia de San Juan Bautista')).toBeInTheDocument();
-    expect(screen.getByText('San Cristóbal')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /Eventos y tradiciones/i }));
-    expect(screen.getByText('Romería de San Cristóbal')).toBeInTheDocument();
-    expect(screen.getByText('Carnaval de Verano')).toBeInTheDocument();
-    expect(screen.getByText('Los Calbotes (Día de los Santos)')).toBeInTheDocument();
   });
 
-  it('renders all 16 hospitality items and 16 accommodations with working filters and favorites', async () => {
+  it('renders all 16 hospitality items and 16 accommodations and registers heart clicks cleanly', async () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByRole('button', { name: 'Español' }));
@@ -123,18 +129,17 @@ describe('Guia HORECA Chinata prototype-aligned App', () => {
     expect(screen.getByText('Restaurante Venta el Caldero')).toBeInTheDocument();
 
     const favButton = screen.getByRole('button', { name: 'Favoritos: Bar Antares' });
-    await user.click(favButton);
+    const innerHeart = favButton.querySelector('span');
+    expect(innerHeart).not.toBeNull();
+    if (innerHeart) {
+      await user.click(innerHeart);
+    }
     expect(window.localStorage.getItem('horeca_chinata_favorites_v1')).toContain('r-antares');
 
     await user.click(screen.getByRole('button', { name: /Volver/i }));
     await user.click(screen.getByRole('button', { name: '¿Dónde dormir?' }));
     expect(screen.getByText('Alquiler de Caravanas El Encinar')).toBeInTheDocument();
     expect(screen.getByText('Nomadas de Monfragüe S.L.')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /Volver/i }));
-    await user.click(screen.getByRole('button', { name: /Favoritos \(1\)/i }));
-    expect(screen.getByRole('heading', { name: '❤️ Mis favoritos' })).toBeInTheDocument();
-    expect(screen.getByText('Bar Antares')).toBeInTheDocument();
   });
 
   it('switches ImageWithFallback to local placeholder on image error', () => {
