@@ -75,9 +75,23 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-40 bg-white shadow-[0_2px_10px_rgba(0,0,0,0.1)]">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
-        {/* Izquierda: píldora de clima (#f0f0f0) */}
-        <div className="flex shrink-0 items-center">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
+        {/* Izquierda: icono/logo de la aplicación */}
+        <button
+          type="button"
+          onClick={onGoHome}
+          aria-label={copy.brandTitle}
+          className="flex shrink-0 items-center justify-center rounded-full p-0.5 transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-[#2e5c3d]"
+        >
+          <ImageWithFallback
+            src="images/brand/logo-horeca-chinata.svg"
+            alt={copy.brandTitle}
+            className="h-9 w-9 rounded-full shadow-xs"
+          />
+        </button>
+
+        {/* Centro: píldora de clima (#f0f0f0) */}
+        <div className="flex min-w-0 flex-1 items-center justify-center">
           {weather.status === 'loading' && (
             <div className="inline-flex items-center gap-1.5 rounded-[40px] bg-[#f0f0f0] px-3 py-1 text-xs font-medium text-stone-700 shadow-xs">
               <span aria-hidden="true">🌡️</span>
@@ -103,7 +117,7 @@ export function Header({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={copy.weatherTitle}
-              className="inline-flex items-center gap-3 rounded-[40px] bg-[#f0f0f0] px-3 py-1 text-xs font-semibold text-[#1f2a24] shadow-[0_1px_3px_rgba(0,0,0,0.1)] transition hover:bg-stone-200 sm:text-sm"
+              className="inline-flex items-center gap-2.5 rounded-[40px] bg-[#f0f0f0] px-3 py-1 text-xs font-semibold text-[#1f2a24] shadow-[0_1px_3px_rgba(0,0,0,0.1)] transition hover:bg-stone-200 sm:text-sm"
             >
               <span className="inline-flex items-center gap-1">
                 <span aria-hidden="true">
@@ -112,7 +126,7 @@ export function Header({
                 <span>{weather.data.temperatureC}°C</span>
               </span>
               {weather.data.tomorrowMaxC !== null && (
-                <span className="hidden items-center gap-1 text-stone-600 sm:inline-flex">
+                <span className="inline-flex items-center gap-1 text-stone-600">
                   <span>{tomorrowWeekday}</span>
                   <span>{weather.data.tomorrowMaxC}°</span>
                 </span>
@@ -120,22 +134,6 @@ export function Header({
             </a>
           )}
         </div>
-
-        {/* Centro: logo + título en verde #2e5c3d */}
-        <button
-          type="button"
-          onClick={onGoHome}
-          className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-1 py-0.5 transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-[#2e5c3d]"
-        >
-          <ImageWithFallback
-            src="images/brand/logo-horeca-chinata.svg"
-            alt="HORECA"
-            className="h-8 w-8 shrink-0 rounded-full"
-          />
-          <span className="truncate text-base font-extrabold tracking-tight text-[#2e5c3d] sm:text-[1.35rem]">
-            {copy.brandTitle}
-          </span>
-        </button>
 
         {/* Derecha: idioma, compartir y favoritos con contador rojo */}
         <div className="flex shrink-0 items-center gap-1.5">

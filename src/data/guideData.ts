@@ -253,6 +253,16 @@ export const POINTS_OF_INTEREST: readonly PointOfInterest[] = [
     lat: 39.9734939,
     lng: -6.0476664,
   },
+  {
+    id: 'poi-correos',
+    icon: '📮',
+    name: {
+      es: 'Oficina de Correos',
+      en: 'Post Office',
+      fr: 'Bureau de poste',
+      pt: 'Estação dos Correios',
+    },
+  },
 ];
 
 export const MUNICIPAL_ACTIVITIES: readonly ActivityBlock[] = [
@@ -397,6 +407,23 @@ export const MUNICIPAL_ACTIVITIES: readonly ActivityBlock[] = [
           lat: 39.9780913,
           lng: -6.0456471,
         },
+        {
+          id: 'pat-san-cristobal',
+          title: {
+            es: 'San Cristóbal',
+            en: 'San Cristóbal',
+            fr: 'San Cristóbal',
+            pt: 'San Cristóbal',
+          },
+          badge: { es: 'Ermita y entorno', en: 'Hermitage & area', fr: 'Ermitage et site', pt: 'Ermida e envolvente' },
+          description: {
+            es: 'Ermita y paraje natural de San Cristóbal en el término de Malpartida de Plasencia.',
+            en: 'San Cristóbal hermitage and natural area in Malpartida de Plasencia.',
+            fr: 'Ermitage et site naturel de San Cristóbal à Malpartida de Plasencia.',
+            pt: 'Ermida e paragem natural de São Cristóvão em Malpartida de Plasencia.',
+          },
+          imagePath: 'images/conoce-malpartida/entorno-natural.svg',
+        },
       ],
     },
     sub2: {
@@ -421,6 +448,40 @@ export const MUNICIPAL_ACTIVITIES: readonly ActivityBlock[] = [
             en: 'Popular local pilgrimage gathering in the San Cristóbal natural area.',
             fr: 'Célébration populaire conviviale dans le cadre naturel de San Cristóbal.',
             pt: 'Celebração popular de convívio no ambiente natural de São Cristóvão.',
+          },
+          imagePath: 'images/conoce-malpartida/entorno-natural.svg',
+        },
+        {
+          id: 'evt-carnaval-verano',
+          title: {
+            es: 'Carnaval de Verano',
+            en: 'Summer Carnival',
+            fr: "Carnaval d'Été",
+            pt: 'Carnaval de Verão',
+          },
+          badge: { es: 'Verano', en: 'Summer', fr: 'Été', pt: 'Verão' },
+          description: {
+            es: 'Desfile festivo de disfraces, música y ambiente nocturno estival por las calles del pueblo.',
+            en: 'Festive summer costume parade, music and lively evening atmosphere in the village.',
+            fr: 'Défilé festif estival, musique et ambiance conviviale dans les rues du village.',
+            pt: 'Desfile festivo de verão, música e ambiente animado pelas ruas da vila.',
+          },
+          imagePath: 'images/conoce-malpartida/casco-historico.svg',
+        },
+        {
+          id: 'evt-calbotes',
+          title: {
+            es: 'Los Calbotes (Día de los Santos)',
+            en: "Los Calbotes (All Saints' Day)",
+            fr: 'Los Calbotes (Toussaint)',
+            pt: 'Los Calbotes (Dia de Todos os Santos)',
+          },
+          badge: { es: 'Otoño · Tradición', en: 'Autumn · Tradition', fr: 'Automne · Tradition', pt: 'Outono · Tradição' },
+          description: {
+            es: 'Tradición otoñal de reunión en el campo y asado de castañas («calbotes») en familia o con amigos.',
+            en: 'Autumn tradition of gathering outdoors to roast chestnuts ("calbotes") with family and friends.',
+            fr: 'Tradition automnale de rassemblement en plein air autour de châtaignes grillées (« calbotes »).',
+            pt: 'Tradição outonal de convívio no campo com castanhas assadas («calbotes») em família ou com amigos.',
           },
           imagePath: 'images/conoce-malpartida/entorno-natural.svg',
         },

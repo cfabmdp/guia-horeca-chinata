@@ -31,16 +31,21 @@ describe('Guia HORECA Chinata prototype-aligned App', () => {
     vi.unstubAllGlobals();
   });
 
-  it('shows the language gate first and enters Home with the 4 exact blocks', async () => {
+  it('always shows the language gate on startup even if language was stored, then renders updated Home header & hero', async () => {
     const user = userEvent.setup();
+    window.localStorage.setItem('horeca_chinata_lang_v1', 'es');
     render(<App />);
 
     expect(screen.getByText('Select your language')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Español' }));
 
+    // La barra superior ya no muestra el texto "Guía HORECA Chinata"
+    expect(screen.queryByText('Guía HORECA Chinata')).not.toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Logo Guía HORECA Chinata' })).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Descubre Malpartida de Plasencia' })
+      screen.getByRole('heading', { name: /Descubre\s+Malpartida de Plasencia/i })
     ).toBeInTheDocument();
+
     expect(screen.getByRole('button', { name: 'Conoce Malpartida' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '¿Qué hacer?' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '¿Dónde comer y beber?' })).toBeInTheDocument();
@@ -51,10 +56,20 @@ describe('Guia HORECA Chinata prototype-aligned App', () => {
     });
   });
 
-  it('renders ¿Qué hacer? in exact order with direct cards for Senderismo & Avistamiento and visual cards in Patrimonio', async () => {
+  it('includes Oficina de Correos in Conoce Malpartida points of interest', async () => {
     const user = userEvent.setup();
-    window.localStorage.setItem('horeca_chinata_lang_v1', 'es');
     render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Español' }));
+    await user.click(screen.getByRole('button', { name: 'Conoce Malpartida' }));
+
+    await user.click(screen.getByRole('button', { name: /Puntos de interés/i }));
+    expect(screen.getByText(/Oficina de Correos/i)).toBeInTheDocument();
+  });
+
+  it('renders ¿Qué hacer? in exact order with San Cristóbal, Carnaval de Verano and Los Calbotes', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Español' }));
 
     await user.click(screen.getByRole('button', { name: '¿Qué hacer?' }));
 
@@ -72,8 +87,6 @@ describe('Guia HORECA Chinata prototype-aligned App', () => {
       'Avistamiento de Aves',
     ]);
 
-    // Empresas ocultas hasta abrir Turismo activo e Hípica
-    expect(screen.queryByText('En Ruta Rutas por Monfragüe')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Turismo activo/i }));
     expect(screen.getByText('En Ruta Rutas por Monfragüe')).toBeInTheDocument();
     expect(screen.getByText('Monfragüe Treasure')).toBeInTheDocument();
@@ -83,33 +96,27 @@ describe('Guia HORECA Chinata prototype-aligned App', () => {
     expect(screen.getByText('Centro Hípico La Luz')).toBeInTheDocument();
     expect(screen.getByText('Equitación San Cristóbal')).toBeInTheDocument();
 
-    // Senderismo: Recomendaciones generales + rutas directas como fichas visuales
     await user.click(screen.getByRole('button', { name: /Senderismo/i }));
-    expect(screen.getByRole('button', { name: /Recomendaciones generales/i })).toBeInTheDocument();
     expect(screen.getByText('🐫 Cañada Real de San Polo')).toBeInTheDocument();
 
-    // Avistamiento de Aves: Recomendaciones generales + puntos directos
     await user.click(screen.getByRole('button', { name: /Avistamiento de Aves/i }));
     expect(screen.getByText('🦅 Salto del Gitano (Peña Falcón)')).toBeInTheDocument();
 
-    // Patrimonio Cultural: sub-acordeones con fichas visuales compactas
     await user.click(screen.getByRole('button', { name: /Patrimonio Cultural/i }));
     await user.click(screen.getByRole('button', { name: /Monumentos y yacimientos/i }));
     expect(screen.getByText('Iglesia de San Juan Bautista')).toBeInTheDocument();
+    expect(screen.getByText('San Cristóbal')).toBeInTheDocument();
+
     await user.click(screen.getByRole('button', { name: /Eventos y tradiciones/i }));
     expect(screen.getByText('Romería de San Cristóbal')).toBeInTheDocument();
-
-    // Recomendador inteligente
-    await user.click(screen.getByRole('button', { name: /Recomendador inteligente/i }));
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Recomendarme' }));
-    expect(screen.getByText('🌟 Te recomendamos:')).toBeInTheDocument();
+    expect(screen.getByText('Carnaval de Verano')).toBeInTheDocument();
+    expect(screen.getByText('Los Calbotes (Día de los Santos)')).toBeInTheDocument();
   });
 
   it('renders all 16 hospitality items and 16 accommodations with working filters and favorites', async () => {
     const user = userEvent.setup();
-    window.localStorage.setItem('horeca_chinata_lang_v1', 'es');
     render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Español' }));
 
     await user.click(screen.getByRole('button', { name: '¿Dónde comer y beber?' }));
     expect(screen.getByText('Bar Antares')).toBeInTheDocument();

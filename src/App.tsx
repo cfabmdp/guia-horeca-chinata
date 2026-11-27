@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BlockDetailView } from './components/BlockDetailView.tsx';
 import { Header } from './components/Header.tsx';
 import { HomeBlockGrid } from './components/HomeBlockGrid.tsx';
+import { ImageWithFallback } from './components/ImageWithFallback.tsx';
 import { InstitutionalFooter } from './components/InstitutionalFooter.tsx';
 import { LanguageGate } from './components/LanguageGate.tsx';
 import { ALL_FAVORITABLE_ITEMS, GUIDE_BLOCKS } from './data/guideData.ts';
@@ -25,7 +26,7 @@ type ActiveView =
 export default function App() {
   const [storedLanguage] = useState<LanguageCode | null>(() => loadStoredLanguage());
   const [language, setLanguage] = useState<LanguageCode>(storedLanguage ?? DEFAULT_LANGUAGE);
-  const [showLanguageGate, setShowLanguageGate] = useState<boolean>(storedLanguage === null);
+  const [showLanguageGate, setShowLanguageGate] = useState<boolean>(true);
   const [activeView, setActiveView] = useState<ActiveView>({ type: 'home' });
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() => loadFavorites(VALID_ITEM_IDS));
   const [weather, setWeather] = useState<WeatherState>({ status: 'loading' });
@@ -102,7 +103,12 @@ export default function App() {
 
           <main className="animate-app-entrance mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-6 px-3 py-5 sm:px-6 sm:py-8">
             <section className="px-2 text-center">
-              <h1 className="text-[1.75rem] font-extrabold leading-tight text-[#2e5c3d] sm:text-4xl">
+              <ImageWithFallback
+                src="images/brand/logo-horeca-chinata.svg"
+                alt="Logo Guía HORECA Chinata"
+                className="mx-auto mb-3 h-20 w-20 rounded-2xl shadow-md sm:h-24 sm:w-24"
+              />
+              <h1 className="whitespace-pre-line text-[1.75rem] font-extrabold leading-tight text-[#2e5c3d] sm:text-4xl">
                 {copy.heroTitle}
               </h1>
               <p className="mt-1.5 text-sm text-[#5a6b5e] sm:text-base">{copy.heroSubtitle}</p>
