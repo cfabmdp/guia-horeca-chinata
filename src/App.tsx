@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BlockDetailView } from './components/BlockDetailView.tsx';
-import { FavoritesModal } from './components/FavoritesModal.tsx';
 import { Header } from './components/Header.tsx';
 import { HomeBlockGrid } from './components/HomeBlockGrid.tsx';
 import { InstitutionalFooter } from './components/InstitutionalFooter.tsx';
 import { LanguageGate } from './components/LanguageGate.tsx';
-import { Recommender } from './components/Recommender.tsx';
-import { GUIDE_BLOCKS, PROVISIONAL_GUIDE_ITEMS } from './data/guideData.ts';
+import { ALL_FAVORITABLE_ITEMS, GUIDE_BLOCKS } from './data/guideData.ts';
 import {
   DEFAULT_LANGUAGE,
   getUiCopy,
@@ -17,14 +15,18 @@ import { fetchLocalWeather } from './data/weather.ts';
 import type { BlockId, LanguageCode, WeatherState } from './types/horeca.ts';
 import { loadFavorites, saveFavorites, toggleFavoriteId } from './utils/favorites.ts';
 
-const VALID_ITEM_IDS = new Set(PROVISIONAL_GUIDE_ITEMS.map((item) => item.id));
+const VALID_ITEM_IDS = new Set(ALL_FAVORITABLE_ITEMS.map((item) => item.id));
+
+type ActiveView =
+  | { readonly type: 'home' }
+  | { readonly type: 'block'; readonly blockId: BlockId }
+  | { readonly type: 'favorites' };
 
 export default function App() {
   const [storedLanguage] = useState<LanguageCode | null>(() => loadStoredLanguage());
   const [language, setLanguage] = useState<LanguageCode>(storedLanguage ?? DEFAULT_LANGUAGE);
   const [showLanguageGate, setShowLanguageGate] = useState<boolean>(storedLanguage === null);
-  const [activeBlockId, setActiveBlockId] = useState<BlockId | null>(null);
-  const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
+  const [activeView, setActiveView] = useState<ActiveView>({ type: 'home' });
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() => loadFavorites(VALID_ITEM_IDS));
   const [weather, setWeather] = useState<WeatherState>({ status: 'loading' });
   const [weatherRequestKey, setWeatherRequestKey] = useState(0);
@@ -74,27 +76,18 @@ export default function App() {
     setWeatherRequestKey((prev) => prev + 1);
   }, []);
 
-  const activeBlock = activeBlockId
-    ? GUIDE_BLOCKS.find((block) => block.id === activeBlockId)
-    : undefined;
-
   if (showLanguageGate) {
     return <LanguageGate onSelectLanguage={handleSelectLanguage} />;
   }
 
+  const activeBlock =
+    activeView.type === 'block'
+      ? GUIDE_BLOCKS.find((block) => block.id === activeView.blockId)
+      : undefined;
+
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-900">
-      {activeBlock ? (
-        <BlockDetailView
-          block={activeBlock}
-          items={PROVISIONAL_GUIDE_ITEMS.filter((item) => item.blockId === activeBlock.id)}
-          language={language}
-          copy={copy}
-          favoriteIds={favoriteIds}
-          onBack={() => setActiveBlockId(null)}
-          onToggleFavorite={handleToggleFavorite}
-        />
-      ) : (
+    <div className="flex min-h-screen flex-col bg-[#f8f9f5] text-[#1f2a24]">
+      {activeView.type === 'home' ? (
         <>
           <Header
             language={language}
@@ -103,55 +96,39 @@ export default function App() {
             favoritesCount={favoriteIds.length}
             onRetryWeather={handleRetryWeather}
             onOpenLanguageGate={() => setShowLanguageGate(true)}
-            onOpenFavorites={() => setIsFavoritesOpen(true)}
-            onGoHome={() => setActiveBlockId(null)}
+            onOpenFavorites={() => setActiveView({ type: 'favorites' })}
+            onGoHome={() => setActiveView({ type: 'home' })}
           />
 
-          <main className="mx-auto max-w-5xl space-y-10 px-4 pt-7 pb-28 sm:px-6 sm:pt-10 sm:pb-32">
-            {/* Hero centrado */}
-            <section className="mx-auto max-w-2xl text-center">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-stone-500">
-                {copy.heroEyebrow}
-              </p>
-              <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#2e5c3d] sm:text-4xl">
+          <main className="animate-app-entrance mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-6 px-3 py-5 sm:px-6 sm:py-8">
+            <section className="px-2 text-center">
+              <h1 className="text-[1.75rem] font-extrabold leading-tight text-[#2e5c3d] sm:text-4xl">
                 {copy.heroTitle}
               </h1>
-              <p className="mt-2.5 text-sm leading-relaxed text-stone-600 sm:text-base">
-                {copy.heroDescription}
-              </p>
+              <p className="mt-1.5 text-sm text-[#5a6b5e] sm:text-base">{copy.heroSubtitle}</p>
             </section>
 
-            {/* Cuadrícula 2x2 de los 4 bloques */}
             <HomeBlockGrid
               blocks={GUIDE_BLOCKS}
               language={language}
-              onSelectBlock={setActiveBlockId}
-            />
-
-            {/* Recomendador limpio debajo del 2x2 */}
-            <Recommender
-              items={PROVISIONAL_GUIDE_ITEMS}
-              blocks={GUIDE_BLOCKS}
-              language={language}
-              copy={copy}
-              favoriteIds={favoriteIds}
-              onToggleFavorite={handleToggleFavorite}
+              onSelectBlock={(blockId) => setActiveView({ type: 'block', blockId })}
             />
           </main>
         </>
+      ) : (
+        <BlockDetailView
+          block={activeBlock}
+          isFavoritesView={activeView.type === 'favorites'}
+          allFavoritableItems={ALL_FAVORITABLE_ITEMS}
+          language={language}
+          copy={copy}
+          favoriteIds={favoriteIds}
+          onBack={() => setActiveView({ type: 'home' })}
+          onToggleFavorite={handleToggleFavorite}
+        />
       )}
 
       <InstitutionalFooter copy={copy} />
-
-      <FavoritesModal
-        isOpen={isFavoritesOpen}
-        items={PROVISIONAL_GUIDE_ITEMS}
-        language={language}
-        copy={copy}
-        favoriteIds={favoriteIds}
-        onToggleFavorite={handleToggleFavorite}
-        onClose={() => setIsFavoritesOpen(false)}
-      />
     </div>
   );
 }

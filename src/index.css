@@ -1,5 +1,47 @@
 @import 'tailwindcss';
 
 :root {
+  --primary: #2e5c3d;
+  --light: #f8f9f5;
+  --mid: #5a6b5e;
+  --dark: #1f2a24;
+  --border: #cbd5e1;
+  --radius: 20px;
   color-scheme: light;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background-color: var(--light);
+  color: var(--dark);
+}
+
+@keyframes containerEntrance {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes appEntrance {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-container-entrance {
+  animation: containerEntrance 0.55s cubic-bezier(0.2, 0.9, 0.4, 1.1) forwards;
+}
+
+.animate-app-entrance {
+  animation: appEntrance 0.45s cubic-bezier(0.2, 0.9, 0.4, 1.1) forwards;
 }

@@ -15,35 +15,32 @@ export function LanguageGate({ onSelectLanguage }: LanguageGateProps) {
   const copy = UI_COPY[DEFAULT_LANGUAGE];
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-stone-900 px-4 py-8">
+    <div
+      id="language-screen"
+      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-stone-900 px-4 py-8"
+    >
       <ImageWithFallback
         src="images/welcome/malpartida-bg.svg"
         alt="Malpartida de Plasencia"
         className="absolute inset-0 h-full w-full object-cover"
       />
-      <div className="absolute inset-0 bg-stone-950/35" aria-hidden="true" />
+      <div className="absolute inset-0 bg-black/20" aria-hidden="true" />
 
-      <div className="relative z-10 w-full max-w-md rounded-[28px] border border-white/50 bg-white/82 p-7 text-center shadow-2xl backdrop-blur-md sm:p-9">
-        <div className="mx-auto flex flex-col items-center">
-          <ImageWithFallback
-            src="images/brand/logo-horeca-chinata.svg"
-            alt={copy.welcomeTitle}
-            className="h-20 w-20 rounded-full shadow-md"
-          />
-          <h1 className="mt-4 text-lg font-extrabold tracking-wide text-[#2e5c3d] sm:text-xl">
-            {copy.welcomeTitle}
-          </h1>
-          <p className="mt-0.5 text-xs font-semibold tracking-[0.18em] text-stone-700">
-            {copy.welcomeSubtitle}
-          </p>
-        </div>
+      <div className="animate-container-entrance relative z-10 w-[90%] max-w-[460px] rounded-[32px] bg-white/40 px-8 py-10 text-center shadow-[0_25px_55px_rgba(0,0,0,0.4)] backdrop-blur-[4px]">
+        <ImageWithFallback
+          src="images/brand/logo-horeca-chinata.svg"
+          alt="Logo HORECA Chinata"
+          className="mx-auto mb-6 h-24 w-24 rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.15)]"
+        />
 
-        <p className="mt-6 text-sm font-semibold text-stone-800">{copy.selectLanguagePrompt}</p>
+        <p className="mb-8 text-[1.1rem] font-bold text-[#1f2a24] drop-shadow-[0_1px_2px_rgba(255,255,255,0.5)]">
+          {copy.selectLanguagePrompt}
+        </p>
 
         <div
-          className="mx-auto mt-5 grid max-w-[260px] grid-cols-2 gap-5"
+          className="mx-auto grid max-w-[260px] grid-cols-2 justify-items-center gap-x-10 gap-y-8"
           role="group"
-          aria-label={copy.languageSelectorLabel}
+          aria-label={copy.changeLanguageLabel}
         >
           {SUPPORTED_LANGUAGES.map((code) => {
             const meta = LANGUAGE_META[code];
@@ -53,24 +50,17 @@ export function LanguageGate({ onSelectLanguage }: LanguageGateProps) {
                 type="button"
                 onClick={() => onSelectLanguage(code)}
                 aria-label={meta.name}
-                className="group flex flex-col items-center gap-2 rounded-2xl p-2 transition hover:scale-105 hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2e5c3d]"
+                className="group h-[92px] w-[92px] cursor-pointer rounded-full border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2e5c3d]"
               >
-                <span className="h-20 w-20 overflow-hidden rounded-full shadow-md ring-2 ring-white transition group-hover:ring-[#2e5c3d]">
-                  <ImageWithFallback
-                    src={meta.flagPath}
-                    alt={meta.name}
-                    className="h-full w-full object-cover"
-                  />
-                </span>
-                <span className="text-xs font-bold tracking-wider text-stone-800">{meta.short}</span>
+                <ImageWithFallback
+                  src={meta.flagPath}
+                  alt={meta.name}
+                  className="h-full w-full rounded-full object-cover shadow-[0_12px_30px_rgba(0,0,0,0.4)] ring-[5px] ring-white/70 transition-all duration-300 group-hover:scale-115 group-hover:rotate-6"
+                />
               </button>
             );
           })}
         </div>
-
-        <p className="mt-6 text-[11px] font-medium text-stone-600">
-          {copy.welcomeProvisionalNote}
-        </p>
       </div>
     </div>
   );

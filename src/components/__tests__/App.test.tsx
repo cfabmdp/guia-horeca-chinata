@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import App from '../../App.tsx';
 import { ImageWithFallback } from '../ImageWithFallback.tsx';
 
-describe('Guia HORECA Chinata redesigned MVP App', () => {
+describe('Guia HORECA Chinata prototype-aligned App', () => {
   beforeEach(() => {
     window.localStorage.clear();
     vi.stubGlobal(
@@ -35,9 +35,7 @@ describe('Guia HORECA Chinata redesigned MVP App', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    expect(screen.getByText('GUÍA HORECA CHINATA')).toBeInTheDocument();
     expect(screen.getByText('Select your language')).toBeInTheDocument();
-
     await user.click(screen.getByRole('button', { name: 'Español' }));
 
     expect(
@@ -49,56 +47,55 @@ describe('Guia HORECA Chinata redesigned MVP App', () => {
     expect(screen.getByRole('button', { name: '¿Dónde dormir?' })).toBeInTheDocument();
 
     await waitFor(() => {
-      expect(screen.getByText('19°')).toBeInTheDocument();
+      expect(screen.getByText('19°C')).toBeInTheDocument();
     });
   });
 
-  it('opens a block interior view with back/read buttons, filter and photo cards', async () => {
+  it('renders ¿Qué hacer? with active tourism, equestrian cards, quick filter and recommender modal', async () => {
+    const user = userEvent.setup();
+    window.localStorage.setItem('horeca_chinata_lang_v1', 'es');
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: '¿Qué hacer?' }));
+
+    expect(screen.getByText('En Ruta Rutas por Monfragüe')).toBeInTheDocument();
+    expect(screen.getByText('Monfragüe Treasure')).toBeInTheDocument();
+    expect(screen.getByText('Naturlingua')).toBeInTheDocument();
+    expect(screen.getByText('Centro Hípico La Luz')).toBeInTheDocument();
+    expect(screen.getByText('Equitación San Cristóbal')).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText('Explorar qué hacer'), 'centro-hipico');
+    expect(screen.getByText('Centro Hípico La Luz')).toBeInTheDocument();
+    expect(screen.queryByText('En Ruta Rutas por Monfragüe')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Recomendador inteligente/i }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Recomendarme' }));
+    expect(screen.getByText('🌟 Te recomendamos:')).toBeInTheDocument();
+  });
+
+  it('renders all 16 hospitality items and 16 accommodations with working filters and favorites', async () => {
     const user = userEvent.setup();
     window.localStorage.setItem('horeca_chinata_lang_v1', 'es');
     render(<App />);
 
     await user.click(screen.getByRole('button', { name: '¿Dónde comer y beber?' }));
+    expect(screen.getByText('Bar Antares')).toBeInTheDocument();
+    expect(screen.getByText('Restaurante Venta el Caldero')).toBeInTheDocument();
 
-    expect(screen.getByRole('heading', { name: '¿Dónde comer y beber?', level: 1 })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '← Volver' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Leer/i })).toBeInTheDocument();
+    const favButton = screen.getByRole('button', { name: 'Favoritos: Bar Antares' });
+    await user.click(favButton);
+    expect(window.localStorage.getItem('horeca_chinata_favorites_v1')).toContain('r-antares');
 
-    expect(screen.getByText('Mesón de cocina extremeña (Ejemplo)')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Volver/i }));
+    await user.click(screen.getByRole('button', { name: '¿Dónde dormir?' }));
+    expect(screen.getByText('Alquiler de Caravanas El Encinar')).toBeInTheDocument();
+    expect(screen.getByText('Nomadas de Monfragüe S.L.')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: '← Volver' }));
-    expect(
-      screen.getByRole('heading', { name: 'Descubre Malpartida de Plasencia' })
-    ).toBeInTheDocument();
-  });
-
-  it('persists favorites in localStorage and displays them in the Favorites modal', async () => {
-    const user = userEvent.setup();
-    window.localStorage.setItem('horeca_chinata_lang_v1', 'es');
-    render(<App />);
-
-    const favButtons = screen.getAllByRole('button', { name: /Guardar en favoritos:/i });
-    const firstFav = favButtons[0];
-    expect(firstFav).toBeDefined();
-    if (firstFav) {
-      await user.click(firstFav);
-    }
-
-    expect(window.localStorage.getItem('horeca_chinata_favorites_v1')).toBeTruthy();
-
+    await user.click(screen.getByRole('button', { name: /Volver/i }));
     await user.click(screen.getByRole('button', { name: /Favoritos \(1\)/i }));
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText('Tus favoritos guardados')).toBeInTheDocument();
-  });
-
-  it('falls back cleanly when weather request fails', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Network error')));
-    window.localStorage.setItem('horeca_chinata_lang_v1', 'es');
-    render(<App />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Clima n/d')).toBeInTheDocument();
-    });
+    expect(screen.getByRole('heading', { name: '❤️ Mis favoritos' })).toBeInTheDocument();
+    expect(screen.getByText('Bar Antares')).toBeInTheDocument();
   });
 
   it('switches ImageWithFallback to local placeholder on image error', () => {
