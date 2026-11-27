@@ -32,9 +32,12 @@ Cada bloque debe permitir navegar desde la cuadrícula principal hacia una vista
    - Cuadrícula 2x2 de tarjetas grandes (`rounded-[20px]`), franja superior translúcida con icono blanco y franja inferior más intensa con título blanco en negrita y colores exactos por bloque: `Conoce Malpartida` (`#8AB0BE`), `¿Qué hacer?` (`#7A8C3E`), `¿Dónde comer y beber?` (`#C2603A`) y `¿Dónde dormir?` (`#e8c45a`).
    - Recomendador limpio y acceso a favoritos sin romper la jerarquía visual, además de footer blanco fijo inferior con la tira de logos institucionales provisionales (*Ayuntamiento*, *Espacios Digitalex*, *Red CIT Circular FAB*, *Diputación de Cáceres*).
 3. **Pantallas interiores de cada bloque**:
-   - Cabecera sticky con el color exacto del bloque, botón `"← Volver"`, título del bloque y botón `"Leer"` (síntesis de voz mediante `window.speechSynthesis` en el idioma activo).
-   - Tarjeta blanca introductoria con icono del bloque y descripción, seguida de barra blanca de filtro (título en mayúsculas a la izquierda y selector redondeado a la derecha).
-   - Tarjetas con foto local de fondo completo y degradado oscuro para legibilidad del texto blanco, corazón de favorito arriba a la derecha, etiquetas (`badges`) de categoría y servicios arriba a la izquierda, título, descripción y botones oscuros translúcidos redondeados abajo a la derecha (`Cómo llegar`, `Llamar`, `Web`) con datos provisionales.
+   - **Conoce Malpartida** (`#8AB0BE`): carrusel táctil de 6 diapositivas con texto inferior translúcido e indicadores, más acordeón colapsable de puntos de interés con acceso a indicaciones.
+   - **¿Qué hacer?** (`#7A8C3E`): tarjeta blanca introductoria, botón `"Recomendador inteligente"` (modal con 3 filtros), filtro rápido de categoría para evitar scroll excesivo, tarjetas visuales de empresas de Turismo Activo y Centros Hípicos (con foto local y degradado) y acordeones claros y ordenados para actividades, rutas y patrimonio.
+   - **¿Dónde comer y beber?** (`#C2603A`): tarjeta introductoria, barra blanca de filtro por categoría (`Todos`, `Desayuno/Cafetería`, `Restaurante`, `Bar/Cafetería`, `Pub`) y tarjetas `.image-card` con badges de tipo, favorito y acciones disponibles.
+   - **¿Dónde dormir?** (`#e8c45a`): tarjeta introductoria, barra blanca de filtro por tipo/servicios (`Todos`, `Parking`, `WiFi`, `Piscina`, etc.) y tarjetas `.image-card` con badges de tipo y servicios, favorito y acciones disponibles.
+   - **Favoritos** (`#f8b195`): vista interior dedicada accesible desde la cabecera, con botón `"← Volver"`, `"Leer"` y tarjetas guardadas en `localStorage` o estado vacío claro.
+   - **Regla de no invención de datos**: las fichas sin teléfono, web, horario o coordenadas verificadas en `specs/02-datos-horeca.md` no mostrarán datos inventados ni botones falsos; solo mostrarán su nombre, categoría, resumen prudente y estado pendiente de verificación.
 
 ### 2. Soporte multilingüe en 4 idiomas (`i18n`)
 
