@@ -13,7 +13,7 @@ import {
   recommendItems,
   type RecommenderCriteria,
 } from '../utils/recommender.ts';
-import { GuideCard } from './GuideCard.tsx';
+import { PlacePhotoCard } from './PlacePhotoCard.tsx';
 
 interface RecommenderProps {
   readonly items: readonly GuideItem[];
@@ -22,7 +22,6 @@ interface RecommenderProps {
   readonly copy: UiDictionary;
   readonly favoriteIds: readonly string[];
   readonly onToggleFavorite: (id: string) => void;
-  readonly onOpenDetail: (item: GuideItem) => void;
 }
 
 export function Recommender({
@@ -32,7 +31,6 @@ export function Recommender({
   copy,
   favoriteIds,
   onToggleFavorite,
-  onOpenDetail,
 }: RecommenderProps) {
   const [criteria, setCriteria] = useState<RecommenderCriteria>(DEFAULT_RECOMMENDER_CRITERIA);
 
@@ -42,11 +40,11 @@ export function Recommender({
     <section
       id="recommender"
       aria-labelledby="recommender-heading"
-      className="rounded-3xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
+      className="mx-auto max-w-4xl rounded-[20px] border border-stone-200 bg-white p-5 shadow-xs sm:p-7"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 id="recommender-heading" className="text-2xl font-bold text-stone-900">
+          <h2 id="recommender-heading" className="text-xl font-bold text-[#2e5c3d] sm:text-2xl">
             {copy.recommenderTitle}
           </h2>
           <p className="mt-1 text-sm text-stone-600">{copy.recommenderSubtitle}</p>
@@ -55,15 +53,15 @@ export function Recommender({
         <button
           type="button"
           onClick={() => setCriteria(DEFAULT_RECOMMENDER_CRITERIA)}
-          className="self-start rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:bg-stone-100"
+          className="self-start rounded-full border border-stone-300 px-3.5 py-1.5 text-xs font-semibold text-stone-700 transition hover:bg-stone-100"
         >
           {copy.recommenderReset}
         </button>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <label className="flex flex-col gap-1.5 text-sm">
-          <span className="font-medium text-stone-800">{copy.recommenderBlockLabel}</span>
+      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <label className="flex flex-col gap-1 text-xs font-semibold text-stone-700">
+          <span>{copy.recommenderBlockLabel}</span>
           <select
             value={criteria.blockId}
             onChange={(event) =>
@@ -72,7 +70,7 @@ export function Recommender({
                 blockId: event.target.value as BlockId | 'all',
               }))
             }
-            className="rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm text-stone-900 focus:border-red-800 focus:outline-none"
+            className="rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm font-medium text-stone-900 focus:border-[#2e5c3d] focus:outline-none"
           >
             <option value="all">{copy.recommenderAllBlocksOption}</option>
             {blocks.map((block) => (
@@ -83,8 +81,8 @@ export function Recommender({
           </select>
         </label>
 
-        <label className="flex flex-col gap-1.5 text-sm">
-          <span className="font-medium text-stone-800">{copy.recommenderDurationLabel}</span>
+        <label className="flex flex-col gap-1 text-xs font-semibold text-stone-700">
+          <span>{copy.recommenderDurationLabel}</span>
           <select
             value={criteria.duration}
             onChange={(event) =>
@@ -93,7 +91,7 @@ export function Recommender({
                 duration: event.target.value as DurationOption | 'all',
               }))
             }
-            className="rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm text-stone-900 focus:border-red-800 focus:outline-none"
+            className="rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm font-medium text-stone-900 focus:border-[#2e5c3d] focus:outline-none"
           >
             <option value="all">{copy.recommenderAnyDurationOption}</option>
             <option value="corta">{copy.durationValues.corta}</option>
@@ -102,8 +100,8 @@ export function Recommender({
           </select>
         </label>
 
-        <label className="flex flex-col gap-1.5 text-sm">
-          <span className="font-medium text-stone-800">{copy.recommenderWeatherLabel}</span>
+        <label className="flex flex-col gap-1 text-xs font-semibold text-stone-700">
+          <span>{copy.recommenderWeatherLabel}</span>
           <select
             value={criteria.weatherPreference}
             onChange={(event) =>
@@ -112,7 +110,7 @@ export function Recommender({
                 weatherPreference: event.target.value as WeatherSuitability | 'all',
               }))
             }
-            className="rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm text-stone-900 focus:border-red-800 focus:outline-none"
+            className="rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm font-medium text-stone-900 focus:border-[#2e5c3d] focus:outline-none"
           >
             <option value="all">{copy.recommenderAnyWeatherOption}</option>
             <option value="exterior">{copy.weatherSuitabilityValues.exterior}</option>
@@ -121,8 +119,8 @@ export function Recommender({
         </label>
       </div>
 
-      <div className="mt-6">
-        <p className="text-sm font-semibold text-stone-800">
+      <div className="mt-5">
+        <p className="text-xs font-semibold text-stone-600">
           {result.isExactMatch ? copy.recommenderExactTitle : copy.recommenderFallbackNote}
         </p>
 
@@ -131,16 +129,15 @@ export function Recommender({
             {copy.recommenderEmpty}
           </p>
         ) : (
-          <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
             {result.items.map((item) => (
-              <GuideCard
+              <PlacePhotoCard
                 key={item.id}
                 item={item}
                 language={language}
                 copy={copy}
                 isFavorite={favoriteIds.includes(item.id)}
                 onToggleFavorite={onToggleFavorite}
-                onOpenDetail={onOpenDetail}
               />
             ))}
           </div>

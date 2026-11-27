@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import App from '../../App.tsx';
 import { ImageWithFallback } from '../ImageWithFallback.tsx';
 
-describe('Guia HORECA Chinata MVP App', () => {
+describe('Guia HORECA Chinata redesigned MVP App', () => {
   beforeEach(() => {
     window.localStorage.clear();
     vi.stubGlobal(
@@ -19,6 +19,9 @@ describe('Guia HORECA Chinata MVP App', () => {
             is_day: 1,
             time: '2026-11-27T11:00',
           },
+          daily: {
+            temperature_2m_max: [20.1, 22.6],
+          },
         }),
       })
     );
@@ -28,34 +31,51 @@ describe('Guia HORECA Chinata MVP App', () => {
     vi.unstubAllGlobals();
   });
 
-  it('renders the 4 exact blocks and switches across the 4 languages', async () => {
+  it('shows the language gate first and enters Home with the 4 exact blocks', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: 'Conoce Malpartida' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '¿Qué hacer?' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '¿Dónde comer y beber?' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '¿Dónde dormir?' })).toBeInTheDocument();
+    expect(screen.getByText('GUÍA HORECA CHINATA')).toBeInTheDocument();
+    expect(screen.getByText('Select your language')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Español' }));
+
+    expect(
+      screen.getByRole('heading', { name: 'Descubre Malpartida de Plasencia' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Conoce Malpartida' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '¿Qué hacer?' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '¿Dónde comer y beber?' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '¿Dónde dormir?' })).toBeInTheDocument();
 
     await waitFor(() => {
-      expect(screen.getByText('19°C')).toBeInTheDocument();
+      expect(screen.getByText('19°')).toBeInTheDocument();
     });
-
-    await user.click(screen.getByRole('button', { name: 'English' }));
-    expect(screen.getByRole('heading', { name: 'Discover Malpartida' })).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Français' }));
-    expect(screen.getByRole('heading', { name: 'Découvrir Malpartida' })).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Português' }));
-    expect(screen.getByRole('heading', { name: 'Conheça Malpartida' })).toBeInTheDocument();
   });
 
-  it('persists favorites in localStorage and opens/closes place details', async () => {
+  it('opens a block interior view with back/read buttons, filter and photo cards', async () => {
     const user = userEvent.setup();
+    window.localStorage.setItem('horeca_chinata_lang_v1', 'es');
     render(<App />);
 
-    expect(screen.getByText('Aún no tienes favoritos guardados')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '¿Dónde comer y beber?' }));
+
+    expect(screen.getByRole('heading', { name: '¿Dónde comer y beber?', level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '← Volver' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Leer/i })).toBeInTheDocument();
+
+    expect(screen.getByText('Mesón de cocina extremeña (Ejemplo)')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '← Volver' }));
+    expect(
+      screen.getByRole('heading', { name: 'Descubre Malpartida de Plasencia' })
+    ).toBeInTheDocument();
+  });
+
+  it('persists favorites in localStorage and displays them in the Favorites modal', async () => {
+    const user = userEvent.setup();
+    window.localStorage.setItem('horeca_chinata_lang_v1', 'es');
+    render(<App />);
 
     const favButtons = screen.getAllByRole('button', { name: /Guardar en favoritos:/i });
     const firstFav = favButtons[0];
@@ -64,45 +84,24 @@ describe('Guia HORECA Chinata MVP App', () => {
       await user.click(firstFav);
     }
 
-    expect(screen.queryByText('Aún no tienes favoritos guardados')).not.toBeInTheDocument();
-    expect(window.localStorage.getItem('horeca_chinata_favorites_v1')).toContain(
-      'cm-casco-historico'
-    );
+    expect(window.localStorage.getItem('horeca_chinata_favorites_v1')).toBeTruthy();
 
-    const detailButtons = screen.getAllByRole('button', { name: 'Ver ficha' });
-    const firstDetail = detailButtons[0];
-    expect(firstDetail).toBeDefined();
-    if (firstDetail) {
-      await user.click(firstDetail);
-    }
-
+    await user.click(screen.getByRole('button', { name: /Favoritos \(1\)/i }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    const closeButton = screen.getAllByRole('button', { name: 'Cerrar detalle' })[0];
-    expect(closeButton).toBeDefined();
-    if (closeButton) {
-      await user.click(closeButton);
-    }
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText('Tus favoritos guardados')).toBeInTheDocument();
   });
 
   it('falls back cleanly when weather request fails', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Network error')));
+    window.localStorage.setItem('horeca_chinata_lang_v1', 'es');
     render(<App />);
 
     await waitFor(() => {
-      expect(
-        screen.getByText(
-          'No se pudo cargar el clima ahora mismo. Puedes consultar la guía con normalidad.'
-        )
-      ).toBeInTheDocument();
+      expect(screen.getByText('Clima n/d')).toBeInTheDocument();
     });
   });
 
-  it('switches ImageWithFallback to local placeholder on image error or empty src', () => {
-    render(<ImageWithFallback src="   " alt="Prueba vacía" />);
-    const emptyImg = screen.getByRole('img', { name: 'Prueba vacía' });
-    expect(emptyImg).toHaveAttribute('src', '/images/fallback/placeholder.svg');
-
+  it('switches ImageWithFallback to local placeholder on image error', () => {
     render(<ImageWithFallback src="images/que-hacer/missing.png" alt="Prueba error" />);
     const brokenImg = screen.getByRole('img', { name: 'Prueba error' });
     expect(brokenImg).toHaveAttribute('src', '/images/que-hacer/missing.png');

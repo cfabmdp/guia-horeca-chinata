@@ -1,164 +1,156 @@
-import { useEffect, useMemo, useState } from 'react';
-import { FavoritesSection } from './components/FavoritesSection.tsx';
-import { Footer } from './components/Footer.tsx';
-import { GuideCard } from './components/GuideCard.tsx';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { BlockDetailView } from './components/BlockDetailView.tsx';
+import { FavoritesModal } from './components/FavoritesModal.tsx';
 import { Header } from './components/Header.tsx';
-import { PlaceDetailModal } from './components/PlaceDetailModal.tsx';
+import { HomeBlockGrid } from './components/HomeBlockGrid.tsx';
+import { InstitutionalFooter } from './components/InstitutionalFooter.tsx';
+import { LanguageGate } from './components/LanguageGate.tsx';
 import { Recommender } from './components/Recommender.tsx';
-import { WeatherWidget } from './components/WeatherWidget.tsx';
 import { GUIDE_BLOCKS, PROVISIONAL_GUIDE_ITEMS } from './data/guideData.ts';
-import { DEFAULT_LANGUAGE, getUiCopy, loadStoredLanguage, saveStoredLanguage } from './data/i18n.ts';
-import type { BlockId, GuideItem, LanguageCode } from './types/horeca.ts';
+import {
+  DEFAULT_LANGUAGE,
+  getUiCopy,
+  loadStoredLanguage,
+  saveStoredLanguage,
+} from './data/i18n.ts';
+import { fetchLocalWeather } from './data/weather.ts';
+import type { BlockId, LanguageCode, WeatherState } from './types/horeca.ts';
 import { loadFavorites, saveFavorites, toggleFavoriteId } from './utils/favorites.ts';
 
 const VALID_ITEM_IDS = new Set(PROVISIONAL_GUIDE_ITEMS.map((item) => item.id));
 
 export default function App() {
-  const [language, setLanguage] = useState<LanguageCode>(
-    () => loadStoredLanguage() ?? DEFAULT_LANGUAGE
-  );
-  const [activeBlock, setActiveBlock] = useState<BlockId | 'all'>('all');
+  const [storedLanguage] = useState<LanguageCode | null>(() => loadStoredLanguage());
+  const [language, setLanguage] = useState<LanguageCode>(storedLanguage ?? DEFAULT_LANGUAGE);
+  const [showLanguageGate, setShowLanguageGate] = useState<boolean>(storedLanguage === null);
+  const [activeBlockId, setActiveBlockId] = useState<BlockId | null>(null);
+  const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() => loadFavorites(VALID_ITEM_IDS));
-  const [selectedItem, setSelectedItem] = useState<GuideItem | null>(null);
+  const [weather, setWeather] = useState<WeatherState>({ status: 'loading' });
+  const [weatherRequestKey, setWeatherRequestKey] = useState(0);
 
   const copy = useMemo(() => getUiCopy(language), [language]);
 
   useEffect(() => {
     document.documentElement.lang = language;
-    saveStoredLanguage(language);
   }, [language]);
 
-  const handleToggleFavorite = (itemId: string) => {
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetchLocalWeather(controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) {
+          setWeather({ status: 'success', data });
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setWeather({ status: 'error' });
+        }
+      });
+
+    return () => {
+      controller.abort();
+    };
+  }, [weatherRequestKey]);
+
+  const handleSelectLanguage = useCallback((selected: LanguageCode) => {
+    setLanguage(selected);
+    saveStoredLanguage(selected);
+    setShowLanguageGate(false);
+  }, []);
+
+  const handleToggleFavorite = useCallback((itemId: string) => {
     setFavoriteIds((prev) => {
       const next = toggleFavoriteId(prev, itemId);
       saveFavorites(next);
       return next;
     });
-  };
+  }, []);
 
-  const visibleBlocks = useMemo(
-    () =>
-      activeBlock === 'all'
-        ? GUIDE_BLOCKS
-        : GUIDE_BLOCKS.filter((block) => block.id === activeBlock),
-    [activeBlock]
-  );
+  const handleRetryWeather = useCallback(() => {
+    setWeather({ status: 'loading' });
+    setWeatherRequestKey((prev) => prev + 1);
+  }, []);
 
-  const selectedBlock = selectedItem
-    ? GUIDE_BLOCKS.find((block) => block.id === selectedItem.blockId)
+  const activeBlock = activeBlockId
+    ? GUIDE_BLOCKS.find((block) => block.id === activeBlockId)
     : undefined;
+
+  if (showLanguageGate) {
+    return <LanguageGate onSelectLanguage={handleSelectLanguage} />;
+  }
 
   return (
     <div className="min-h-screen bg-stone-50 text-stone-900">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-stone-900 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
-      >
-        {copy.skipToContent}
-      </a>
-
-      <Header
-        language={language}
-        copy={copy}
-        blocks={GUIDE_BLOCKS}
-        activeBlock={activeBlock}
-        favoritesCount={favoriteIds.length}
-        onSelectLanguage={setLanguage}
-        onSelectBlock={setActiveBlock}
-      />
-
-      <main id="main-content" className="mx-auto max-w-6xl space-y-12 px-4 py-8 sm:px-6 sm:py-10">
-        <section className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-center">
-          <div className="rounded-3xl bg-gradient-to-br from-red-900 via-red-800 to-amber-800 p-6 text-white shadow-sm sm:p-8 lg:col-span-2">
-            <p className="text-xs font-semibold uppercase tracking-wider text-amber-200">
-              {copy.heroEyebrow}
-            </p>
-            <h1 className="mt-2 text-2xl font-bold leading-tight sm:text-4xl">{copy.heroTitle}</h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-stone-100 sm:text-base">
-              {copy.heroDescription}
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <a
-                href="#blocks"
-                className="rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-red-900 transition hover:bg-stone-100"
-              >
-                {copy.exploreBlocksCta}
-              </a>
-              <a
-                href="#recommender"
-                className="rounded-xl border border-white/40 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
-              >
-                {copy.openRecommenderCta}
-              </a>
-            </div>
-          </div>
-
-          <WeatherWidget copy={copy} />
-        </section>
-
-        <section id="blocks" aria-label={copy.navAllBlocks} className="space-y-10">
-          {visibleBlocks.map((block) => {
-            const blockItems = PROVISIONAL_GUIDE_ITEMS.filter((item) => item.blockId === block.id);
-            return (
-              <div key={block.id} id={block.id} className="space-y-4">
-                <div className="flex flex-col gap-1 border-b border-stone-200 pb-3 sm:flex-row sm:items-baseline sm:justify-between">
-                  <div>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-red-800">
-                      {block.badge[language]}
-                    </span>
-                    <h2 className="text-2xl font-bold text-stone-900">{block.title[language]}</h2>
-                  </div>
-                  <p className="text-sm text-stone-600">{block.subtitle[language]}</p>
-                </div>
-
-                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                  {blockItems.map((item) => (
-                    <GuideCard
-                      key={item.id}
-                      item={item}
-                      language={language}
-                      copy={copy}
-                      isFavorite={favoriteIds.includes(item.id)}
-                      onToggleFavorite={handleToggleFavorite}
-                      onOpenDetail={setSelectedItem}
-                    />
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </section>
-
-        <Recommender
-          items={PROVISIONAL_GUIDE_ITEMS}
-          blocks={GUIDE_BLOCKS}
+      {activeBlock ? (
+        <BlockDetailView
+          block={activeBlock}
+          items={PROVISIONAL_GUIDE_ITEMS.filter((item) => item.blockId === activeBlock.id)}
           language={language}
           copy={copy}
           favoriteIds={favoriteIds}
+          onBack={() => setActiveBlockId(null)}
           onToggleFavorite={handleToggleFavorite}
-          onOpenDetail={setSelectedItem}
         />
+      ) : (
+        <>
+          <Header
+            language={language}
+            copy={copy}
+            weather={weather}
+            favoritesCount={favoriteIds.length}
+            onRetryWeather={handleRetryWeather}
+            onOpenLanguageGate={() => setShowLanguageGate(true)}
+            onOpenFavorites={() => setIsFavoritesOpen(true)}
+            onGoHome={() => setActiveBlockId(null)}
+          />
 
-        <FavoritesSection
-          items={PROVISIONAL_GUIDE_ITEMS}
-          language={language}
-          copy={copy}
-          favoriteIds={favoriteIds}
-          onToggleFavorite={handleToggleFavorite}
-          onOpenDetail={setSelectedItem}
-        />
-      </main>
+          <main className="mx-auto max-w-5xl space-y-10 px-4 pt-7 pb-28 sm:px-6 sm:pt-10 sm:pb-32">
+            {/* Hero centrado */}
+            <section className="mx-auto max-w-2xl text-center">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-stone-500">
+                {copy.heroEyebrow}
+              </p>
+              <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#2e5c3d] sm:text-4xl">
+                {copy.heroTitle}
+              </h1>
+              <p className="mt-2.5 text-sm leading-relaxed text-stone-600 sm:text-base">
+                {copy.heroDescription}
+              </p>
+            </section>
 
-      <Footer copy={copy} />
+            {/* Cuadrícula 2x2 de los 4 bloques */}
+            <HomeBlockGrid
+              blocks={GUIDE_BLOCKS}
+              language={language}
+              onSelectBlock={setActiveBlockId}
+            />
 
-      <PlaceDetailModal
-        item={selectedItem}
-        block={selectedBlock}
+            {/* Recomendador limpio debajo del 2x2 */}
+            <Recommender
+              items={PROVISIONAL_GUIDE_ITEMS}
+              blocks={GUIDE_BLOCKS}
+              language={language}
+              copy={copy}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={handleToggleFavorite}
+            />
+          </main>
+        </>
+      )}
+
+      <InstitutionalFooter copy={copy} />
+
+      <FavoritesModal
+        isOpen={isFavoritesOpen}
+        items={PROVISIONAL_GUIDE_ITEMS}
         language={language}
         copy={copy}
-        isFavorite={selectedItem ? favoriteIds.includes(selectedItem.id) : false}
+        favoriteIds={favoriteIds}
         onToggleFavorite={handleToggleFavorite}
-        onClose={() => setSelectedItem(null)}
+        onClose={() => setIsFavoritesOpen(false)}
       />
     </div>
   );
