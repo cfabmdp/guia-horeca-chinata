@@ -118,7 +118,7 @@ export default function App() {
               <h1 className="whitespace-pre-line text-[1.75rem] font-extrabold leading-tight text-[#2e5c3d] sm:text-4xl">
                 {copy.heroTitle}
               </h1>
-              <p className="mt-1.5 text-sm text-[#5a6b5e] sm:text-base">{copy.heroSubtitle}</p>
+              <p className="mt-1.5 whitespace-pre-line text-sm text-[#5a6b5e] sm:text-base">{copy.heroSubtitle}</p>
             </section>
 
             <HomeBlockGrid
