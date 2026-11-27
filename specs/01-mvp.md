@@ -19,7 +19,22 @@ La estructura de navegación y contenido del MVP se organiza exactamente en **4 
 3. **¿Dónde comer y beber?**: restaurantes, bares, tapeo, gastronomía local y oferta vinculada al producto de la zona.
 4. **¿Dónde dormir?**: opciones de alojamiento (hoteles, casas rurales, apartamentos turísticos y similares).
 
-Cada bloque debe permitir navegar entre su vista de listado/exploración y el detalle básico de cada ficha provisional, manteniendo una identidad visual coherente y clara.
+Cada bloque debe permitir navegar desde la cuadrícula principal hacia una vista interior de detalle con cabecera del color del bloque, filtro de subcategoría, lectura por voz (`Leer`) y tarjetas visuales de fichas provisionales.
+
+### 1.1 Estructura de pantallas y estética del prototipo
+
+1. **Pantalla inicial de selección de idioma**:
+   - Vista a pantalla completa con fondo local de Malpartida y tarjeta central translúcida (`backdrop-blur`), logotipo `GUÍA HORECA CHINATA - MALPARTIDA DE PLASENCIA`, texto `Select your language` y cuadrícula 2x2 de banderas circulares (`ES`, `EN`, `FR`, `PT`).
+   - Al seleccionar un idioma se accede a la pantalla principal (Home), pudiendo reabrir el selector desde la cabecera.
+2. **Pantalla principal (Home)**:
+   - Cabecera blanca sticky con: píldora de clima (icono + temperatura actual y previsión de mañana) a la izquierda, logo + título `Guía HORECA Chinata` en verde (`#2e5c3d`) en el centro, y botones circulares de compartir y favoritos con contador rojo a la derecha.
+   - Hero centrado con título en verde (`#2e5c3d`) y subtítulo.
+   - Cuadrícula 2x2 de tarjetas grandes (`rounded-[20px]`), franja superior translúcida con icono blanco y franja inferior más intensa con título blanco en negrita y colores exactos por bloque: `Conoce Malpartida` (`#8AB0BE`), `¿Qué hacer?` (`#7A8C3E`), `¿Dónde comer y beber?` (`#C2603A`) y `¿Dónde dormir?` (`#e8c45a`).
+   - Recomendador limpio y acceso a favoritos sin romper la jerarquía visual, además de footer blanco fijo inferior con la tira de logos institucionales provisionales (*Ayuntamiento*, *Espacios Digitalex*, *Red CIT Circular FAB*, *Diputación de Cáceres*).
+3. **Pantallas interiores de cada bloque**:
+   - Cabecera sticky con el color exacto del bloque, botón `"← Volver"`, título del bloque y botón `"Leer"` (síntesis de voz mediante `window.speechSynthesis` en el idioma activo).
+   - Tarjeta blanca introductoria con icono del bloque y descripción, seguida de barra blanca de filtro (título en mayúsculas a la izquierda y selector redondeado a la derecha).
+   - Tarjetas con foto local de fondo completo y degradado oscuro para legibilidad del texto blanco, corazón de favorito arriba a la derecha, etiquetas (`badges`) de categoría y servicios arriba a la izquierda, título, descripción y botones oscuros translúcidos redondeados abajo a la derecha (`Cómo llegar`, `Llamar`, `Web`) con datos provisionales.
 
 ### 2. Soporte multilingüe en 4 idiomas (`i18n`)
 
