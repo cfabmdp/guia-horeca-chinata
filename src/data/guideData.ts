@@ -1221,7 +1221,7 @@ export const HOSPITALITY_ITEMS: readonly EntityCardItem[] = [
   {
     id: 'r-los-rosales',
     blockId: 'donde-comer-y-beber',
-    name: 'Restaurante Los Rosales',
+    name: 'Hostal Restaurante Los Rosales',
     categoryKey: 'restaurante',
     categoryLabel: { es: 'Restaurante', en: 'Restaurant', fr: 'Restaurant', pt: 'Restaurante' },
     badgeTone: 'restaurante',
@@ -1522,7 +1522,7 @@ export const ACCOMMODATION_ITEMS: readonly EntityCardItem[] = [
   {
     id: 'a-los-rosales',
     blockId: 'donde-dormir',
-    name: 'Hostal Rest. Los Rosales',
+    name: 'Hostal Restaurante Los Rosales',
     categoryKey: 'hotel-hostal',
     categoryLabel: { es: 'Hostal', en: 'Hostel', fr: 'Auberge', pt: 'Hostal' },
     badgeTone: 'alojamiento',

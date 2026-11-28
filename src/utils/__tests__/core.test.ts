@@ -67,7 +67,7 @@ describe('i18n and exact sector inventories', () => {
 
     // Nuevos items r-los-rosales y r-zagala tienen datos correctos
     const losRosales = HOSPITALITY_ITEMS.find((h) => h.id === 'r-los-rosales');
-    expect(losRosales?.name).toBe('Restaurante Los Rosales');
+    expect(losRosales?.name).toBe('Hostal Restaurante Los Rosales');
     expect(losRosales?.categoryKey).toBe('restaurante');
     expect(losRosales?.phone).toBe('+34927404636');
     expect(losRosales?.isPendingVerification).toBe(false);
