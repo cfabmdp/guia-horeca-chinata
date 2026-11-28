@@ -100,6 +100,15 @@ export interface UiDictionary {
     readonly alto: string;
   };
   readonly footerDisclaimer: string;
+  readonly aiButton: string;
+  readonly aiModalTitle: string;
+  readonly aiInputPlaceholder: string;
+  readonly aiSubmit: string;
+  readonly aiResultsTitle: string;
+  readonly aiNoResults: string;
+  readonly aiFallbackBanner: string;
+  readonly aiLoading: string;
+  readonly aiError: string;
 }
 
 export const UI_COPY: Record<LanguageCode, UiDictionary> = {
@@ -197,6 +206,15 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
       alto: '⛰️ Alto (montaña o larga distancia)',
     },
     footerDisclaimer: 'Guía HORECA Chinata · Inventario y recursos locales en validación (specs/02-datos-horeca.md)',
+    aiButton: '✨ Pregunta a la IA',
+    aiModalTitle: 'Pregunta sobre Malpartida',
+    aiInputPlaceholder: '¿Qué buscas? p. ej. «restaurante para cenar», «dónde dormir con piscina»',
+    aiSubmit: 'Buscar',
+    aiResultsTitle: '🌟 Resultados:',
+    aiNoResults: 'No hemos encontrado nada para esa búsqueda. Prueba con otras palabras.',
+    aiFallbackBanner: 'Sugerencias locales (asistente IA no disponible)',
+    aiLoading: 'Consultando…',
+    aiError: 'Error al consultar. Mostrando sugerencias locales.',
   },
   en: {
     selectLanguagePrompt: 'Select your language',
@@ -291,6 +309,15 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
       alto: '⛰️ High (mountain or long distance)',
     },
     footerDisclaimer: 'HORECA Chinata Guide · Local inventory & assets pending validation (specs/02-datos-horeca.md)',
+    aiButton: '✨ Ask the AI',
+    aiModalTitle: 'Ask about Malpartida',
+    aiInputPlaceholder: 'What are you looking for? e.g. «restaurant for dinner», «accommodation with pool»',
+    aiSubmit: 'Search',
+    aiResultsTitle: '🌟 Results:',
+    aiNoResults: 'Nothing found for that search. Try different words.',
+    aiFallbackBanner: 'Local suggestions (AI assistant unavailable)',
+    aiLoading: 'Looking up…',
+    aiError: 'Query error. Showing local suggestions.',
   },
   fr: {
     selectLanguagePrompt: 'Select your language',
@@ -387,6 +414,15 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
       alto: '⛰️ Élevé (montagne ou longue distance)',
     },
     footerDisclaimer: 'Guide HORECA Chinata · Inventaire et ressources locales en cours de validation (specs/02-datos-horeca.md)',
+    aiButton: '✨ Poser une question',
+    aiModalTitle: 'Renseignez-vous sur Malpartida',
+    aiInputPlaceholder: 'Que cherchez-vous ? ex. «restaurant pour dîner», «hébergement avec piscine»',
+    aiSubmit: 'Rechercher',
+    aiResultsTitle: '🌟 Résultats :',
+    aiNoResults: 'Rien trouvé pour cette recherche. Essayez d\'autres mots.',
+    aiFallbackBanner: 'Suggestions locales (assistant IA indisponible)',
+    aiLoading: 'Consultation en cours…',
+    aiError: 'Erreur de consultation. Affichage des suggestions locales.',
   },
   pt: {
     selectLanguagePrompt: 'Select your language',
@@ -483,6 +519,15 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
       alto: '⛰️ Alto (montanha ou longa distância)',
     },
     footerDisclaimer: 'Guia HORECA Chinata · Inventário e recursos locais em validação (specs/02-datos-horeca.md)',
+    aiButton: '✨ Pergunte à IA',
+    aiModalTitle: 'Pergunte sobre Malpartida',
+    aiInputPlaceholder: 'O que procura? ex. «restaurante para jantar», «alojamento com piscina»',
+    aiSubmit: 'Pesquisar',
+    aiResultsTitle: '🌟 Resultados:',
+    aiNoResults: 'Nada encontrado para essa pesquisa. Experimente outras palavras.',
+    aiFallbackBanner: 'Sugestões locais (assistente IA indisponível)',
+    aiLoading: 'A consultar…',
+    aiError: 'Erro na consulta. A mostrar sugestões locais.',
   },
 };
 

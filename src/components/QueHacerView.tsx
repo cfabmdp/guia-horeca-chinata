@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MUNICIPAL_ACTIVITIES, QUE_HACER_COMPANIES } from '../data/guideData.ts';
 import { shuffleItems } from '../utils/shuffle.ts';
 import type { UiDictionary } from '../data/i18n.ts';
@@ -14,6 +14,8 @@ interface QueHacerViewProps {
   readonly copy: UiDictionary;
   readonly favoriteIds: readonly string[];
   readonly onToggleFavorite: (id: string) => void;
+  readonly scrollToActivityId?: string;
+  readonly scrollToSubKey?: string;
 }
 
 function SubSectionContent({
@@ -287,11 +289,24 @@ export function QueHacerView({
   copy,
   favoriteIds,
   onToggleFavorite,
+  scrollToActivityId,
+  scrollToSubKey,
 }: QueHacerViewProps) {
   const [isRecommenderOpen, setIsRecommenderOpen] = useState(false);
   const [openAccordions, setOpenAccordions] = useState<Record<string, boolean>>({});
   const [openSubs, setOpenSubs] = useState<Record<string, boolean>>({});
   const [shuffledCompanies] = useState(() => shuffleItems(QUE_HACER_COMPANIES));
+
+  useEffect(() => {
+    if (!scrollToActivityId) return;
+    setOpenAccordions((prev) => ({ ...prev, [scrollToActivityId]: true }));
+    if (scrollToSubKey) {
+      setOpenSubs((prev) => ({ ...prev, [scrollToSubKey]: true }));
+    }
+    window.setTimeout(() => {
+      document.getElementById(scrollToActivityId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  }, [scrollToActivityId, scrollToSubKey]);
 
   const turismoActivoCompanies = shuffledCompanies.filter(
     (c) => c.categoryKey === 'turismo-activo'

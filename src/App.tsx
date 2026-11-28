@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AiAssistantModal } from './components/AiAssistantModal.tsx';
 import { BlockDetailView } from './components/BlockDetailView.tsx';
 import { Header } from './components/Header.tsx';
 import { HomeBlockGrid } from './components/HomeBlockGrid.tsx';
@@ -17,7 +18,7 @@ import {
   saveStoredLanguage,
 } from './data/i18n.ts';
 import { fetchLocalWeather } from './data/weather.ts';
-import type { BlockId, LanguageCode, WeatherState } from './types/horeca.ts';
+import type { AiNavTarget, BlockId, LanguageCode, WeatherState } from './types/horeca.ts';
 import { loadFavorites, saveFavorites, toggleFavoriteId } from './utils/favorites.ts';
 
 const VALID_ITEM_IDS = new Set([
@@ -27,7 +28,12 @@ const VALID_ITEM_IDS = new Set([
 
 type ActiveView =
   | { readonly type: 'home' }
-  | { readonly type: 'block'; readonly blockId: BlockId }
+  | {
+      readonly type: 'block';
+      readonly blockId: BlockId;
+      readonly scrollToActivityId?: string;
+      readonly scrollToSubKey?: string;
+    }
   | { readonly type: 'favorites' };
 
 export default function App() {
@@ -38,6 +44,7 @@ export default function App() {
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() => loadFavorites(VALID_ITEM_IDS));
   const [weather, setWeather] = useState<WeatherState>({ status: 'loading' });
   const [weatherRequestKey, setWeatherRequestKey] = useState(0);
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
 
   const copy = useMemo(() => getUiCopy(language), [language]);
 
@@ -84,6 +91,20 @@ export default function App() {
     setWeatherRequestKey((prev) => prev + 1);
   }, []);
 
+  const handleAiNavigate = useCallback((target: AiNavTarget) => {
+    setIsAiModalOpen(false);
+    if (target.kind === 'block') {
+      setActiveView({ type: 'block', blockId: target.blockId });
+    } else {
+      setActiveView({
+        type: 'block',
+        blockId: 'que-hacer',
+        scrollToActivityId: target.activityId,
+        scrollToSubKey: target.subKey,
+      });
+    }
+  }, []);
+
   if (showLanguageGate) {
     return <LanguageGate onSelectLanguage={handleSelectLanguage} />;
   }
@@ -92,6 +113,11 @@ export default function App() {
     activeView.type === 'block'
       ? GUIDE_BLOCKS.find((block) => block.id === activeView.blockId)
       : undefined;
+
+  const scrollToActivityId =
+    activeView.type === 'block' ? activeView.scrollToActivityId : undefined;
+  const scrollToSubKey =
+    activeView.type === 'block' ? activeView.scrollToSubKey : undefined;
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f8f9f5] text-[#1f2a24]">
@@ -139,10 +165,31 @@ export default function App() {
           favoriteIds={favoriteIds}
           onBack={() => setActiveView({ type: 'home' })}
           onToggleFavorite={handleToggleFavorite}
+          scrollToActivityId={scrollToActivityId}
+          scrollToSubKey={scrollToSubKey}
         />
       )}
 
       <InstitutionalFooter copy={copy} />
+
+      {/* AI Assistant FAB — hidden during language gate */}
+      <button
+        type="button"
+        onClick={() => setIsAiModalOpen(true)}
+        aria-label={copy.aiButton}
+        className="fixed bottom-5 right-4 z-40 flex items-center gap-2 rounded-[40px] bg-gradient-to-br from-[#2e5c3d] to-[#1e4029] px-4 py-3 text-sm font-bold text-white shadow-[0_4px_16px_rgba(0,0,0,0.25)] transition hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(0,0,0,0.3)] sm:bottom-6 sm:right-6"
+      >
+        <span aria-hidden="true">✨</span>
+        <span>{copy.aiButton}</span>
+      </button>
+
+      <AiAssistantModal
+        isOpen={isAiModalOpen}
+        language={language}
+        copy={copy}
+        onClose={() => setIsAiModalOpen(false)}
+        onNavigate={handleAiNavigate}
+      />
     </div>
   );
 }

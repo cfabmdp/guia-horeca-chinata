@@ -101,6 +101,21 @@ export interface EntityCardItem {
   readonly isPendingVerification: boolean;
 }
 
+export interface AiAssistantItem {
+  readonly id: string;
+  readonly reason: string;
+}
+
+export interface AiAssistantResult {
+  readonly items: readonly AiAssistantItem[];
+  readonly summary: string;
+  readonly isAiFallback: boolean;
+}
+
+export type AiNavTarget =
+  | { readonly kind: 'block'; readonly blockId: BlockId }
+  | { readonly kind: 'activity'; readonly activityId: string; readonly subKey?: string };
+
 export type RecommenderActivityType = 'naturaleza' | 'aves' | 'cultura' | 'hipica' | 'bici' | 'agua';
 export type RecommenderTimeOption = 'corto' | 'medio' | 'largo';
 export type RecommenderEffortOption = 'bajo' | 'medio' | 'alto';

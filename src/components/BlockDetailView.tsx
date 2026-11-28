@@ -28,6 +28,8 @@ interface BlockDetailViewProps {
   readonly favoriteIds: readonly string[];
   readonly onBack: () => void;
   readonly onToggleFavorite: (id: string) => void;
+  readonly scrollToActivityId?: string;
+  readonly scrollToSubKey?: string;
 }
 
 export function BlockDetailView({
@@ -40,6 +42,8 @@ export function BlockDetailView({
   favoriteIds,
   onBack,
   onToggleFavorite,
+  scrollToActivityId,
+  scrollToSubKey,
 }: BlockDetailViewProps) {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const contentRef = useRef<HTMLElement | null>(null);
@@ -165,6 +169,8 @@ export function BlockDetailView({
             copy={copy}
             favoriteIds={favoriteIds}
             onToggleFavorite={onToggleFavorite}
+            scrollToActivityId={scrollToActivityId}
+            scrollToSubKey={scrollToSubKey}
           />
         ) : block?.id === 'donde-comer-y-beber' ? (
           <EntityDirectoryView
