@@ -36,7 +36,7 @@ describe('i18n and exact sector inventories', () => {
       'Equitación San Cristóbal',
     ]);
 
-    expect(HOSPITALITY_ITEMS).toHaveLength(16);
+    expect(HOSPITALITY_ITEMS).toHaveLength(15);
     expect(ACCOMMODATION_ITEMS).toHaveLength(16);
 
     // Verifica datos contrastados en empresas seleccionadas y ausencia de campos inventados en pendientes sin datos
@@ -45,8 +45,9 @@ describe('i18n and exact sector inventories', () => {
     expect(enRuta?.address).toBe('C/ San Blas, 4 bis');
     expect(enRuta?.webUrl).toBe('https://www.rutaspormonfrague.es');
 
-    const lasHabazas = HOSPITALITY_ITEMS.find((h) => h.id === 'r-las-habazas');
-    expect(lasHabazas?.phone).toBe('+34666422453');
+    const malikDoner = HOSPITALITY_ITEMS.find((h) => h.id === 'r-malik-doner-kebab');
+    expect(malikDoner?.name).toBe('Malik Döner Kebab Pizzería & Pollo Asado');
+    expect(malikDoner?.phone).toBe('+34671090436');
 
     const palacio = ACCOMMODATION_ITEMS.find((a) => a.id === 'a-haza-concepcion');
     expect(palacio?.webUrl).toBe('https://www.hazadelaconcepcion.com');
