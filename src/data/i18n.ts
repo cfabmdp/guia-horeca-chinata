@@ -136,7 +136,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     comerSectionTitle: 'Restaurantes, bares y pubs',
     dormirSectionTitle: 'Alojamientos turísticos',
     queHacerTurismoActivoTitle: 'Turismo activo',
-    queHacerHipicaTitle: 'Hípica',
+    queHacerHipicaTitle: 'Rutas a Caballo',
     filterAll: 'Todos',
     comerFilters: {
       all: 'Todos',
@@ -229,7 +229,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     comerSectionTitle: 'Restaurants, bars and pubs',
     dormirSectionTitle: 'Tourist accommodation',
     queHacerTurismoActivoTitle: 'Active tourism',
-    queHacerHipicaTitle: 'Equestrian',
+    queHacerHipicaTitle: 'Horse routes',
     filterAll: 'All',
     comerFilters: {
       all: 'All',
@@ -324,7 +324,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     comerSectionTitle: 'Restaurants, bars et pubs',
     dormirSectionTitle: 'Hébergements touristiques',
     queHacerTurismoActivoTitle: 'Tourisme actif',
-    queHacerHipicaTitle: 'Équitation',
+    queHacerHipicaTitle: 'Promenades à cheval',
     filterAll: 'Tous',
     comerFilters: {
       all: 'Tous',
@@ -419,7 +419,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     comerSectionTitle: 'Restaurantes, bares e pubs',
     dormirSectionTitle: 'Alojamentos turísticos',
     queHacerTurismoActivoTitle: 'Turismo ativo',
-    queHacerHipicaTitle: 'Hipismo',
+    queHacerHipicaTitle: 'Passeios a cavalo',
     filterAll: 'Todos',
     comerFilters: {
       all: 'Todos',

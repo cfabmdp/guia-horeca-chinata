@@ -296,8 +296,10 @@ export function QueHacerView({
   );
   const hipicaCompanies = QUE_HACER_COMPANIES.filter((c) => c.categoryKey === 'centro-hipico');
 
+  const patrimonio       = MUNICIPAL_ACTIVITIES.find((a) => a.id === 'act-patrimonio');
   const centroVisitantes = MUNICIPAL_ACTIVITIES.find((a) => a.id === 'act-centro-visitantes');
-  const otherActivities = MUNICIPAL_ACTIVITIES.filter((a) => a.id !== 'act-centro-visitantes');
+  const senderismo       = MUNICIPAL_ACTIVITIES.find((a) => a.id === 'act-senderismo');
+  const aves             = MUNICIPAL_ACTIVITIES.find((a) => a.id === 'act-aves');
 
   const toggleAccordion = (id: string) => {
     setOpenAccordions((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -325,13 +327,27 @@ export function QueHacerView({
       </button>
 
       {/* 6 desplegables en el orden exacto:
-          1. Centro de Visitantes Norte
-          2. Turismo activo
-          3. Hípica
-          4. Patrimonio Cultural
-          5. Senderismo
-          6. Avistamiento de Aves */}
+          1. Patrimonio Cultural
+          2. Centro de Visitantes Norte
+          3. Turismo Activo
+          4. Senderismo
+          5. Observación de Aves
+          6. Rutas a Caballo */}
       <section aria-label="Actividades" className="space-y-3">
+        {patrimonio && (
+          <ActivityAccordion
+            activity={patrimonio}
+            isOpen={Boolean(openAccordions[patrimonio.id])}
+            openSubs={openSubs}
+            language={language}
+            copy={copy}
+            favoriteIds={favoriteIds}
+            onToggle={() => toggleAccordion(patrimonio.id)}
+            onToggleSub={toggleSub}
+            onToggleFavorite={onToggleFavorite}
+          />
+        )}
+
         {centroVisitantes && (
           <ActivityAccordion
             activity={centroVisitantes}
@@ -360,6 +376,34 @@ export function QueHacerView({
           onToggleFavorite={onToggleFavorite}
         />
 
+        {senderismo && (
+          <ActivityAccordion
+            activity={senderismo}
+            isOpen={Boolean(openAccordions[senderismo.id])}
+            openSubs={openSubs}
+            language={language}
+            copy={copy}
+            favoriteIds={favoriteIds}
+            onToggle={() => toggleAccordion(senderismo.id)}
+            onToggleSub={toggleSub}
+            onToggleFavorite={onToggleFavorite}
+          />
+        )}
+
+        {aves && (
+          <ActivityAccordion
+            activity={aves}
+            isOpen={Boolean(openAccordions[aves.id])}
+            openSubs={openSubs}
+            language={language}
+            copy={copy}
+            favoriteIds={favoriteIds}
+            onToggle={() => toggleAccordion(aves.id)}
+            onToggleSub={toggleSub}
+            onToggleFavorite={onToggleFavorite}
+          />
+        )}
+
         <CompanyAccordion
           id="act-hipica"
           title={copy.queHacerHipicaTitle}
@@ -373,21 +417,6 @@ export function QueHacerView({
           onToggle={() => toggleAccordion('act-hipica')}
           onToggleFavorite={onToggleFavorite}
         />
-
-        {otherActivities.map((activity) => (
-          <ActivityAccordion
-            key={activity.id}
-            activity={activity}
-            isOpen={Boolean(openAccordions[activity.id])}
-            openSubs={openSubs}
-            language={language}
-            copy={copy}
-            favoriteIds={favoriteIds}
-            onToggle={() => toggleAccordion(activity.id)}
-            onToggleSub={toggleSub}
-            onToggleFavorite={onToggleFavorite}
-          />
-        ))}
       </section>
 
       <RecommenderModal

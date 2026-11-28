@@ -79,12 +79,12 @@ describe('Guia HORECA Chinata prototype-aligned App', () => {
       (btn) => btn.textContent?.trim() ?? ''
     );
     expect(accordionButtons.map((t) => t.replace(/(?:🧭|🐎|🏕️|🏛️|🥾|🦅|›|\s)+/gu, ' ').trim())).toEqual([
+      'Patrimonio Cultural',
       'Centro de Visitantes Norte',
       'Turismo activo',
-      'Hípica',
-      'Patrimonio Cultural',
       'Senderismo',
-      'Avistamiento de Aves',
+      'Observación de Aves',
+      'Rutas a Caballo',
     ]);
 
     // Recomendaciones generales enriquecidas y favorito directo en una ruta de Senderismo

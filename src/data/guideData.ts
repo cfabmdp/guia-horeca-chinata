@@ -696,7 +696,7 @@ export const MUNICIPAL_ACTIVITIES: readonly ActivityBlock[] = [
     categoryKey: 'rutas-naturaleza',
     imagePath: 'images/que-hacer/aves-monfrague.jpg',
     title: {
-      es: '🦅 Avistamiento de Aves',
+      es: '🦅 Observación de Aves',
       en: '🦅 Birdwatching',
       fr: '🦅 Observation des oiseaux',
       pt: '🦅 Observação de Aves',
