@@ -64,6 +64,28 @@ describe('i18n and exact sector inventories', () => {
     expect(iesoquercus?.phone).toBe('+34686160775');
     expect(iesoquercus?.webUrl).toBeUndefined();
     expect(iesoquercus?.lat).toBeUndefined();
+
+    // Nuevos items r-los-rosales y r-zagala tienen datos correctos
+    const losRosales = HOSPITALITY_ITEMS.find((h) => h.id === 'r-los-rosales');
+    expect(losRosales?.name).toBe('Restaurante Los Rosales');
+    expect(losRosales?.categoryKey).toBe('restaurante');
+    expect(losRosales?.phone).toBe('+34927404636');
+    expect(losRosales?.isPendingVerification).toBe(false);
+
+    const zagala = HOSPITALITY_ITEMS.find((h) => h.id === 'r-zagala');
+    expect(zagala?.name).toBe('Restaurante Zagala');
+    expect(zagala?.categoryKey).toBe('restaurante');
+    expect(zagala?.phone).toBe('+34693732726');
+    expect(zagala?.webUrl).toBe('https://www.hazadelaconcepcion.com/restaurante-zagala/');
+    expect(zagala?.isPendingVerification).toBe(false);
+
+    // Distribución de categoryKey en hostelería: 8 bar, 6 restaurante, 3 pub
+    const barCount = HOSPITALITY_ITEMS.filter((h) => h.categoryKey === 'bar').length;
+    const restauranteCount = HOSPITALITY_ITEMS.filter((h) => h.categoryKey === 'restaurante').length;
+    const pubCount = HOSPITALITY_ITEMS.filter((h) => h.categoryKey === 'pub').length;
+    expect(barCount).toBe(8);
+    expect(restauranteCount).toBe(6);
+    expect(pubCount).toBe(3);
   });
 });
 

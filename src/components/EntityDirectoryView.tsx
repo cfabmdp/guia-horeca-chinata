@@ -13,9 +13,11 @@ interface EntityDirectoryViewProps {
   readonly onToggleFavorite: (id: string) => void;
 }
 
+const COMER_CATEGORY_KEYS = ['restaurante', 'bar', 'pub'] as const;
 const DORMIR_CATEGORY_KEYS = ['casa-rural', 'hotel-hostal', 'camping-caravanas'] as const;
 const DORMIR_SERVICE_KEYS = ['parking', 'wifi', 'pool'] as const;
 
+type ComerCategoryKey = (typeof COMER_CATEGORY_KEYS)[number];
 type DormirCategoryKey = (typeof DORMIR_CATEGORY_KEYS)[number];
 type DormirServiceKey = (typeof DORMIR_SERVICE_KEYS)[number];
 
@@ -27,10 +29,22 @@ export function EntityDirectoryView({
   favoriteIds,
   onToggleFavorite,
 }: EntityDirectoryViewProps) {
-  const [comerFilter, setComerFilter] = useState<string>('all');
+  const [comerActive, setComerActive] = useState<ReadonlySet<string>>(new Set());
   const [dormirActive, setDormirActive] = useState<ReadonlySet<string>>(new Set());
 
   const isComer = blockId === 'donde-comer-y-beber';
+
+  const toggleComer = (key: string) => {
+    setComerActive((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+      return next;
+    });
+  };
 
   const toggleDormir = (key: string) => {
     setDormirActive((prev) => {
@@ -46,8 +60,8 @@ export function EntityDirectoryView({
 
   const filteredItems = useMemo(() => {
     if (isComer) {
-      if (comerFilter === 'all') return items;
-      return items.filter((item) => item.categoryKey === comerFilter);
+      if (comerActive.size === 0) return items;
+      return items.filter((item) => comerActive.has(item.categoryKey));
     }
 
     const selectedCats = DORMIR_CATEGORY_KEYS.filter((k) => dormirActive.has(k));
@@ -63,7 +77,19 @@ export function EntityDirectoryView({
       });
       return catOk && svcOk;
     });
-  }, [comerFilter, dormirActive, isComer, items]);
+  }, [comerActive, dormirActive, isComer, items]);
+
+  const comerChipLabel: Record<ComerCategoryKey, string> = {
+    restaurante: copy.comerFilters.restaurante,
+    bar: copy.comerFilters.bar,
+    pub: copy.comerFilters.pub,
+  };
+
+  const comerChipIcon: Record<ComerCategoryKey, string> = {
+    restaurante: '🍽️',
+    bar: '☕',
+    pub: '🍻',
+  };
 
   const dormirChipLabel: Record<DormirCategoryKey | DormirServiceKey, string> = {
     'casa-rural': copy.dormirFilters.casaRural,
@@ -103,17 +129,38 @@ export function EntityDirectoryView({
         </span>
 
         {isComer ? (
-          <select
-            aria-label={copy.comerSectionTitle}
-            value={comerFilter}
-            onChange={(event) => setComerFilter(event.target.value)}
-            className="rounded-[40px] border border-stone-300 bg-[#f8f9f5] px-4 py-2 text-xs font-semibold text-[#1f2a24] focus:border-[#2e5c3d] focus:outline-none sm:text-sm"
-          >
-            <option value="all">{copy.comerFilters.all}</option>
-            <option value="restaurante">{copy.comerFilters.restaurante}</option>
-            <option value="bar">{copy.comerFilters.bar}</option>
-            <option value="pub">{copy.comerFilters.pub}</option>
-          </select>
+          <div className="w-full space-y-2">
+            <div className="flex flex-wrap gap-1.5">
+              {COMER_CATEGORY_KEYS.map((key) => {
+                const isActive = comerActive.has(key);
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => toggleComer(key)}
+                    aria-pressed={isActive}
+                    className={`inline-flex items-center gap-1 rounded-[40px] border px-3 py-1.5 text-xs font-semibold transition ${
+                      isActive
+                        ? 'border-[#C2603A] bg-[#C2603A] text-white'
+                        : 'border-stone-300 bg-[#f8f9f5] text-[#1f2a24] hover:border-[#C2603A]'
+                    }`}
+                  >
+                    <span aria-hidden="true">{comerChipIcon[key]}</span>
+                    <span>{comerChipLabel[key]}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {comerActive.size > 0 && (
+              <button
+                type="button"
+                onClick={() => setComerActive(new Set())}
+                className="text-xs font-semibold text-[#C2603A] underline underline-offset-2 transition hover:text-[#9e4a28]"
+              >
+                {copy.comerFiltersClear}
+              </button>
+            )}
+          </div>
         ) : (
           <div className="w-full space-y-2">
             {/* Chips de categoría */}

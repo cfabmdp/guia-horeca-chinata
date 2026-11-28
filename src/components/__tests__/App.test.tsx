@@ -141,6 +141,33 @@ describe('Guia HORECA Chinata prototype-aligned App', () => {
     expect(screen.getByText('Nomadas de Monfragüe S.L.')).toBeInTheDocument();
   });
 
+  it('filters comer items by chip with OR logic and clears the filter', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Español' }));
+    await user.click(screen.getByRole('button', { name: '¿Dónde comer y beber?' }));
+
+    // Sin filtro: se ven bares y restaurantes
+    expect(screen.getByText('Bar Antares')).toBeInTheDocument();
+    expect(screen.getByText('Restaurante Venta el Caldero')).toBeInTheDocument();
+
+    // Activar chip "Restaurante" (nombre exacto del chip, sin regex) → solo restaurantes visibles
+    await user.click(screen.getByRole('button', { name: 'Restaurante' }));
+    expect(screen.queryByText('Bar Antares')).not.toBeInTheDocument();
+    expect(screen.getByText('Restaurante Venta el Caldero')).toBeInTheDocument();
+
+    // Activar también chip "Bar/Cafetería" → OR: se ven bares Y restaurantes
+    await user.click(screen.getByRole('button', { name: 'Bar/Cafetería' }));
+    expect(screen.getByText('Bar Antares')).toBeInTheDocument();
+    expect(screen.getByText('Restaurante Venta el Caldero')).toBeInTheDocument();
+
+    // Limpiar filtros → vuelven todos
+    await user.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
+    expect(screen.getByText('Bar Antares')).toBeInTheDocument();
+    expect(screen.getByText('Restaurante Venta el Caldero')).toBeInTheDocument();
+    expect(screen.getByText('Pub Lord Byron')).toBeInTheDocument();
+  });
+
   it('switches ImageWithFallback to local placeholder on image error', () => {
     render(<ImageWithFallback src="images/que-hacer/missing.png" alt="Prueba error" />);
     const brokenImg = screen.getByRole('img', { name: 'Prueba error' });

@@ -58,6 +58,7 @@ export interface UiDictionary {
     readonly wifi: string;
     readonly pool: string;
   };
+  readonly comerFiltersClear: string;
   readonly dormirFiltersClear: string;
   readonly badgeLabels: {
     readonly parking: string;
@@ -153,6 +154,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
       wifi: 'WiFi',
       pool: 'Piscina',
     },
+    comerFiltersClear: 'Limpiar filtros',
     dormirFiltersClear: 'Limpiar filtros',
     badgeLabels: {
       parking: 'Parking',
@@ -246,6 +248,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
       wifi: 'WiFi',
       pool: 'Pool',
     },
+    comerFiltersClear: 'Clear filters',
     dormirFiltersClear: 'Clear filters',
     badgeLabels: {
       parking: 'Parking',
@@ -341,6 +344,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
       wifi: 'WiFi',
       pool: 'Piscine',
     },
+    comerFiltersClear: 'Effacer les filtres',
     dormirFiltersClear: 'Effacer les filtres',
     badgeLabels: {
       parking: 'Parking',
@@ -436,6 +440,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
       wifi: 'WiFi',
       pool: 'Piscina',
     },
+    comerFiltersClear: 'Limpar filtros',
     dormirFiltersClear: 'Limpar filtros',
     badgeLabels: {
       parking: 'Estacionamento',
