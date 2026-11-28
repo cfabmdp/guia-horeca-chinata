@@ -65,15 +65,25 @@ describe('getGoogleMapsSearchUrl', () => {
     );
   });
 
-  it('uses name + address when address is provided (road/finca disambiguation)', () => {
+  it('appends town when address is provided but does not contain "malpartida"', () => {
     const url = getGoogleMapsSearchUrl('Camping Monfragüe', 'Carr. Plasencia-Trujillo, km 9');
     expect(url).toContain('https://www.google.com/maps/search/?api=1&query=');
-    expect(url).toContain(encodeURIComponent('Camping Monfragüe, Carr. Plasencia-Trujillo, km 9'));
+    expect(url).toContain(
+      encodeURIComponent('Camping Monfragüe, Carr. Plasencia-Trujillo, km 9, Malpartida de Plasencia')
+    );
+  });
+
+  it('does not append town when address already contains "malpartida"', () => {
+    const url = getGoogleMapsSearchUrl('Bar Test', 'C/ Ejemplo, 1, Malpartida de Plasencia');
+    expect(url).toContain(encodeURIComponent('Bar Test, C/ Ejemplo, 1, Malpartida de Plasencia'));
+    expect(url).not.toContain(encodeURIComponent('Malpartida de Plasencia, Malpartida de Plasencia'));
   });
 
   it('encodes special characters correctly', () => {
     const url = getGoogleMapsSearchUrl('Hostal Restaurante Los Rosales', 'Paseo de la Diputación, 21');
-    expect(url).toContain(encodeURIComponent('Hostal Restaurante Los Rosales, Paseo de la Diputación, 21'));
+    expect(url).toContain(
+      encodeURIComponent('Hostal Restaurante Los Rosales, Paseo de la Diputación, 21, Malpartida de Plasencia')
+    );
     expect(url).not.toContain(' ');
   });
 });
@@ -150,7 +160,7 @@ describe('i18n and exact sector inventories', () => {
 
     const elEncinar = ACCOMMODATION_ITEMS.find((a) => a.id === 'a-caravanas-el-encinar');
     expect(elEncinar?.phone).toBe('+34628536975');
-    expect(elEncinar?.address).toBe('C/ Rosas, 26');
+    expect(elEncinar?.address).toBe('Trujillo Km. 9, 10680');
     expect(elEncinar?.webUrl).toBe('http://www.autocaravanaselencinar.es/');
     expect(elEncinar?.isPendingVerification).toBe(false);
 

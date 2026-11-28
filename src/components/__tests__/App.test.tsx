@@ -125,7 +125,7 @@ describe('Guia HORECA Chinata prototype-aligned App', () => {
 
     await user.click(screen.getByRole('button', { name: '¿Dónde comer y beber?' }));
     expect(screen.getByText('Bar Antares')).toBeInTheDocument();
-    expect(screen.getByText('Restaurante Venta el Caldero')).toBeInTheDocument();
+    expect(screen.getByText('Venta El Caldero')).toBeInTheDocument();
 
     const favButton = screen.getByRole('button', { name: 'Favoritos: Bar Antares' });
     const innerHeart = favButton.querySelector('span');
@@ -149,22 +149,22 @@ describe('Guia HORECA Chinata prototype-aligned App', () => {
 
     // Sin filtro: se ven bares y restaurantes
     expect(screen.getByText('Bar Antares')).toBeInTheDocument();
-    expect(screen.getByText('Restaurante Venta el Caldero')).toBeInTheDocument();
+    expect(screen.getByText('Venta El Caldero')).toBeInTheDocument();
 
     // Activar chip "Restaurante" (nombre exacto del chip, sin regex) → solo restaurantes visibles
     await user.click(screen.getByRole('button', { name: 'Restaurante' }));
     expect(screen.queryByText('Bar Antares')).not.toBeInTheDocument();
-    expect(screen.getByText('Restaurante Venta el Caldero')).toBeInTheDocument();
+    expect(screen.getByText('Venta El Caldero')).toBeInTheDocument();
 
     // Activar también chip "Bar/Cafetería" → OR: se ven bares Y restaurantes
     await user.click(screen.getByRole('button', { name: 'Bar/Cafetería' }));
     expect(screen.getByText('Bar Antares')).toBeInTheDocument();
-    expect(screen.getByText('Restaurante Venta el Caldero')).toBeInTheDocument();
+    expect(screen.getByText('Venta El Caldero')).toBeInTheDocument();
 
     // Limpiar filtros → vuelven todos
     await user.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
     expect(screen.getByText('Bar Antares')).toBeInTheDocument();
-    expect(screen.getByText('Restaurante Venta el Caldero')).toBeInTheDocument();
+    expect(screen.getByText('Venta El Caldero')).toBeInTheDocument();
     expect(screen.getByText('Pub Lord Byron')).toBeInTheDocument();
   });
 

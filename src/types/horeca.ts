@@ -97,6 +97,7 @@ export interface EntityCardItem {
   readonly webUrl?: string;
   /** True cuando el contacto/coordenadas/servicios están pendientes de validar en specs/02-datos-horeca.md. */
   readonly address?: string;
+  readonly mapsSearchName?: string;
   readonly isPendingVerification: boolean;
 }
 

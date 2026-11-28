@@ -19,12 +19,13 @@ export function ActivityVisualCard({
   onToggleFavorite,
 }: ActivityVisualCardProps) {
   const isRoute = card.id.startsWith('ruta-');
+  const isEvent = card.id.startsWith('evt-');
   const routeHref = isRoute
     ? getRouteWikilocUrl(card.title.es, card.externalUrl)
-    : card.lat !== undefined && card.lng !== undefined
+    : !isEvent
       ? getGoogleMapsSearchUrl(stripTitle(card.title.es))
       : undefined;
-  const routeLabel = isRoute ? copy.actionWikiloc : copy.actionViewRoute;
+  const routeLabel = isRoute ? copy.actionWikiloc : copy.actionDirections;
 
   const title = card.title[language];
 

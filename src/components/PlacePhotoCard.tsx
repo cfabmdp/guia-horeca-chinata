@@ -107,7 +107,7 @@ export function PlacePhotoCard({
         </p>
 
         {(() => {
-          const mapsHref = getGoogleMapsSearchUrl(item.name, item.address);
+          const mapsHref = getGoogleMapsSearchUrl(item.mapsSearchName ?? item.name, item.address);
           return mapsHref || item.phone || item.webUrl ? (
             <div className="mt-2 flex flex-wrap justify-end gap-1.5">
               {mapsHref && (
