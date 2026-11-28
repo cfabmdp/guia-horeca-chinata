@@ -53,44 +53,11 @@ describe('AiAssistantModal', () => {
     expect(screen.getByText(copy.aiLoading)).toBeDefined();
   });
 
-  it('shows fallback banner when isAiFallback is true', async () => {
-    const validId = HOSPITALITY_ITEMS[0].id;
-    vi.spyOn(aiAssistant, 'queryAssistant').mockResolvedValue({
-      items: [{ id: validId, reason: 'Buen sitio para comer' }],
-      summary: '',
-      isAiFallback: true,
-    });
-    const user = userEvent.setup();
-    render(<AiAssistantModal {...baseProps} />);
-    await user.type(screen.getByPlaceholderText(copy.aiInputPlaceholder), 'comer');
-    await user.click(screen.getByRole('button', { name: copy.aiSubmit }));
-    await waitFor(() => {
-      expect(document.body.textContent).toContain(copy.aiFallbackBanner);
-    });
-  });
-
-  it('does not show fallback banner when isAiFallback is false', async () => {
-    const validId = HOSPITALITY_ITEMS[0].id;
-    vi.spyOn(aiAssistant, 'queryAssistant').mockResolvedValue({
-      items: [{ id: validId, reason: 'Recomendación real' }],
-      summary: 'Respuesta IA',
-      isAiFallback: false,
-    });
-    const user = userEvent.setup();
-    render(<AiAssistantModal {...baseProps} />);
-    await user.type(screen.getByPlaceholderText(copy.aiInputPlaceholder), 'comer');
-    await user.click(screen.getByRole('button', { name: copy.aiSubmit }));
-    await waitFor(() => {
-      expect(document.body.textContent).not.toContain(copy.aiFallbackBanner);
-    });
-  });
-
   it('calls onNavigate with correct target when a result is clicked', async () => {
     const validId = HOSPITALITY_ITEMS[0].id;
     vi.spyOn(aiAssistant, 'queryAssistant').mockResolvedValue({
       items: [{ id: validId, reason: 'Restaurante destacado' }],
       summary: '',
-      isAiFallback: false,
     });
     vi.spyOn(aiAssistant, 'resolveAiNavTarget').mockReturnValue({
       kind: 'block',
@@ -111,22 +78,10 @@ describe('AiAssistantModal', () => {
     });
   });
 
-  it('shows error state when queryAssistant throws', async () => {
-    vi.spyOn(aiAssistant, 'queryAssistant').mockRejectedValue(new Error('Unexpected'));
-    const user = userEvent.setup();
-    render(<AiAssistantModal {...baseProps} />);
-    await user.type(screen.getByPlaceholderText(copy.aiInputPlaceholder), 'algo');
-    await user.click(screen.getByRole('button', { name: copy.aiSubmit }));
-    await waitFor(() => {
-      expect(screen.getByText(copy.aiError)).toBeDefined();
-    });
-  });
-
   it('submits query on Enter key press', async () => {
     const spy = vi.spyOn(aiAssistant, 'queryAssistant').mockResolvedValue({
       items: [],
       summary: '',
-      isAiFallback: true,
     });
     const user = userEvent.setup();
     render(<AiAssistantModal {...baseProps} />);
@@ -141,7 +96,6 @@ describe('AiAssistantModal', () => {
     vi.spyOn(aiAssistant, 'queryAssistant').mockResolvedValue({
       items: [],
       summary: '',
-      isAiFallback: false,
     });
     const user = userEvent.setup();
     render(<AiAssistantModal {...baseProps} />);
@@ -149,6 +103,18 @@ describe('AiAssistantModal', () => {
     await user.click(screen.getByRole('button', { name: copy.aiSubmit }));
     await waitFor(() => {
       expect(screen.getByText(copy.aiNoResults)).toBeDefined();
+    });
+  });
+
+  it('defensive catch leaves modal usable (no crash)', async () => {
+    vi.spyOn(aiAssistant, 'queryAssistant').mockRejectedValue(new Error('Unexpected'));
+    const user = userEvent.setup();
+    render(<AiAssistantModal {...baseProps} />);
+    await user.type(screen.getByPlaceholderText(copy.aiInputPlaceholder), 'algo');
+    await user.click(screen.getByRole('button', { name: copy.aiSubmit }));
+    // Modal should still be rendered and input still accessible
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText(copy.aiInputPlaceholder)).toBeDefined();
     });
   });
 });

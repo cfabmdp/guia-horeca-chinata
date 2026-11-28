@@ -109,7 +109,6 @@ export interface AiAssistantItem {
 export interface AiAssistantResult {
   readonly items: readonly AiAssistantItem[];
   readonly summary: string;
-  readonly isAiFallback: boolean;
 }
 
 export type AiNavTarget =

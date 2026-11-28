@@ -6,7 +6,6 @@ import {
   QUE_HACER_COMPANIES,
 } from '../data/guideData.ts';
 import { DEFAULT_RECOMMENDER_CRITERIA, recommendActivities } from './recommender.ts';
-import { buildCatalogContext } from './buildCatalogContext.ts';
 
 // ---------------------------------------------------------------------------
 // Valid catalog ID sets (built once)
@@ -67,110 +66,194 @@ export function resolveAiNavTarget(id: string): AiNavTarget {
 }
 
 // ---------------------------------------------------------------------------
-// Deterministic fallback
+// Intent detection (multilingual)
 // ---------------------------------------------------------------------------
 
-function deterministicFallback(query: string, language: LanguageCode): AiAssistantResult {
-  const q = query.toLowerCase();
+type IntentKey = 'sleep' | 'food' | 'birds' | 'hiking' | 'culture' | 'horses' | 'active' | 'nature';
 
-  const isSleep = /dormir|hotel|alojamiento|casa rural|camping|carava|sleep|stay|hébergement|logement|hostal|hostel|dormir|nuit/i.test(q);
-  const isFood = /comer|cenar|restaurante|bar|caf[eé]|beber|eat|drink|dine|manger|boire|tapas|desayun/i.test(q);
-  const isBirds = /aves?|bird|oiseaux?|observac/i.test(q);
-  const isHiking = /sender|ruta|caminat|hiking|randonn|percurso/i.test(q);
+const INTENT_PATTERNS: Record<IntentKey, RegExp> = {
+  sleep: /dormir|hotel|alojamiento|casa.?rural|camping|carava|sleep|stay|hébergement|logement|hostal|hostel|nuit|aloj/i,
+  food: /comer|cenar|restaurante|bar\b|caf[eé]|beber|eat|drink|dine|manger|boire|tapas|desayun|almuerz|lunch|dinner|gastronomia|gastronomie|jantar/i,
+  birds: /aves?\b|bird|oiseaux?|observac|pájaros?|rapaces|grulla|grues|buitre|cernícalo|cigüeña|águila|grues?/i,
+  hiking: /sender|rutas?\b|caminat|hiking|randonn|percurso|camino|trail|excursi/i,
+  culture: /patrimoni|cultura|ermita|iglesia|castillo|monument|históric|heritage|church|histoire|capilla|yacimiento|romano|museo|arquitectura|architecture/i,
+  horses: /hipic|caball|horse|équit|equit|ecuestre|poni|jinete/i,
+  active: /turismo.?activo|aventura|pirag|kayak|canoe|canoë|bici|cicl|cycling|vélo|mountain.?bike|agua\b/i,
+  nature: /naturaleza|nature|monfrague|monfragüe|reserva|parque|monte|bosque|campo|outdoors|plein.?air|silvestre/i,
+};
 
-  let items: AiAssistantItem[] = [];
+function detectIntents(query: string): Set<IntentKey> {
+  const found = new Set<IntentKey>();
+  for (const [key, pattern] of Object.entries(INTENT_PATTERNS) as [IntentKey, RegExp][]) {
+    if (pattern.test(query)) found.add(key);
+  }
+  return found;
+}
 
-  if (isSleep) {
-    items = ACCOMMODATION_ITEMS.slice(0, 3).map((it) => ({
-      id: it.id,
-      reason: it.description[language],
-    }));
-  } else if (isFood) {
-    items = HOSPITALITY_ITEMS.filter((it) => it.categoryKey === 'restaurante')
-      .slice(0, 2)
-      .concat(HOSPITALITY_ITEMS.filter((it) => it.categoryKey === 'bar').slice(0, 1))
-      .map((it) => ({ id: it.id, reason: it.description[language] }));
-  } else if (isBirds) {
-    const avesActivity = MUNICIPAL_ACTIVITIES.find((a) => a.id === 'act-aves');
-    if (avesActivity) {
-      items = [{ id: avesActivity.id, reason: avesActivity.sub1.title[language] }];
-    }
-  } else if (isHiking) {
-    const senderismo = MUNICIPAL_ACTIVITIES.find((a) => a.id === 'act-senderismo');
-    if (senderismo) {
-      items = [{ id: senderismo.id, reason: senderismo.sub1.title[language] }];
+// ---------------------------------------------------------------------------
+// Token-based text scoring
+// ---------------------------------------------------------------------------
+
+const STOPWORDS = new Set([
+  'the', 'que', 'con', 'para', 'los', 'las', 'una', 'uno', 'les', 'des', 'sur',
+  'dans', 'com', 'uma', 'por', 'del', 'una', 'hay', 'hay', 'hay', 'and', 'for',
+  'are', 'est', 'pas', 'par', 'qui', 'mais', 'quel', 'quoi', 'can', 'can',
+]);
+
+function queryTokens(query: string): string[] {
+  return query
+    .toLowerCase()
+    .replace(/[^\w\sáéíóúüñàèìòùâêîôûäëïöü]/g, ' ')
+    .split(/\s+/)
+    .filter((t) => t.length > 2 && !STOPWORDS.has(t));
+}
+
+function scoreText(tokens: string[], text: string): number {
+  if (!tokens.length) return 0;
+  const lc = text.toLowerCase();
+  let score = 0;
+  for (const t of tokens) {
+    if (lc.includes(t)) score += t.length > 4 ? 2 : 1;
+  }
+  return score;
+}
+
+// ---------------------------------------------------------------------------
+// Local search
+// ---------------------------------------------------------------------------
+
+function localSearch(query: string, language: LanguageCode): AiAssistantResult {
+  const intents = detectIntents(query);
+  const tokens = queryTokens(query);
+
+  type Candidate = { id: string; reason: string; score: number };
+  const candidates: Candidate[] = [];
+
+  // --- Accommodation ---
+  if (intents.has('sleep') || intents.has('nature')) {
+    for (const item of ACCOMMODATION_ITEMS) {
+      let score = intents.has('sleep') ? 10 : 3;
+      score += scoreText(tokens, item.name);
+      score += scoreText(tokens, item.description[language]);
+      candidates.push({ id: item.id, reason: item.description[language], score });
     }
   }
 
-  if (items.length === 0) {
-    // Generic fallback: top recommender results
-    items = recommendActivities(DEFAULT_RECOMMENDER_CRITERIA).map((rec) => ({
+  // --- Food & drink ---
+  if (intents.has('food')) {
+    for (const item of HOSPITALITY_ITEMS) {
+      let score = 10;
+      if (item.categoryKey === 'restaurante') score += 2;
+      score += scoreText(tokens, item.name);
+      score += scoreText(tokens, item.description[language]);
+      candidates.push({ id: item.id, reason: item.description[language], score });
+    }
+  }
+
+  // --- Activity: birds ---
+  if (intents.has('birds') || intents.has('nature')) {
+    const aves = MUNICIPAL_ACTIVITIES.find((a) => a.id === 'act-aves');
+    if (aves) {
+      const score = intents.has('birds') ? 15 : 4;
+      candidates.push({ id: aves.id, reason: aves.sub1.title[language], score });
+    }
+  }
+
+  // --- Activity: hiking ---
+  if (intents.has('hiking') || intents.has('nature')) {
+    const senderismo = MUNICIPAL_ACTIVITIES.find((a) => a.id === 'act-senderismo');
+    if (senderismo) {
+      const score = intents.has('hiking') ? 15 : 4;
+      candidates.push({ id: senderismo.id, reason: senderismo.sub1.title[language], score });
+    }
+  }
+
+  // --- Activity: culture ---
+  if (intents.has('culture')) {
+    const patrimonio = MUNICIPAL_ACTIVITIES.find((a) => a.id === 'act-patrimonio');
+    if (patrimonio) {
+      candidates.push({ id: patrimonio.id, reason: patrimonio.sub1.title[language], score: 15 });
+    }
+    const centro = MUNICIPAL_ACTIVITIES.find((a) => a.id === 'act-centro-visitantes');
+    if (centro) {
+      candidates.push({ id: centro.id, reason: centro.sub1.title[language], score: 12 });
+    }
+  }
+
+  // --- Activity: horses ---
+  if (intents.has('horses')) {
+    for (const company of QUE_HACER_COMPANIES.filter((c) => c.categoryKey === 'centro-hipico')) {
+      candidates.push({ id: company.id, reason: company.description[language], score: 15 });
+    }
+  }
+
+  // --- Active / water / cycling ---
+  if (intents.has('active')) {
+    for (const company of QUE_HACER_COMPANIES.filter((c) => c.categoryKey === 'turismo-activo')) {
+      let score = 12;
+      score += scoreText(tokens, company.name);
+      score += scoreText(tokens, company.description[language]);
+      candidates.push({ id: company.id, reason: company.description[language], score });
+    }
+  }
+
+  // --- Text-only match (name / description) for items not yet added ---
+  if (tokens.length > 0) {
+    const addedIds = new Set(candidates.map((c) => c.id));
+
+    for (const item of [...HOSPITALITY_ITEMS, ...ACCOMMODATION_ITEMS, ...QUE_HACER_COMPANIES]) {
+      if (addedIds.has(item.id)) continue;
+      const score = scoreText(tokens, item.name) * 3 + scoreText(tokens, item.description[language]);
+      if (score > 0) {
+        candidates.push({ id: item.id, reason: item.description[language], score });
+      }
+    }
+
+    for (const activity of MUNICIPAL_ACTIVITIES) {
+      if (addedIds.has(activity.id)) continue;
+      const score =
+        scoreText(tokens, activity.title[language]) * 3 +
+        scoreText(tokens, activity.sub1.summary?.[language] ?? '');
+      if (score > 0) {
+        candidates.push({ id: activity.id, reason: activity.sub1.title[language], score });
+      }
+    }
+  }
+
+  // --- Deduplicate, sort and cap ---
+  const seen = new Set<string>();
+  const sorted = candidates
+    .filter((c) => {
+      if (seen.has(c.id) || !VALID_CATALOG_IDS.has(c.id)) return false;
+      seen.add(c.id);
+      return true;
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
+
+  // --- Generic fallback if nothing matched ---
+  if (sorted.length === 0) {
+    const recs = recommendActivities(DEFAULT_RECOMMENDER_CRITERIA);
+    const items: AiAssistantItem[] = recs.map((rec) => ({
       id: rec.targetActivityId,
       reason: rec.description[language],
     }));
+    return { items, summary: '' };
   }
 
-  return { items, summary: '', isAiFallback: true };
+  const items: AiAssistantItem[] = sorted.map(({ id, reason }) => ({ id, reason }));
+  return { items, summary: '' };
 }
 
 // ---------------------------------------------------------------------------
-// Main query function
+// Public API — always local, always free
 // ---------------------------------------------------------------------------
 
-interface ApiResponseShape {
-  items?: unknown;
-  summary?: unknown;
-  error?: string;
-}
-
-export async function queryAssistant(
+export function queryAssistant(
   query: string,
   language: LanguageCode,
   signal?: AbortSignal,
 ): Promise<AiAssistantResult> {
-  const catalog = buildCatalogContext(language);
-
-  let raw: ApiResponseShape | null = null;
-
-  try {
-    const response = await fetch('/.netlify/functions/ai-query', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query, language, catalog }),
-      signal,
-    });
-
-    if (!response.ok) {
-      return deterministicFallback(query, language);
-    }
-
-    raw = (await response.json()) as ApiResponseShape;
-
-    if (raw.error === 'not_configured') {
-      return deterministicFallback(query, language);
-    }
-  } catch {
-    return deterministicFallback(query, language);
-  }
-
-  // Validate and filter items — discard any id not in the real catalog
-  const rawItems = Array.isArray(raw?.items) ? (raw.items as unknown[]) : [];
-  const validatedItems: AiAssistantItem[] = rawItems
-    .filter(
-      (item): item is { id: string; reason: string } =>
-        typeof item === 'object' &&
-        item !== null &&
-        typeof (item as Record<string, unknown>)['id'] === 'string' &&
-        typeof (item as Record<string, unknown>)['reason'] === 'string' &&
-        VALID_CATALOG_IDS.has((item as Record<string, unknown>)['id'] as string),
-    )
-    .map((item) => ({ id: item.id, reason: item.reason }));
-
-  const summary = typeof raw?.summary === 'string' ? raw.summary : '';
-
-  if (validatedItems.length === 0) {
-    return deterministicFallback(query, language);
-  }
-
-  return { items: validatedItems, summary, isAiFallback: false };
+  void signal; // AbortSignal accepted for API compatibility; local search is synchronous
+  return Promise.resolve(localSearch(query, language));
 }

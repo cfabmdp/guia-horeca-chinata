@@ -143,8 +143,19 @@ export default function App() {
                 alt="Logo Guía HORECA Chinata"
                 className="mx-auto mb-2 h-36 w-full max-w-xs rounded-2xl bg-white p-3 object-contain ring-1 ring-black/[0.06] sm:h-44 sm:max-w-sm"
               />
-              <h1 className="whitespace-pre-line text-[1.75rem] font-extrabold leading-tight text-[#2e5c3d] sm:text-4xl">
-                {copy.heroTitle}
+              <h1 className="font-extrabold leading-tight text-[#2e5c3d]">
+                {copy.heroTitle.split('\n').map((line, i) => (
+                  <span
+                    key={i}
+                    className={
+                      i === 0
+                        ? 'block text-[clamp(1rem,3.5vw,1.4rem)] font-bold'
+                        : 'block text-[clamp(1.35rem,5.5vw,2rem)]'
+                    }
+                  >
+                    {line}
+                  </span>
+                ))}
               </h1>
               <p className="mt-1.5 whitespace-pre-line text-sm text-[#5a6b5e] sm:text-base">{copy.heroSubtitle}</p>
             </section>
@@ -217,7 +228,7 @@ export default function App() {
         className="fixed bottom-5 right-4 z-40 flex items-center gap-2 rounded-[40px] bg-gradient-to-br from-[#2e5c3d] to-[#1e4029] px-4 py-3 text-sm font-bold text-white shadow-[0_4px_16px_rgba(0,0,0,0.25)] transition hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(0,0,0,0.3)] sm:bottom-6 sm:right-6"
       >
         <span aria-hidden="true">✨</span>
-        <span>{copy.aiButton}</span>
+        <span className="hidden sm:inline">{copy.aiButton}</span>
       </button>
 
       <AiAssistantModal

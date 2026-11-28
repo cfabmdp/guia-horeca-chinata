@@ -1,156 +1,133 @@
-import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { queryAssistant, resolveAiNavTarget } from '../aiAssistant.ts';
-import { HOSPITALITY_ITEMS, ACCOMMODATION_ITEMS, MUNICIPAL_ACTIVITIES } from '../../data/guideData.ts';
+import {
+  HOSPITALITY_ITEMS,
+  ACCOMMODATION_ITEMS,
+  MUNICIPAL_ACTIVITIES,
+  QUE_HACER_COMPANIES,
+} from '../../data/guideData.ts';
 
-afterEach(() => {
-  vi.restoreAllMocks();
-});
+// All valid catalog IDs (used to validate results)
+const ALL_VALID_IDS = new Set([
+  ...HOSPITALITY_ITEMS.map((i) => i.id),
+  ...ACCOMMODATION_ITEMS.map((i) => i.id),
+  ...QUE_HACER_COMPANIES.map((i) => i.id),
+  ...MUNICIPAL_ACTIVITIES.map((a) => a.id),
+  ...MUNICIPAL_ACTIVITIES.flatMap((a) => [
+    ...(a.sub1.cards ?? []).map((c) => c.id),
+    ...(a.sub2?.cards ?? []).map((c) => c.id),
+    ...(a.directCards ?? []).map((c) => c.id),
+  ]),
+]);
 
 describe('resolveAiNavTarget', () => {
   it('resolves a hospitality item to donde-comer-y-beber block', () => {
-    const id = HOSPITALITY_ITEMS[0].id;
-    const target = resolveAiNavTarget(id);
+    const target = resolveAiNavTarget(HOSPITALITY_ITEMS[0].id);
     expect(target.kind).toBe('block');
-    if (target.kind === 'block') {
-      expect(target.blockId).toBe('donde-comer-y-beber');
-    }
+    if (target.kind === 'block') expect(target.blockId).toBe('donde-comer-y-beber');
   });
 
   it('resolves an accommodation item to donde-dormir block', () => {
-    const id = ACCOMMODATION_ITEMS[0].id;
-    const target = resolveAiNavTarget(id);
+    const target = resolveAiNavTarget(ACCOMMODATION_ITEMS[0].id);
     expect(target.kind).toBe('block');
-    if (target.kind === 'block') {
-      expect(target.blockId).toBe('donde-dormir');
-    }
+    if (target.kind === 'block') expect(target.blockId).toBe('donde-dormir');
   });
 
   it('resolves a municipal activity to kind activity', () => {
-    const id = MUNICIPAL_ACTIVITIES[0].id;
-    const target = resolveAiNavTarget(id);
+    const target = resolveAiNavTarget(MUNICIPAL_ACTIVITIES[0].id);
     expect(target.kind).toBe('activity');
   });
 
   it('falls back to que-hacer block for unknown ids', () => {
     const target = resolveAiNavTarget('nonexistent-id-xyz');
     expect(target.kind).toBe('block');
-    if (target.kind === 'block') {
-      expect(target.blockId).toBe('que-hacer');
-    }
+    if (target.kind === 'block') expect(target.blockId).toBe('que-hacer');
   });
 });
 
-describe('queryAssistant — fallback scenarios', () => {
-  it('activates fallback when fetch throws (network error)', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Network error')));
-    const result = await queryAssistant('dormir en el pueblo', 'es');
-    expect(result.isAiFallback).toBe(true);
-    expect(result.items.length).toBeGreaterThan(0);
-  });
-
-  it('activates fallback when API returns not_configured', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({ error: 'not_configured' }),
-      }),
-    );
+describe('queryAssistant — local search, no network required', () => {
+  it('returns a result with items and summary (no isAiFallback field)', async () => {
     const result = await queryAssistant('comer bien', 'es');
-    expect(result.isAiFallback).toBe(true);
-  });
-
-  it('activates fallback when HTTP response is not ok', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({ ok: false, status: 500 }),
-    );
-    const result = await queryAssistant('aves', 'es');
-    expect(result.isAiFallback).toBe(true);
-  });
-
-  it('discards invalid IDs from AI response and falls back if none remain', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({
-          items: [
-            { id: 'made-up-place-1', reason: 'Inventado' },
-            { id: 'another-fake-id', reason: 'También inventado' },
-          ],
-          summary: 'Respuesta con IDs inválidos',
-        }),
-      }),
-    );
-    const result = await queryAssistant('cualquier cosa', 'es');
-    // All IDs invalid → falls back to deterministic
-    expect(result.isAiFallback).toBe(true);
-  });
-
-  it('keeps only valid IDs from a mixed AI response', async () => {
-    const validId = HOSPITALITY_ITEMS[0].id;
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({
-          items: [
-            { id: validId, reason: 'Válido' },
-            { id: 'fake-id-xyz', reason: 'Inválido' },
-          ],
-          summary: 'Solo el primero es real',
-        }),
-      }),
-    );
-    const result = await queryAssistant('comer', 'es');
-    expect(result.isAiFallback).toBe(false);
-    expect(result.items.some((it) => it.id === validId)).toBe(true);
-    expect(result.items.some((it) => it.id === 'fake-id-xyz')).toBe(false);
-  });
-
-  it('returns a well-formed result with summary when API succeeds', async () => {
-    const validId = ACCOMMODATION_ITEMS[0].id;
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({
-          items: [{ id: validId, reason: 'Buen alojamiento' }],
-          summary: 'Opciones de alojamiento disponibles',
-        }),
-      }),
-    );
-    const result = await queryAssistant('donde dormir', 'es');
-    expect(result.isAiFallback).toBe(false);
-    expect(result.summary).toBe('Opciones de alojamiento disponibles');
-    expect(result.items[0].id).toBe(validId);
-    expect(result.items[0].reason).toBe('Buen alojamiento');
-  });
-});
-
-describe('queryAssistant — keyword fallback routing', () => {
-  beforeEach(() => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+    expect(result).toHaveProperty('items');
+    expect(result).toHaveProperty('summary');
+    expect('isAiFallback' in result).toBe(false);
   });
 
   it('sleep keywords return accommodation items', async () => {
     const result = await queryAssistant('dormir cerca del centro', 'es');
-    expect(result.isAiFallback).toBe(true);
     const ids = result.items.map((i) => i.id);
     const accommodationIds = new Set(ACCOMMODATION_ITEMS.map((a) => a.id));
     expect(ids.some((id) => accommodationIds.has(id))).toBe(true);
   });
 
-  it('bird keywords return ave activity', async () => {
+  it('food keywords return hospitality items', async () => {
+    const result = await queryAssistant('restaurante para cenar', 'es');
+    const ids = result.items.map((i) => i.id);
+    const hospitalityIds = new Set(HOSPITALITY_ITEMS.map((h) => h.id));
+    expect(ids.some((id) => hospitalityIds.has(id))).toBe(true);
+  });
+
+  it('bird keywords return act-aves activity', async () => {
     const result = await queryAssistant('observación de aves', 'es');
-    expect(result.isAiFallback).toBe(true);
     expect(result.items.some((it) => it.id === 'act-aves')).toBe(true);
   });
 
-  it('hiking keywords return senderismo activity', async () => {
+  it('hiking keywords return act-senderismo activity', async () => {
     const result = await queryAssistant('rutas de senderismo', 'es');
-    expect(result.isAiFallback).toBe(true);
     expect(result.items.some((it) => it.id === 'act-senderismo')).toBe(true);
+  });
+
+  it('culture keywords return patrimonio or centro-visitantes activity', async () => {
+    const result = await queryAssistant('patrimonio cultural', 'es');
+    const activityIds = result.items.map((it) => it.id);
+    expect(
+      activityIds.includes('act-patrimonio') || activityIds.includes('act-centro-visitantes'),
+    ).toBe(true);
+  });
+
+  it('horse keywords return hipica companies', async () => {
+    const result = await queryAssistant('rutas a caballo', 'es');
+    const hipicaIds = new Set(
+      QUE_HACER_COMPANIES.filter((c) => c.categoryKey === 'centro-hipico').map((c) => c.id),
+    );
+    expect(result.items.some((it) => hipicaIds.has(it.id))).toBe(true);
+  });
+
+  it('generic query with no match returns recommender results (always some items)', async () => {
+    const result = await queryAssistant('xqzywv', 'es');
+    expect(result.items.length).toBeGreaterThan(0);
+  });
+
+  it('all returned IDs exist in the real catalog', async () => {
+    for (const query of ['cenar', 'dormir', 'aves', 'senderismo', 'cultura', 'hipica', 'bici']) {
+      const result = await queryAssistant(query, 'es');
+      for (const item of result.items) {
+        expect(ALL_VALID_IDS.has(item.id)).toBe(true);
+      }
+    }
+  });
+
+  it('returns at most 5 items', async () => {
+    const result = await queryAssistant('comer', 'es');
+    expect(result.items.length).toBeLessThanOrEqual(5);
+  });
+
+  it('works in all 4 languages', async () => {
+    for (const lang of ['es', 'en', 'fr', 'pt'] as const) {
+      const result = await queryAssistant('dormir', lang);
+      expect(result.items.length).toBeGreaterThan(0);
+      expect(typeof result.items[0].reason).toBe('string');
+    }
+  });
+
+  it('English food keywords return hospitality items', async () => {
+    const result = await queryAssistant('restaurant for dinner', 'en');
+    const hospitalityIds = new Set(HOSPITALITY_ITEMS.map((h) => h.id));
+    expect(result.items.some((it) => hospitalityIds.has(it.id))).toBe(true);
+  });
+
+  it('French bird keywords return act-aves', async () => {
+    const result = await queryAssistant('observation des oiseaux', 'fr');
+    expect(result.items.some((it) => it.id === 'act-aves')).toBe(true);
   });
 });

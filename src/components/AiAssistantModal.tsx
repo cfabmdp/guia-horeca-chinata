@@ -52,7 +52,7 @@ export function AiAssistantModal({
   onNavigate,
 }: AiAssistantModalProps) {
   const [query, setQuery] = useState('');
-  const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'loading' | 'done'>('idle');
   const [result, setResult] = useState<AiAssistantResult | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -94,9 +94,8 @@ export function AiAssistantModal({
         setStatus('done');
       }
     } catch {
-      if (!controller.signal.aborted) {
-        setStatus('error');
-      }
+      // local search never throws; defensive only
+      if (!controller.signal.aborted) setStatus('done');
     }
   };
 
@@ -149,7 +148,7 @@ export function AiAssistantModal({
           <button
             type="button"
             onClick={() => void handleSubmit()}
-            disabled={status === 'loading' || query.trim() === ''}
+            disabled={status === 'loading' || !query.trim()}
             className="rounded-[40px] bg-[#2e5c3d] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1e4029] disabled:opacity-50"
           >
             {status === 'loading' ? '…' : copy.aiSubmit}
@@ -161,19 +160,9 @@ export function AiAssistantModal({
           <p className="mt-4 text-center text-sm text-stone-500">{copy.aiLoading}</p>
         )}
 
-        {/* Error */}
-        {status === 'error' && (
-          <p className="mt-4 text-center text-sm text-red-600">{copy.aiError}</p>
-        )}
-
         {/* Results */}
         {status === 'done' && result && (
           <div className="mt-4 space-y-2.5 rounded-[24px] bg-[#eef2ea] p-4">
-            {result.isAiFallback && (
-              <div className="mb-2 rounded-xl bg-amber-50 px-3 py-1.5 text-xs text-amber-700">
-                ⚠️ {copy.aiFallbackBanner}
-              </div>
-            )}
             <strong className="block text-sm text-[#1f2a24]">{copy.aiResultsTitle}</strong>
             {result.summary && (
               <p className="text-xs text-stone-600">{result.summary}</p>
@@ -201,7 +190,7 @@ export function AiAssistantModal({
                   )}
                   <p className="mt-0.5 text-xs text-stone-600">{item.reason}</p>
                   <span className="mt-1 block text-[11px] font-semibold text-[#2e5c3d]">
-                    🔍 {copy.recommenderClickHint}
+                    {copy.recommenderClickHint}
                   </span>
                 </button>
               );
