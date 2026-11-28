@@ -1064,6 +1064,7 @@ export const HOSPITALITY_ITEMS: readonly EntityCardItem[] = [
     },
     imagePath: 'images/donde-comer-y-beber/r-camping-monfrague.jpg',
     address: 'Carr. Plasencia-Trujillo, km 9',
+    services: { parking: true, wifi: true, pool: true },
     lat: 39.901815,
     lng: -6.020597,
     phone: '+34927459233',
@@ -1296,7 +1297,7 @@ export const ACCOMMODATION_ITEMS: readonly EntityCardItem[] = [
     lat: 39.901815,
     lng: -6.020597,
     phone: '+34927459233',
-    webUrl: 'https://www.campingmonfrague.es/',
+    webUrl: 'https://www.campingmonfrague.es',
     isPendingVerification: false,
   },
   {
