@@ -58,13 +58,20 @@ export function AiAssistantModal({
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      abortRef.current?.abort();
+      return;
+    }
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKey);
-    setTimeout(() => inputRef.current?.focus(), 50);
-    return () => window.removeEventListener('keydown', handleKey);
+    const focusTimer = setTimeout(() => inputRef.current?.focus(), 50);
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      clearTimeout(focusTimer);
+      abortRef.current?.abort();
+    };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
