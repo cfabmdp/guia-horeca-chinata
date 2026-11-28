@@ -102,10 +102,9 @@ describe('Guia HORECA Chinata prototype-aligned App', () => {
     }
     expect(window.localStorage.getItem('horeca_chinata_favorites_v1')).toContain('ruta-san-polo');
 
-    // Recomendador inteligente: elegir Hípica y abrir el desplegable recomendado
+    // Recomendador inteligente: elegir Hípica; resultados se actualizan en tiempo real
     await user.click(screen.getByRole('button', { name: /Recomendador inteligente/i }));
     await user.selectOptions(screen.getByLabelText(/Tipo de actividad/i), 'hipica');
-    await user.click(screen.getByRole('button', { name: 'Recomendarme' }));
     const hipicaRec = screen.getByRole('button', {
       name: /Rutas a caballo y centros hípicos/i,
     });

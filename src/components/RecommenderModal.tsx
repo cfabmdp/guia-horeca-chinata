@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { UiDictionary } from '../data/i18n.ts';
 import type {
   LanguageCode,
@@ -29,7 +29,8 @@ export function RecommenderModal({
   onSelectRecommendation,
 }: RecommenderModalProps) {
   const [criteria, setCriteria] = useState<RecommenderCriteria>(DEFAULT_RECOMMENDER_CRITERIA);
-  const [results, setResults] = useState<readonly RecommendationResult[] | null>(null);
+
+  const results = useMemo(() => recommendActivities(criteria), [criteria]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -46,10 +47,6 @@ export function RecommenderModal({
     setCriteria((prev) => ({ ...prev, ...patch }));
   };
 
-  const handleRecommend = () => {
-    setResults(recommendActivities(criteria));
-  };
-
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-[5px]"
@@ -62,9 +59,23 @@ export function RecommenderModal({
         className="max-h-[90vh] w-full max-w-[420px] overflow-y-auto rounded-[32px] bg-white p-6 shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
-        <h3 id="recommender-modal-title" className="mb-4 text-center text-lg font-bold text-[#2e5c3d]">
-          {copy.recommenderModalTitle}
-        </h3>
+        <div className="mb-4 flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={copy.backButton}
+            className="flex shrink-0 items-center gap-1.5 rounded-[40px] bg-stone-100 px-3.5 py-2 text-sm font-bold text-stone-700 hover:bg-stone-200"
+          >
+            <span aria-hidden="true">←</span>
+            <span>{copy.backButton}</span>
+          </button>
+          <h3
+            id="recommender-modal-title"
+            className="flex-1 text-center text-lg font-bold text-[#2e5c3d]"
+          >
+            {copy.recommenderModalTitle}
+          </h3>
+        </div>
 
         <div className="space-y-4">
           <label className="block">
@@ -122,44 +133,25 @@ export function RecommenderModal({
           </label>
         </div>
 
-        {results && (
-          <div className="mt-4 space-y-2.5 rounded-[24px] bg-[#eef2ea] p-4">
-            <strong className="block text-sm text-[#1f2a24]">{copy.recommenderResultsTitle}</strong>
-            {results.length === 0 && (
-              <p className="text-sm text-stone-600">{copy.recommenderNoResults}</p>
-            )}
-            {results.map((rec) => (
-              <button
-                key={rec.id}
-                type="button"
-                onClick={() => onSelectRecommendation(rec)}
-                className="block w-full rounded-[20px] border-l-4 border-[#2e5c3d] bg-white p-3 text-left transition hover:translate-x-1 hover:bg-stone-50"
-              >
-                <div className="text-sm font-extrabold text-[#1f2a24]">{rec.title[language]}</div>
-                <div className="mt-0.5 text-xs text-stone-600">{rec.description[language]}</div>
-                <div className="mt-1 text-[11px] font-semibold text-[#2e5c3d]">
-                  {copy.recommenderClickHint}
-                </div>
-              </button>
-            ))}
-          </div>
-        )}
-
-        <div className="mt-5 flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-[40px] bg-stone-300 px-5 py-2 text-sm font-bold text-stone-800 hover:bg-stone-400"
-          >
-            {copy.recommenderClose}
-          </button>
-          <button
-            type="button"
-            onClick={handleRecommend}
-            className="rounded-[40px] bg-[#2e5c3d] px-5 py-2 text-sm font-bold text-white hover:bg-[#1e4029]"
-          >
-            {copy.recommenderSubmit}
-          </button>
+        <div className="mt-4 space-y-2.5 rounded-[24px] bg-[#eef2ea] p-4">
+          <strong className="block text-sm text-[#1f2a24]">{copy.recommenderResultsTitle}</strong>
+          {results.length === 0 && (
+            <p className="text-sm text-stone-600">{copy.recommenderNoResults}</p>
+          )}
+          {results.map((rec) => (
+            <button
+              key={rec.id}
+              type="button"
+              onClick={() => onSelectRecommendation(rec)}
+              className="block w-full rounded-[20px] border-l-4 border-[#2e5c3d] bg-white p-3 text-left transition hover:translate-x-1 hover:bg-stone-50"
+            >
+              <div className="text-sm font-extrabold text-[#1f2a24]">{rec.title[language]}</div>
+              <div className="mt-0.5 text-xs text-stone-600">{rec.description[language]}</div>
+              <div className="mt-1 text-[11px] font-semibold text-[#2e5c3d]">
+                {copy.recommenderClickHint}
+              </div>
+            </button>
+          ))}
         </div>
       </div>
     </div>

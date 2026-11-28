@@ -78,8 +78,6 @@ export interface UiDictionary {
   readonly recommenderActivityLabel: string;
   readonly recommenderTimeLabel: string;
   readonly recommenderEffortLabel: string;
-  readonly recommenderClose: string;
-  readonly recommenderSubmit: string;
   readonly recommenderResultsTitle: string;
   readonly recommenderClickHint: string;
   readonly recommenderNoResults: string;
@@ -177,8 +175,6 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     recommenderActivityLabel: '🌿 Tipo de actividad',
     recommenderTimeLabel: '⏱️ Tiempo disponible',
     recommenderEffortLabel: '💪 Esfuerzo físico',
-    recommenderClose: 'Cerrar',
-    recommenderSubmit: 'Recomendarme',
     recommenderResultsTitle: '🌟 Te recomendamos:',
     recommenderClickHint: '🔍 Pulsa para abrir en la guía',
     recommenderNoResults: 'No hemos encontrado actividades que coincidan exactamente. Prueba con otros criterios.',
@@ -273,8 +269,6 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     recommenderActivityLabel: '🌿 Type of activity',
     recommenderTimeLabel: '⏱️ Time available',
     recommenderEffortLabel: '💪 Physical effort',
-    recommenderClose: 'Close',
-    recommenderSubmit: 'Recommend me',
     recommenderResultsTitle: '🌟 We recommend:',
     recommenderClickHint: '🔍 Click to open in guide',
     recommenderNoResults: 'No activities matched exactly. Try adjusting your criteria.',
@@ -371,8 +365,6 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     recommenderActivityLabel: "🌿 Type d'activité",
     recommenderTimeLabel: '⏱️ Temps disponible',
     recommenderEffortLabel: '💪 Effort physique',
-    recommenderClose: 'Fermer',
-    recommenderSubmit: 'Recommandez-moi',
     recommenderResultsTitle: '🌟 Nous vous recommandons :',
     recommenderClickHint: '🔍 Cliquez pour ouvrir dans le guide',
     recommenderNoResults: "Aucune activité ne correspond exactement. Essayez d'autres critères.",
@@ -469,8 +461,6 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     recommenderActivityLabel: '🌿 Tipo de atividade',
     recommenderTimeLabel: '⏱️ Tempo disponível',
     recommenderEffortLabel: '💪 Esforço físico',
-    recommenderClose: 'Fechar',
-    recommenderSubmit: 'Recomendar-me',
     recommenderResultsTitle: '🌟 Recomendamos:',
     recommenderClickHint: '🔍 Clique para abrir no guia',
     recommenderNoResults: 'Nenhuma atividade correspondeu exatamente. Experimente outros critérios.',
