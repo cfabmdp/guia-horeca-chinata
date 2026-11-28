@@ -181,7 +181,7 @@ export function Header({
             >
               ♥
             </span>
-            <span className="absolute -top-1 -right-1 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#e74c3c] px-1.5 py-0.5 text-[10px] font-bold text-white">
+            <span className="absolute top-0 right-0 inline-flex min-w-[16px] items-center justify-center rounded-full bg-[#e74c3c] px-1 py-px text-[9px] font-bold text-white">
               {favoritesCount}
             </span>
           </button>
