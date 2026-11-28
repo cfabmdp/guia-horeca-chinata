@@ -66,10 +66,10 @@ const RECOMMENDATION_CATALOG: readonly CatalogEntry[] = [
       pt: '🧭 Empresas de Turismo Ativo',
     },
     description: {
-      es: 'Rutas guiadas y experiencias en Monfragüe con En Ruta, Monfragüe Treasure o Naturlingua.',
-      en: 'Guided trails and experiences in Monfragüe with En Ruta, Monfragüe Treasure or Naturlingua.',
-      fr: 'Visites guidées à Monfragüe avec En Ruta, Monfragüe Treasure ou Naturlingua.',
-      pt: 'Rotas guiadas em Monfragüe com En Ruta, Monfragüe Treasure ou Naturlingua.',
+      es: 'Rutas guiadas y experiencias en Monfragüe con En Ruta, Monfragüe Treasures o Naturlingua.',
+      en: 'Guided trails and experiences in Monfragüe with En Ruta, Monfragüe Treasures or Naturlingua.',
+      fr: 'Visites guidées à Monfragüe avec En Ruta, Monfragüe Treasures ou Naturlingua.',
+      pt: 'Rotas guiadas em Monfragüe com En Ruta, Monfragüe Treasures ou Naturlingua.',
     },
   },
   {

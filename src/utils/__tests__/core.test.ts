@@ -30,7 +30,7 @@ describe('i18n and exact sector inventories', () => {
 
     expect(QUE_HACER_COMPANIES.map((c) => c.name)).toEqual([
       'Rutas por Monfragüe',
-      'Monfragüe Treasure',
+      'Monfragüe Treasures',
       'Naturlingua',
       'Centro Hípico La Luz',
       'Equitación San Cristóbal',

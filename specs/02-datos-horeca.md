@@ -15,7 +15,7 @@ Definir el inventario nominal de empresas, puntos de interés, patrimonio, event
 | Empresa | Categoría | Datos verificados | Pendiente de confirmación |
 | --- | --- | --- | --- |
 | En Ruta Rutas por Monfragüe | Turismo Activo | C/ San Blas, 4 bis; Tel. +34 927 40 41 13; `rutaspormonfrague.es` | Coordenadas GPS exactas |
-| Monfragüe Treasure | Turismo Activo | C/ Cáceres, 36; Tel. +34 677 32 97 69; `monfraguetreasures.com`; ref. salida `40.09738, -5.96605` | — |
+| Monfragüe Treasures | Turismo Activo | C/ Cáceres, 36; Tel. +34 677 32 97 69; `monfraguetreasures.com`; ref. salida `40.09738, -5.96605` | — |
 | Naturlingua | Turismo Activo | C/ Concordia, 42; Tel. +34 638 91 54 65; `naturlingua.es` | Coordenadas GPS exactas |
 | Centro Hípico La Luz | Centro Hípico | Pasaderas Urdimalas; Tel. +34 653 26 19 23 | Web oficial, coordenadas GPS exactas |
 | Equitación San Cristóbal | Centro Hípico | Paseo San Cristóbal, 1; Tel. +34 687 34 83 06; ref. mapa `39.9923541, -6.0106806` | Web oficial |
