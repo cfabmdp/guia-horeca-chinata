@@ -1,0 +1,173 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { LineaVerdeView } from '../LineaVerdeView.tsx';
+import { getUiCopy } from '../../data/i18n.ts';
+
+const copy = getUiCopy('es');
+
+const MOCK_LIST = {
+  origen: 'https://www.lineaverdemalpartidadeplasencia.es/lv/comunicaciones.asp',
+  actualizacion: '2026-11-29T10:00:00.000Z',
+  noticias: [
+    {
+      id: '123',
+      titulo: 'Noticia de prueba con imagen',
+      fecha: '28/11/2026',
+      url: 'https://www.lineaverdemalpartidadeplasencia.es/lv/comunicaciones.asp?comunicacion=123',
+      imagen: 'https://www.lineaverdemalpartidadeplasencia.es/images/test.jpg',
+    },
+    {
+      id: '456',
+      titulo: 'Noticia sin imagen',
+      fecha: '27/11/2026',
+      url: 'https://www.lineaverdemalpartidadeplasencia.es/lv/comunicaciones.asp?comunicacion=456',
+      imagen: null,
+    },
+  ],
+};
+
+const MOCK_DETAIL = {
+  id: '123',
+  titulo: 'Noticia de prueba con imagen',
+  fecha: '28/11/2026',
+  url: 'https://www.lineaverdemalpartidadeplasencia.es/lv/comunicaciones.asp?comunicacion=123',
+  contenidoHtml: '<p>Contenido de la noticia municipal.</p>',
+};
+
+function mockFetch(listPayload = MOCK_LIST, detailPayload = MOCK_DETAIL) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockImplementation((url: string) => {
+      if (url.includes('?id=')) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => detailPayload,
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        json: async () => listPayload,
+      });
+    }),
+  );
+}
+
+beforeEach(() => {
+  mockFetch();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe('LineaVerdeView', () => {
+  it('shows loading state initially', () => {
+    // fetch never resolves for this test
+    vi.stubGlobal('fetch', vi.fn().mockReturnValue(new Promise(() => {})));
+    render(<LineaVerdeView copy={copy} />);
+    expect(screen.getByText(copy.lineaVerdeLoading)).toBeDefined();
+  });
+
+  it('renders noticia titles after list loads', async () => {
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => {
+      expect(screen.getByText('Noticia de prueba con imagen')).toBeDefined();
+      expect(screen.getByText('Noticia sin imagen')).toBeDefined();
+    });
+  });
+
+  it('renders thumbnail img for noticia with imagen', async () => {
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => {
+      const img = screen.getByAltText('Noticia de prueba con imagen') as HTMLImageElement;
+      expect(img.src).toContain('test.jpg');
+    });
+  });
+
+  it('shows fallback icon for noticia without imagen', async () => {
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => {
+      // Both noticias rendered; one has img, the other shows fallback icon aria-label
+      expect(screen.getByLabelText(copy.lineaVerdeNoImage)).toBeDefined();
+    });
+  });
+
+  it('shows detail view after clicking Leer noticia', async () => {
+    const user = userEvent.setup();
+    render(<LineaVerdeView copy={copy} />);
+    // Wait for list
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    // Click first "Leer noticia" button
+    const buttons = screen.getAllByRole('button', { name: copy.lineaVerdeReadMore });
+    await user.click(buttons[0]);
+    // Loading detail
+    // Wait for detail content
+    await waitFor(() => {
+      expect(document.body.textContent).toContain('Contenido de la noticia municipal.');
+    });
+  });
+
+  it('shows open original link in detail view', async () => {
+    const user = userEvent.setup();
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    const buttons = screen.getAllByRole('button', { name: copy.lineaVerdeReadMore });
+    await user.click(buttons[0]);
+    await waitFor(() => {
+      const link = screen.getByRole('link', { name: new RegExp(copy.lineaVerdeOpenOriginal) });
+      expect((link as HTMLAnchorElement).href).toContain('comunicacion=123');
+    });
+  });
+
+  it('goes back to list from detail view', async () => {
+    const user = userEvent.setup();
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    const readButtons = screen.getAllByRole('button', { name: copy.lineaVerdeReadMore });
+    await user.click(readButtons[0]);
+    await waitFor(() => {
+      expect(document.body.textContent).toContain('Contenido de la noticia municipal.');
+    });
+    // Click back button in detail
+    const backButtons = screen.getAllByRole('button', { name: copy.backButton });
+    await user.click(backButtons[0]);
+    // Should show list again
+    await waitFor(() => {
+      expect(screen.getByText('Noticia de prueba con imagen')).toBeDefined();
+    });
+  });
+
+  it('shows error state when list fetch fails', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Network error')));
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => {
+      expect(screen.getByText(copy.lineaVerdeError)).toBeDefined();
+      expect(screen.getByText(copy.lineaVerdeDevHint)).toBeDefined();
+    });
+  });
+
+  it('shows error state when list fetch returns non-ok', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 502 }));
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => {
+      expect(screen.getByText(copy.lineaVerdeError)).toBeDefined();
+    });
+  });
+
+  it('refresh button triggers a new list fetch', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => MOCK_LIST,
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    const prevCallCount = fetchMock.mock.calls.length;
+    await user.click(screen.getByRole('button', { name: copy.lineaVerdeRefresh }));
+    await waitFor(() => {
+      expect(fetchMock.mock.calls.length).toBeGreaterThan(prevCallCount);
+    });
+  });
+});

@@ -109,6 +109,16 @@ export interface UiDictionary {
   readonly aiFallbackBanner: string;
   readonly aiLoading: string;
   readonly aiError: string;
+  readonly lineaVerdeTitle: string;
+  readonly lineaVerdeSubtitle: string;
+  readonly lineaVerdeMenuLabel: string;
+  readonly lineaVerdeLoading: string;
+  readonly lineaVerdeError: string;
+  readonly lineaVerdeDevHint: string;
+  readonly lineaVerdeRefresh: string;
+  readonly lineaVerdeReadMore: string;
+  readonly lineaVerdeOpenOriginal: string;
+  readonly lineaVerdeNoImage: string;
 }
 
 export const UI_COPY: Record<LanguageCode, UiDictionary> = {
@@ -215,6 +225,16 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     aiFallbackBanner: 'Sugerencias locales (asistente IA no disponible)',
     aiLoading: 'Consultando…',
     aiError: 'Error al consultar. Mostrando sugerencias locales.',
+    lineaVerdeTitle: '🌿 Línea Verde',
+    lineaVerdeSubtitle: 'Noticias y comunicaciones del municipio de Malpartida de Plasencia',
+    lineaVerdeMenuLabel: '🌿 Noticias del municipio',
+    lineaVerdeLoading: 'Cargando noticias…',
+    lineaVerdeError: 'No se pudieron cargar las noticias.',
+    lineaVerdeDevHint: 'En desarrollo local ejecuta «netlify dev» para que la función responda.',
+    lineaVerdeRefresh: 'Actualizar',
+    lineaVerdeReadMore: 'Leer noticia',
+    lineaVerdeOpenOriginal: 'Ver en Línea Verde',
+    lineaVerdeNoImage: 'Sin imagen',
   },
   en: {
     selectLanguagePrompt: 'Select your language',
@@ -318,6 +338,16 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     aiFallbackBanner: 'Local suggestions (AI assistant unavailable)',
     aiLoading: 'Looking up…',
     aiError: 'Query error. Showing local suggestions.',
+    lineaVerdeTitle: '🌿 Línea Verde',
+    lineaVerdeSubtitle: 'News and announcements from Malpartida de Plasencia',
+    lineaVerdeMenuLabel: '🌿 Municipal news',
+    lineaVerdeLoading: 'Loading news…',
+    lineaVerdeError: 'Could not load news.',
+    lineaVerdeDevHint: 'In local development run «netlify dev» so the function can respond.',
+    lineaVerdeRefresh: 'Refresh',
+    lineaVerdeReadMore: 'Read article',
+    lineaVerdeOpenOriginal: 'View on Línea Verde',
+    lineaVerdeNoImage: 'No image',
   },
   fr: {
     selectLanguagePrompt: 'Select your language',
@@ -423,6 +453,16 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     aiFallbackBanner: 'Suggestions locales (assistant IA indisponible)',
     aiLoading: 'Consultation en cours…',
     aiError: 'Erreur de consultation. Affichage des suggestions locales.',
+    lineaVerdeTitle: '🌿 Línea Verde',
+    lineaVerdeSubtitle: 'Actualités et communications de la commune de Malpartida de Plasencia',
+    lineaVerdeMenuLabel: '🌿 Actualités municipales',
+    lineaVerdeLoading: 'Chargement des actualités…',
+    lineaVerdeError: 'Impossible de charger les actualités.',
+    lineaVerdeDevHint: 'En développement local, lancez «netlify dev» pour que la fonction réponde.',
+    lineaVerdeRefresh: 'Actualiser',
+    lineaVerdeReadMore: "Lire l'article",
+    lineaVerdeOpenOriginal: 'Voir sur Línea Verde',
+    lineaVerdeNoImage: 'Sans image',
   },
   pt: {
     selectLanguagePrompt: 'Select your language',
@@ -528,6 +568,16 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     aiFallbackBanner: 'Sugestões locais (assistente IA indisponível)',
     aiLoading: 'A consultar…',
     aiError: 'Erro na consulta. A mostrar sugestões locais.',
+    lineaVerdeTitle: '🌿 Línea Verde',
+    lineaVerdeSubtitle: 'Notícias e comunicações do município de Malpartida de Plasencia',
+    lineaVerdeMenuLabel: '🌿 Notícias do município',
+    lineaVerdeLoading: 'A carregar notícias…',
+    lineaVerdeError: 'Não foi possível carregar as notícias.',
+    lineaVerdeDevHint: 'Em desenvolvimento local execute «netlify dev» para que a função responda.',
+    lineaVerdeRefresh: 'Atualizar',
+    lineaVerdeReadMore: 'Ler notícia',
+    lineaVerdeOpenOriginal: 'Ver na Línea Verde',
+    lineaVerdeNoImage: 'Sem imagem',
   },
 };
 

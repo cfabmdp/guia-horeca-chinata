@@ -6,6 +6,7 @@ import { HomeBlockGrid } from './components/HomeBlockGrid.tsx';
 import { ImageWithFallback } from './components/ImageWithFallback.tsx';
 import { InstitutionalFooter } from './components/InstitutionalFooter.tsx';
 import { LanguageGate } from './components/LanguageGate.tsx';
+import { LineaVerdeView } from './components/LineaVerdeView.tsx';
 import {
   ALL_FAVORITABLE_ACTIVITY_CARDS,
   ALL_FAVORITABLE_ITEMS,
@@ -34,7 +35,8 @@ type ActiveView =
       readonly scrollToActivityId?: string;
       readonly scrollToSubKey?: string;
     }
-  | { readonly type: 'favorites' };
+  | { readonly type: 'favorites' }
+  | { readonly type: 'linea-verde' };
 
 export default function App() {
   const [storedLanguage] = useState<LanguageCode | null>(() => loadStoredLanguage());
@@ -152,8 +154,43 @@ export default function App() {
               language={language}
               onSelectBlock={(blockId) => setActiveView({ type: 'block', blockId })}
             />
+
+            {/* Línea Verde entry — below the block grid */}
+            <section className="px-3">
+              <button
+                type="button"
+                onClick={() => setActiveView({ type: 'linea-verde' })}
+                className="flex w-full items-center gap-4 rounded-[20px] bg-white px-5 py-4 text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
+              >
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#eef2ea] text-2xl">
+                  🌿
+                </span>
+                <span className="font-semibold text-[#2e5c3d]">{copy.lineaVerdeMenuLabel}</span>
+                <span aria-hidden="true" className="ml-auto text-lg text-[#5a6b5e]">›</span>
+              </button>
+            </section>
           </main>
         </>
+      ) : activeView.type === 'linea-verde' ? (
+        <div className="animate-app-entrance mx-auto flex w-full max-w-5xl flex-1 flex-col px-3 pt-4 pb-5 sm:px-6 sm:pt-5 sm:pb-8">
+          {/* Sticky back header matching block detail style */}
+          <header className="sticky top-0 z-40 mb-4 rounded-b-[20px] bg-[#2e5c3d] shadow-[0_2px_10px_rgba(0,0,0,0.1)]">
+            <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3.5 text-white sm:px-6">
+              <button
+                type="button"
+                onClick={() => setActiveView({ type: 'home' })}
+                className="inline-flex items-center gap-1.5 rounded-[40px] border-2 border-white/70 bg-white/22 px-3.5 py-1.5 text-sm font-bold text-white transition hover:-translate-x-0.5 hover:bg-white/38"
+              >
+                <span aria-hidden="true">←</span>
+                <span>{copy.backButton}</span>
+              </button>
+              <h1 className="flex-1 truncate text-lg font-bold text-white sm:text-xl">
+                {copy.lineaVerdeMenuLabel}
+              </h1>
+            </div>
+          </header>
+          <LineaVerdeView copy={copy} />
+        </div>
       ) : (
         <BlockDetailView
           block={activeBlock}
