@@ -81,12 +81,12 @@ export function Header({
           type="button"
           onClick={onGoHome}
           aria-label={copy.brandTitle}
-          className="flex shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-[0_1px_4px_rgba(0,0,0,0.12)] transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-[#2e5c3d]"
+          className="flex shrink-0 items-center justify-center rounded-full p-0.5 transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-[#2e5c3d]"
         >
           <ImageWithFallback
             src="images/brand/logo-horeca-chinata.svg"
             alt={copy.brandTitle}
-            className="h-12 w-12 rounded-lg object-contain sm:h-14 sm:w-14"
+            className="h-9 w-9 rounded-full shadow-xs"
           />
         </button>
 
