@@ -118,7 +118,7 @@ describe('Guia HORECA Chinata prototype-aligned App', () => {
     expect(screen.getByText('🐫 Cañada Real de San Polo')).toBeInTheDocument();
   });
 
-  it('renders all 15 hospitality items and 16 accommodations and registers heart clicks cleanly', async () => {
+  it('renders all 17 hospitality items and 16 accommodations and registers heart clicks cleanly', async () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByRole('button', { name: 'Español' }));

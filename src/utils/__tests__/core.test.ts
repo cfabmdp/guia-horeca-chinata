@@ -36,7 +36,7 @@ describe('i18n and exact sector inventories', () => {
       'Equitación San Cristóbal',
     ]);
 
-    expect(HOSPITALITY_ITEMS).toHaveLength(15);
+    expect(HOSPITALITY_ITEMS).toHaveLength(17);
     expect(ACCOMMODATION_ITEMS).toHaveLength(16);
 
     // Verifica datos contrastados en empresas seleccionadas y ausencia de campos inventados en pendientes sin datos
