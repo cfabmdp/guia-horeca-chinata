@@ -70,7 +70,7 @@ export function LanguageGate({ onSelectLanguage }: LanguageGateProps) {
         className="relative z-10 w-full border-t border-white/40 bg-white/92 px-4 py-2.5 backdrop-blur-sm"
       >
         <ImageWithFallback
-          src="images/institutional/logos-footer.png"
+          src="images/institutional/footer.png"
           alt="Organizaciones participantes"
           className="mx-auto h-10 w-auto max-w-full object-contain sm:h-12"
         />

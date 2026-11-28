@@ -27,7 +27,7 @@ export function HomeBlockGrid({ blocks, language, onSelectBlock }: HomeBlockGrid
             </div>
 
             <div className="flex flex-1 items-center justify-center px-2.5 py-3 text-center">
-              <span className="text-base font-extrabold leading-tight text-white sm:text-lg">
+              <span className="text-base font-semibold leading-tight text-white sm:text-lg">
                 {block.title[language]}
               </span>
             </div>
