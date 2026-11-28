@@ -113,7 +113,7 @@ export default function App() {
               <ImageWithFallback
                 src="images/brand/logo-horeca-chinata.svg"
                 alt="Logo Guía HORECA Chinata"
-                className="mx-auto mb-3 h-20 w-20 rounded-2xl shadow-md sm:h-24 sm:w-24"
+                className="mx-auto mb-3 h-32 w-32 rounded-2xl bg-white p-3 object-contain shadow-md sm:h-40 sm:w-40"
               />
               <h1 className="whitespace-pre-line text-[1.75rem] font-extrabold leading-tight text-[#2e5c3d] sm:text-4xl">
                 {copy.heroTitle}

@@ -31,7 +31,7 @@ export function LanguageGate({ onSelectLanguage }: LanguageGateProps) {
           <ImageWithFallback
             src="images/brand/logo-horeca-chinata.svg"
             alt="Logo HORECA Chinata"
-            className="mx-auto mb-5 h-24 w-24 rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.15)]"
+            className="mx-auto mb-5 h-36 w-36 rounded-2xl bg-white p-3 object-contain shadow-[0_10px_30px_rgba(0,0,0,0.15)] sm:h-40 sm:w-40"
           />
 
           <p className="mb-7 text-[1.1rem] font-bold text-[#1f2a24] drop-shadow-[0_1px_2px_rgba(255,255,255,0.5)]">
