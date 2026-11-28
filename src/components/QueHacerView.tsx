@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { MUNICIPAL_ACTIVITIES, QUE_HACER_COMPANIES } from '../data/guideData.ts';
+import { shuffleItems } from '../utils/shuffle.ts';
 import type { UiDictionary } from '../data/i18n.ts';
 import type { ActivityBlock, ActivitySubSection, EntityCardItem, LanguageCode } from '../types/horeca.ts';
 import { ActivityVisualCard } from './ActivityVisualCard.tsx';
@@ -290,11 +291,12 @@ export function QueHacerView({
   const [isRecommenderOpen, setIsRecommenderOpen] = useState(false);
   const [openAccordions, setOpenAccordions] = useState<Record<string, boolean>>({});
   const [openSubs, setOpenSubs] = useState<Record<string, boolean>>({});
+  const [shuffledCompanies] = useState(() => shuffleItems(QUE_HACER_COMPANIES));
 
-  const turismoActivoCompanies = QUE_HACER_COMPANIES.filter(
+  const turismoActivoCompanies = shuffledCompanies.filter(
     (c) => c.categoryKey === 'turismo-activo'
   );
-  const hipicaCompanies = QUE_HACER_COMPANIES.filter((c) => c.categoryKey === 'centro-hipico');
+  const hipicaCompanies = shuffledCompanies.filter((c) => c.categoryKey === 'centro-hipico');
 
   const patrimonio       = MUNICIPAL_ACTIVITIES.find((a) => a.id === 'act-patrimonio');
   const centroVisitantes = MUNICIPAL_ACTIVITIES.find((a) => a.id === 'act-centro-visitantes');

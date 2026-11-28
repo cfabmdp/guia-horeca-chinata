@@ -3,6 +3,7 @@ import {
   ACCOMMODATION_ITEMS,
   HOSPITALITY_ITEMS,
 } from '../data/guideData.ts';
+import { shuffleItems } from '../utils/shuffle.ts';
 import type { UiDictionary } from '../data/i18n.ts';
 import type {
   BlockDefinition,
@@ -42,6 +43,8 @@ export function BlockDetailView({
 }: BlockDetailViewProps) {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const contentRef = useRef<HTMLElement | null>(null);
+  const [shuffledHospitality] = useState(() => shuffleItems(HOSPITALITY_ITEMS));
+  const [shuffledAccommodation] = useState(() => shuffleItems(ACCOMMODATION_ITEMS));
 
   const headerColor = isFavoritesView ? '#f8b195' : (block?.colorHex ?? '#2e5c3d');
   const headerTitle = isFavoritesView ? copy.favoritesTitle : (block?.title[language] ?? '');
@@ -166,7 +169,7 @@ export function BlockDetailView({
         ) : block?.id === 'donde-comer-y-beber' ? (
           <EntityDirectoryView
             blockId="donde-comer-y-beber"
-            items={HOSPITALITY_ITEMS}
+            items={shuffledHospitality}
             language={language}
             copy={copy}
             favoriteIds={favoriteIds}
@@ -175,7 +178,7 @@ export function BlockDetailView({
         ) : block?.id === 'donde-dormir' ? (
           <EntityDirectoryView
             blockId="donde-dormir"
-            items={ACCOMMODATION_ITEMS}
+            items={shuffledAccommodation}
             language={language}
             copy={copy}
             favoriteIds={favoriteIds}

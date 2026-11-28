@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { getUiCopy, isSupportedLanguage, SUPPORTED_LANGUAGES } from '../../data/i18n.ts';
+import { shuffleItems } from '../shuffle.ts';
 import {
   ACCOMMODATION_ITEMS,
   GUIDE_BLOCKS,
@@ -10,6 +11,35 @@ import { mapWeatherCodeToCondition, parseOpenMeteoResponse } from '../../data/we
 import { FALLBACK_IMAGE_RELATIVE_PATH, resolvePublicAsset } from '../assets.ts';
 import { FAVORITES_STORAGE_KEY, loadFavorites, saveFavorites, toggleFavoriteId } from '../favorites.ts';
 import { recommendActivities } from '../recommender.ts';
+
+describe('shuffleItems', () => {
+  it('returns a new array with the same elements in potentially different order', () => {
+    const original = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    const shuffled = shuffleItems(original);
+
+    expect(shuffled).not.toBe(original);
+    expect(shuffled).toHaveLength(original.length);
+    expect(shuffled.slice().sort((a, b) => a - b)).toEqual(original);
+  });
+
+  it('does not mutate the input array', () => {
+    const original = ['a', 'b', 'c', 'd'];
+    const copy = [...original];
+    shuffleItems(original);
+    expect(original).toEqual(copy);
+  });
+
+  it('handles empty and single-element arrays', () => {
+    expect(shuffleItems([])).toEqual([]);
+    expect(shuffleItems([42])).toEqual([42]);
+  });
+
+  it('preserves all entity ids from QUE_HACER_COMPANIES', () => {
+    const ids = QUE_HACER_COMPANIES.map((c) => c.id);
+    const shuffled = shuffleItems(QUE_HACER_COMPANIES);
+    expect(shuffled.map((c) => c.id).sort()).toEqual(ids.sort());
+  });
+});
 
 describe('i18n and exact sector inventories', () => {
   it('supports es, en, fr, pt with fallback to es', () => {
