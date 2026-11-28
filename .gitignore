@@ -21,3 +21,6 @@ Thumbs.db
 coverage/
 playwright-report/
 test-results/
+
+# Local Netlify folder
+.netlify
