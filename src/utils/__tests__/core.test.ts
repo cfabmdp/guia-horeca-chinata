@@ -259,6 +259,43 @@ describe('recommender', () => {
     expect(longNature.length).toBeGreaterThanOrEqual(2);
     expect(longNature.map((r) => r.targetActivityId)).toContain('act-senderismo');
   });
+
+  it('all activity types yield at least one result', () => {
+    const types = ['naturaleza', 'aves', 'cultura', 'hipica', 'bici', 'agua'] as const;
+    for (const tipo of types) {
+      expect(
+        recommendActivities({ tipoActividad: tipo, tiempoDisponible: 'medio', esfuerzoFisico: 'bajo' }).length,
+      ).toBeGreaterThan(0);
+    }
+  });
+
+  it('never returns more than 3 results', () => {
+    const res = recommendActivities({ tipoActividad: 'naturaleza', tiempoDisponible: 'medio', esfuerzoFisico: 'bajo' });
+    expect(res.length).toBeLessThanOrEqual(3);
+  });
+
+  it('returns targetSubKey for centro-visitantes and patrimonio', () => {
+    const visitantes = recommendActivities({ tipoActividad: 'naturaleza', tiempoDisponible: 'corto', esfuerzoFisico: 'bajo' });
+    const rec = visitantes.find((r) => r.targetActivityId === 'act-centro-visitantes');
+    expect(rec?.targetSubKey).toBe('act-centro-visitantes-sub1');
+
+    const cultura = recommendActivities({ tipoActividad: 'cultura', tiempoDisponible: 'corto', esfuerzoFisico: 'bajo' });
+    const pat = cultura.find((r) => r.targetActivityId === 'act-patrimonio');
+    expect(pat?.targetSubKey).toBe('act-patrimonio-sub1');
+  });
+
+  it('hipica with no perfect time/effort match still returns exactly 1 result', () => {
+    const res = recommendActivities({ tipoActividad: 'hipica', tiempoDisponible: 'largo', esfuerzoFisico: 'alto' });
+    expect(res).toHaveLength(1);
+    expect(res[0]?.targetActivityId).toBe('act-hipica');
+  });
+
+  it('sorts results so better time+effort matches rank higher', () => {
+    // naturaleza/largo/alto: rec-senderismo-largo (time+effort match) > rec-turismo-activo (only time match)
+    const res = recommendActivities({ tipoActividad: 'naturaleza', tiempoDisponible: 'largo', esfuerzoFisico: 'alto' });
+    const ids = res.map((r) => r.id);
+    expect(ids.indexOf('rec-senderismo-largo')).toBeLessThan(ids.indexOf('rec-turismo-activo'));
+  });
 });
 
 describe('weather parsing', () => {

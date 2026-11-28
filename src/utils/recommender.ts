@@ -66,10 +66,10 @@ const RECOMMENDATION_CATALOG: readonly CatalogEntry[] = [
       pt: '🧭 Empresas de Turismo Ativo',
     },
     description: {
-      es: 'Rutas guiadas y experiencias en Monfragüe con En Ruta, Monfragüe Treasures o Naturlingua.',
-      en: 'Guided trails and experiences in Monfragüe with En Ruta, Monfragüe Treasures or Naturlingua.',
-      fr: 'Visites guidées à Monfragüe avec En Ruta, Monfragüe Treasures ou Naturlingua.',
-      pt: 'Rotas guiadas em Monfragüe com En Ruta, Monfragüe Treasures ou Naturlingua.',
+      es: 'Rutas guiadas y experiencias en Monfragüe con Rutas por Monfragüe, Monfragüe Treasures o Naturlingua.',
+      en: 'Guided trails and experiences in Monfragüe with Rutas por Monfragüe, Monfragüe Treasures or Naturlingua.',
+      fr: 'Visites guidées à Monfragüe avec Rutas por Monfragüe, Monfragüe Treasures ou Naturlingua.',
+      pt: 'Rotas guiadas em Monfragüe com Rutas por Monfragüe, Monfragüe Treasures ou Naturlingua.',
     },
   },
   {
@@ -105,10 +105,10 @@ const RECOMMENDATION_CATALOG: readonly CatalogEntry[] = [
       pt: '🏛️ Património Cultural e Monumentos',
     },
     description: {
-      es: 'Iglesia de San Juan Bautista (BIC), Cerro de los Castillejos, ermitas y San Cristóbal.',
-      en: 'Church of San Juan Bautista (BIC), Cerro de los Castillejos, hermitages and San Cristóbal.',
-      fr: 'Église San Juan Bautista (BIC), Cerro de los Castillejos, ermitages et San Cristóbal.',
-      pt: 'Igreja de São João Batista (BIC), Cerro de los Castillejos, ermidas e San Cristóbal.',
+      es: 'Iglesia de San Juan Bautista (BIC), Cerro de los Castillejos y ermitas de San Blas, San Gregorio y la Virgen de la Luz.',
+      en: 'Church of San Juan Bautista (BIC), Cerro de los Castillejos and hermitages of San Blas, San Gregorio and Virgen de la Luz.',
+      fr: 'Église San Juan Bautista (BIC), Cerro de los Castillejos et ermitages de San Blas, San Gregorio et Virgen de la Luz.',
+      pt: 'Igreja de São João Batista (BIC), Cerro de los Castillejos e ermidas de São Brás, São Gregório e Virgem da Luz.',
     },
   },
   {
@@ -175,7 +175,8 @@ export function recommendActivities(criteria: RecommenderCriteria): readonly Rec
     entry.activityTypes.includes(criteria.tipoActividad)
   )
     .map((entry) => {
-      let score = entry.activityTypes[0] === criteria.tipoActividad ? 2 : 0;
+      let score = 2; // base: type already matched by filter
+      if (entry.activityTypes[0] === criteria.tipoActividad) score += 1; // bonus if primary type
       if (entry.times.includes(criteria.tiempoDisponible)) score += 2;
       if (entry.efforts.includes(criteria.esfuerzoFisico)) score += 2;
       return { entry, score };

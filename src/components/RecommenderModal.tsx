@@ -43,13 +43,7 @@ export function RecommenderModal({
   if (!isOpen) return null;
 
   const updateCriteria = (patch: Partial<RecommenderCriteria>) => {
-    setCriteria((prev) => {
-      const next = { ...prev, ...patch };
-      if (results !== null) {
-        setResults(recommendActivities(next));
-      }
-      return next;
-    });
+    setCriteria((prev) => ({ ...prev, ...patch }));
   };
 
   const handleRecommend = () => {
@@ -131,6 +125,9 @@ export function RecommenderModal({
         {results && (
           <div className="mt-4 space-y-2.5 rounded-[24px] bg-[#eef2ea] p-4">
             <strong className="block text-sm text-[#1f2a24]">{copy.recommenderResultsTitle}</strong>
+            {results.length === 0 && (
+              <p className="text-sm text-stone-600">{copy.recommenderNoResults}</p>
+            )}
             {results.map((rec) => (
               <button
                 key={rec.id}

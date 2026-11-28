@@ -82,6 +82,7 @@ export interface UiDictionary {
   readonly recommenderSubmit: string;
   readonly recommenderResultsTitle: string;
   readonly recommenderClickHint: string;
+  readonly recommenderNoResults: string;
   readonly recommenderActivities: {
     readonly naturaleza: string;
     readonly aves: string;
@@ -180,6 +181,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     recommenderSubmit: 'Recomendarme',
     recommenderResultsTitle: '🌟 Te recomendamos:',
     recommenderClickHint: '🔍 Pulsa para abrir en la guía',
+    recommenderNoResults: 'No hemos encontrado actividades que coincidan exactamente. Prueba con otros criterios.',
     recommenderActivities: {
       naturaleza: '🌳 Naturaleza y senderismo',
       aves: '🦅 Avistamiento de aves',
@@ -275,6 +277,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     recommenderSubmit: 'Recommend me',
     recommenderResultsTitle: '🌟 We recommend:',
     recommenderClickHint: '🔍 Click to open in guide',
+    recommenderNoResults: 'No activities matched exactly. Try adjusting your criteria.',
     recommenderActivities: {
       naturaleza: '🌳 Nature and hiking',
       aves: '🦅 Birdwatching',
@@ -372,6 +375,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     recommenderSubmit: 'Recommandez-moi',
     recommenderResultsTitle: '🌟 Nous vous recommandons :',
     recommenderClickHint: '🔍 Cliquez pour ouvrir dans le guide',
+    recommenderNoResults: "Aucune activité ne correspond exactement. Essayez d'autres critères.",
     recommenderActivities: {
       naturaleza: '🌳 Nature et randonnée',
       aves: '🦅 Observation des oiseaux',
@@ -469,6 +473,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     recommenderSubmit: 'Recomendar-me',
     recommenderResultsTitle: '🌟 Recomendamos:',
     recommenderClickHint: '🔍 Clique para abrir no guia',
+    recommenderNoResults: 'Nenhuma atividade correspondeu exatamente. Experimente outros critérios.',
     recommenderActivities: {
       naturaleza: '🌳 Natureza e caminhadas',
       aves: '🦅 Observação de aves',
