@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { getUiCopy, isSupportedLanguage, SUPPORTED_LANGUAGES } from '../../data/i18n.ts';
+import { getGoogleMapsSearchUrl } from '../locationLinks.ts';
 import { shuffleItems } from '../shuffle.ts';
 import {
   ACCOMMODATION_ITEMS,
@@ -11,6 +12,27 @@ import { mapWeatherCodeToCondition, parseOpenMeteoResponse } from '../../data/we
 import { FALLBACK_IMAGE_RELATIVE_PATH, resolvePublicAsset } from '../assets.ts';
 import { FAVORITES_STORAGE_KEY, loadFavorites, saveFavorites, toggleFavoriteId } from '../favorites.ts';
 import { recommendActivities } from '../recommender.ts';
+
+describe('getGoogleMapsSearchUrl', () => {
+  it('uses name + town when no address is given', () => {
+    const url = getGoogleMapsSearchUrl('Bar Antares');
+    expect(url).toBe(
+      'https://www.google.com/maps/search/?api=1&query=Bar%20Antares%2C%20Malpartida%20de%20Plasencia'
+    );
+  });
+
+  it('uses name + address when address is provided (road/finca disambiguation)', () => {
+    const url = getGoogleMapsSearchUrl('Camping Monfragüe', 'Carr. Plasencia-Trujillo, km 9');
+    expect(url).toContain('https://www.google.com/maps/search/?api=1&query=');
+    expect(url).toContain(encodeURIComponent('Camping Monfragüe, Carr. Plasencia-Trujillo, km 9'));
+  });
+
+  it('encodes special characters correctly', () => {
+    const url = getGoogleMapsSearchUrl('Hostal Restaurante Los Rosales', 'Paseo de la Diputación, 21');
+    expect(url).toContain(encodeURIComponent('Hostal Restaurante Los Rosales, Paseo de la Diputación, 21'));
+    expect(url).not.toContain(' ');
+  });
+});
 
 describe('shuffleItems', () => {
   it('returns a new array with the same elements in potentially different order', () => {

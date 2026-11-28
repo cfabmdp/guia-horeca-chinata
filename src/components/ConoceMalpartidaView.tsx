@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CONOCE_SLIDES, POINTS_OF_INTEREST } from '../data/guideData.ts';
 import type { UiDictionary } from '../data/i18n.ts';
 import type { LanguageCode } from '../types/horeca.ts';
+import { getGoogleMapsSearchUrl } from '../utils/locationLinks.ts';
 import { ImageWithFallback } from './ImageWithFallback.tsx';
 
 interface ConoceMalpartidaViewProps {
@@ -108,11 +109,7 @@ export function ConoceMalpartidaView({ language, copy }: ConoceMalpartidaViewPro
         {pointsOpen && (
           <div className="divide-y divide-stone-200/70 border-t border-stone-200 px-4 py-2">
             {POINTS_OF_INTEREST.map((poi) => {
-              const mapHref =
-                poi.mapUrl ??
-                (poi.lat !== undefined && poi.lng !== undefined
-                  ? `https://www.google.com/maps/dir/?api=1&destination=${poi.lat},${poi.lng}`
-                  : undefined);
+              const mapHref = getGoogleMapsSearchUrl(poi.name.es);
 
               return (
                 <div

@@ -1,5 +1,6 @@
 import type { UiDictionary } from '../data/i18n.ts';
 import type { EntityBadgeTone, EntityCardItem, LanguageCode } from '../types/horeca.ts';
+import { getGoogleMapsSearchUrl } from '../utils/locationLinks.ts';
 import { ImageWithFallback } from './ImageWithFallback.tsx';
 
 interface PlacePhotoCardProps {
@@ -106,12 +107,7 @@ export function PlacePhotoCard({
         </p>
 
         {(() => {
-          const mapsHref =
-            item.lat !== undefined && item.lng !== undefined
-              ? `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}`
-              : item.address
-                ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.address + ', Malpartida de Plasencia, Cáceres')}`
-                : undefined;
+          const mapsHref = getGoogleMapsSearchUrl(item.name, item.address);
           return mapsHref || item.phone || item.webUrl ? (
             <div className="mt-2 flex flex-wrap justify-end gap-1.5">
               {mapsHref && (

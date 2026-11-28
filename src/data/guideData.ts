@@ -190,8 +190,6 @@ export const POINTS_OF_INTEREST: readonly PointOfInterest[] = [
       fr: 'Bureau de poste',
       pt: 'Estação dos Correios',
     },
-    mapUrl:
-      'https://www.google.com/maps/search/?api=1&query=C%2F+Antonio+Fern%C3%A1ndez%2C+18%2C+Malpartida+de+Plasencia',
   },
   {
     id: 'poi-medico',
