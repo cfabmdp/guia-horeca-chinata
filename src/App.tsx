@@ -108,12 +108,12 @@ export default function App() {
             onGoHome={() => setActiveView({ type: 'home' })}
           />
 
-          <main className="animate-app-entrance mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-6 px-3 py-5 sm:px-6 sm:py-8">
+          <main className="animate-app-entrance mx-auto flex w-full max-w-5xl flex-1 flex-col justify-start gap-5 px-3 pt-4 pb-5 sm:px-6 sm:pt-5 sm:pb-8">
             <section className="px-2 text-center">
               <ImageWithFallback
                 src="images/brand/logo-horeca-chinata.svg"
                 alt="Logo Guía HORECA Chinata"
-                className="mx-auto mb-3 h-20 w-56 rounded-2xl bg-white p-3 object-contain shadow-md sm:h-24 sm:w-72"
+                className="mx-auto mb-3 h-44 w-full max-w-xs rounded-2xl bg-white p-4 object-contain ring-1 ring-black/[0.06] sm:h-52 sm:max-w-sm"
               />
               <h1 className="whitespace-pre-line text-[1.75rem] font-extrabold leading-tight text-[#2e5c3d] sm:text-4xl">
                 {copy.heroTitle}
