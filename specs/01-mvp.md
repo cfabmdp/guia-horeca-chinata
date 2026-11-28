@@ -129,3 +129,9 @@ Queda explícitamente **fuera de alcance** en esta especificación:
 - [ ] Las imágenes locales siguen la estructura bajo `public/images/` y muestran un fallback limpio si un archivo falta o falla al cargar.
 - [ ] Todos los datos e imágenes iniciales quedan documentados/identificados como **provisionales**, sin incluir datos definitivos de empresas ni rutas verificadas (reservados para `specs/02-datos-horeca.md`).
 - [ ] Tras la última modificación de implementación, pasan sin errores `typecheck`, `lint`, tests relevantes (`npm test`), `npm run build` (generando `dist/`) y la revisión visual en navegador.
+
+---
+
+## Tareas pendientes identificadas en iteraciones posteriores
+
+- [ ] **Imágenes individuales para Conoce Malpartida y Agenda**: Pendiente: introducir imágenes individuales para los eventos y los sitios/puntos de interés del pueblo (Conoce Malpartida / Agenda). Actualmente las fichas visuales de monumentos, eventos, rutas de senderismo y puntos de observación de aves reutilizan imágenes de categoría genéricas; cada ficha debería apuntar a su propia fotografía real una vez que se disponga de ellas.
