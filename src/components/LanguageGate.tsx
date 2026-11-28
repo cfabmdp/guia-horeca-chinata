@@ -29,9 +29,9 @@ export function LanguageGate({ onSelectLanguage }: LanguageGateProps) {
       <div className="relative z-10 flex flex-1 items-center justify-center px-4 py-6">
         <div className="animate-container-entrance w-full max-w-[440px] rounded-[32px] bg-white/40 px-7 py-9 text-center shadow-[0_25px_55px_rgba(0,0,0,0.4)] backdrop-blur-[4px] sm:px-8 sm:py-10">
           <ImageWithFallback
-            src="images/brand/logo-horeca-chinata.svg"
-            alt="Logo HORECA Chinata"
-            className="mx-auto mb-5 h-36 w-36 rounded-2xl bg-white p-3 object-contain shadow-[0_10px_30px_rgba(0,0,0,0.15)] sm:h-40 sm:w-40"
+            src="images/brand/portada-horeca-chinata.svg"
+            alt="Portada HORECA Chinata"
+            className="mx-auto mb-5 w-full max-w-xs rounded-2xl bg-white p-4 object-contain shadow-[0_10px_30px_rgba(0,0,0,0.15)] sm:max-w-sm"
           />
 
           <p className="mb-7 text-[1.1rem] font-bold text-[#1f2a24] drop-shadow-[0_1px_2px_rgba(255,255,255,0.5)]">
