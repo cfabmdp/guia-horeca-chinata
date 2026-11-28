@@ -371,7 +371,6 @@ export const MUNICIPAL_ACTIVITIES: readonly ActivityBlock[] = [
           imagePath: 'images/que-hacer/ruta-cultural.jpg',
           lat: 39.9802,
           lng: -6.0435,
-          externalUrl: 'https://es.wikiloc.com/rutas-senderismo/ruta-patrimonio-malpartida-123464',
         },
         {
           id: 'pat-castillejos',

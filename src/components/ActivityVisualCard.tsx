@@ -1,5 +1,6 @@
 import type { UiDictionary } from '../data/i18n.ts';
 import type { LanguageCode, VisualActivityCard } from '../types/horeca.ts';
+import { getGoogleMapsSearchUrl, getRouteWikilocUrl, stripTitle } from '../utils/locationLinks.ts';
 import { ImageWithFallback } from './ImageWithFallback.tsx';
 
 interface ActivityVisualCardProps {
@@ -17,11 +18,13 @@ export function ActivityVisualCard({
   isFavorite = false,
   onToggleFavorite,
 }: ActivityVisualCardProps) {
-  const routeHref =
-    card.externalUrl ??
-    (card.lat !== undefined && card.lng !== undefined
-      ? `https://www.google.com/maps/dir/?api=1&destination=${card.lat},${card.lng}`
-      : undefined);
+  const isRoute = card.id.startsWith('ruta-');
+  const routeHref = isRoute
+    ? getRouteWikilocUrl(card.title.es, card.externalUrl)
+    : card.lat !== undefined && card.lng !== undefined
+      ? getGoogleMapsSearchUrl(stripTitle(card.title.es))
+      : undefined;
+  const routeLabel = isRoute ? copy.actionWikiloc : copy.actionViewRoute;
 
   const title = card.title[language];
 
@@ -80,7 +83,7 @@ export function ActivityVisualCard({
               className="inline-flex items-center gap-1 rounded-[40px] bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-[4px] transition hover:scale-95 hover:bg-black/75"
             >
               <span aria-hidden="true">📍</span>
-              <span>{copy.actionViewRoute}</span>
+              <span>{routeLabel}</span>
             </a>
           </div>
         )}

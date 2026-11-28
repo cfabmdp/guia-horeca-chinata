@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { getUiCopy, isSupportedLanguage, SUPPORTED_LANGUAGES } from '../../data/i18n.ts';
-import { getGoogleMapsSearchUrl } from '../locationLinks.ts';
+import { getGoogleMapsSearchUrl, getRouteWikilocUrl, getWikilocSearchUrl, stripTitle } from '../locationLinks.ts';
 import { shuffleItems } from '../shuffle.ts';
 import {
   ACCOMMODATION_ITEMS,
@@ -12,6 +12,50 @@ import { mapWeatherCodeToCondition, parseOpenMeteoResponse } from '../../data/we
 import { FALLBACK_IMAGE_RELATIVE_PATH, resolvePublicAsset } from '../assets.ts';
 import { FAVORITES_STORAGE_KEY, loadFavorites, saveFavorites, toggleFavoriteId } from '../favorites.ts';
 import { recommendActivities } from '../recommender.ts';
+
+describe('stripTitle', () => {
+  it('removes leading emojis and trailing whitespace', () => {
+    expect(stripTitle('🌲 Sendero a San Cristóbal')).toBe('Sendero a San Cristóbal');
+    expect(stripTitle('🦅 Salto del Gitano (Peña Falcón)')).toBe('Salto del Gitano (Peña Falcón)');
+    expect(stripTitle('🏰 Castillo de Monfragüe')).toBe('Castillo de Monfragüe');
+  });
+
+  it('removes metric suffixes like · 53 min · 3,9 km', () => {
+    expect(stripTitle('Sendero Valdeherreros · 49 min · 3,2 km')).toBe('Sendero Valdeherreros');
+    expect(stripTitle('🌳 Horco del Espino · 52 min · 4,2 km')).toBe('Horco del Espino');
+  });
+
+  it('preserves names with no emojis or metrics', () => {
+    expect(stripTitle('Iglesia de San Juan Bautista')).toBe('Iglesia de San Juan Bautista');
+  });
+});
+
+describe('getWikilocSearchUrl', () => {
+  it('generates a Wikiloc map.do search URL with stripped title + town', () => {
+    const url = getWikilocSearchUrl('🌲 Sendero a Equitación San Cristóbal');
+    expect(url).toContain('https://es.wikiloc.com/wikiloc/map.do?q=');
+    expect(url).toContain(encodeURIComponent('Sendero a Equitación San Cristóbal, Malpartida de Plasencia'));
+  });
+
+  it('strips metrics from route titles', () => {
+    const url = getWikilocSearchUrl('Ruta Valdeherreros · 49 min · 3,2 km');
+    expect(url).toContain(encodeURIComponent('Ruta Valdeherreros, Malpartida de Plasencia'));
+    expect(url).not.toContain('min');
+  });
+});
+
+describe('getRouteWikilocUrl', () => {
+  it('returns the explicitUrl when provided', () => {
+    const explicit = 'https://es.wikiloc.com/rutas-senderismo/my-route-123';
+    expect(getRouteWikilocUrl('🌲 Sendero', explicit)).toBe(explicit);
+  });
+
+  it('falls back to getWikilocSearchUrl when no explicit URL', () => {
+    const url = getRouteWikilocUrl('🐫 Cañada Real de San Polo');
+    expect(url).toContain('https://es.wikiloc.com/wikiloc/map.do?q=');
+    expect(url).toContain(encodeURIComponent('Cañada Real de San Polo, Malpartida de Plasencia'));
+  });
+});
 
 describe('getGoogleMapsSearchUrl', () => {
   it('uses name + town when no address is given', () => {

@@ -68,6 +68,7 @@ export interface UiDictionary {
   readonly pendingVerificationBadge: string;
   readonly actionDirections: string;
   readonly actionViewRoute: string;
+  readonly actionWikiloc: string;
   readonly actionCall: string;
   readonly actionWeb: string;
   readonly favoritesTitle: string;
@@ -164,6 +165,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     pendingVerificationBadge: 'Datos pendientes de verificación',
     actionDirections: 'Cómo llegar',
     actionViewRoute: 'Ver ruta',
+    actionWikiloc: 'Ver en Wikiloc',
     actionCall: 'Llamar',
     actionWeb: 'Web',
     favoritesTitle: '❤️ Mis favoritos',
@@ -258,6 +260,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     pendingVerificationBadge: 'Details pending verification',
     actionDirections: 'Directions',
     actionViewRoute: 'View route',
+    actionWikiloc: 'View on Wikiloc',
     actionCall: 'Call',
     actionWeb: 'Website',
     favoritesTitle: '❤️ My favorites',
@@ -354,6 +357,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     pendingVerificationBadge: 'Données en attente de validation',
     actionDirections: 'Itinéraire',
     actionViewRoute: "Voir l'itinéraire",
+    actionWikiloc: 'Voir sur Wikiloc',
     actionCall: 'Appeler',
     actionWeb: 'Site web',
     favoritesTitle: '❤️ Mes favoris',
@@ -450,6 +454,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     pendingVerificationBadge: 'Dados pendentes de verificação',
     actionDirections: 'Como chegar',
     actionViewRoute: 'Ver rota',
+    actionWikiloc: 'Ver no Wikiloc',
     actionCall: 'Ligar',
     actionWeb: 'Site',
     favoritesTitle: '❤️ Os meus favoritos',
