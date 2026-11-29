@@ -95,7 +95,7 @@ export function ActivityVisualCard({
           {card.description[language]}
         </p>
 
-        {(mapsHref || card.phone) && (
+        {(mapsHref || card.phone || (!isRoute && card.externalUrl)) && (
           <div className="mt-2 flex flex-wrap justify-end gap-1.5">
             {mapsHref && (
               <a
@@ -117,6 +117,18 @@ export function ActivityVisualCard({
               >
                 <span aria-hidden="true">📞</span>
                 <span>{copy.actionCall}</span>
+              </a>
+            )}
+            {!isRoute && card.externalUrl && (
+              <a
+                href={card.externalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="inline-flex items-center gap-1 rounded-[40px] bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-[4px] transition hover:scale-95 hover:bg-black/75"
+              >
+                <span aria-hidden="true">🌐</span>
+                <span>{copy.actionWeb}</span>
               </a>
             )}
           </div>

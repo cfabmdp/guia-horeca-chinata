@@ -98,11 +98,12 @@ describe('Guia HORECA Chinata prototype-aligned App', () => {
       expect(pos & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
 
-    // La tarjeta CdV Norte debe tener botón "Cómo llegar" (con coordenadas GPS reales)
+    // La tarjeta CdV Norte debe tener botón "Cómo llegar", "Llamar" y "Web"
     const cdvLinks = Array.from(cdvCard?.querySelectorAll('a') ?? []);
     const cdvHrefs = cdvLinks.map((a) => a.getAttribute('href') ?? '');
     expect(cdvHrefs.some((h) => h.includes('39.9443886'))).toBe(true); // coords GPS → Cómo llegar
     expect(cdvHrefs.some((h) => h === 'tel:+34927274973')).toBe(true); // → Llamar
+    expect(cdvHrefs.some((h) => h === 'https://turismomonfrague.es/centro-interpretacion/centro-de-visitantes-norte/')).toBe(true); // → Web
 
     // Recomendaciones generales enriquecidas y favorito directo en una ruta de Senderismo
     await user.click(screen.getByRole('button', { name: /Senderismo/i }));

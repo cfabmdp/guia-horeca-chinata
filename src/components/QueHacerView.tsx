@@ -345,12 +345,18 @@ export function QueHacerView({
           fr: "Centre d'accueil · Monfragüe",
           pt: 'Centro de Visitantes · Monfragüe',
         },
-        description: centroVisitantes.sub1.summary ?? centroVisitantes.sub1.title,
+        description: {
+          es: 'Tu punto de partida para descubrir el Parque Nacional de Monfragüe: exposiciones, audiovisuales y equipo especializado para orientarte en rutas, avistamiento de aves rapaces y visitas guiadas.',
+          en: 'Your starting point for exploring Monfragüe National Park: exhibitions, audiovisuals and specialist staff to guide you on trails, raptor watching and guided visits.',
+          fr: "Votre point de départ pour découvrir le Parc National de Monfragüe : expositions, audiovisuels et équipe spécialisée pour préparer randonnées, observation des rapaces et visites guidées.",
+          pt: 'O seu ponto de partida para explorar o Parque Nacional de Monfragüe: exposições, audiovisuais e equipa especializada para orientá-lo em trilhos, observação de aves de rapina e visitas guiadas.',
+        },
         imagePath: centroVisitantes.imagePath,
         lat: centroVisitantes.sub1.links?.[0]?.lat,
         lng: centroVisitantes.sub1.links?.[0]?.lng,
         // Phone extracted from summary text: "Tel. 927 27 49 73"
         phone: '+34927274973',
+        externalUrl: 'https://turismomonfrague.es/centro-interpretacion/centro-de-visitantes-norte/',
       }
     : null;
 

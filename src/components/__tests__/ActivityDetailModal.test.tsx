@@ -30,11 +30,17 @@ const mockWithPhone: VisualActivityCard = {
   id: 'act-centro-visitantes',
   title: { es: 'Centro de Visitantes', en: 'Visitor Centre', fr: "Centre d'accueil", pt: 'Centro de Visitantes' },
   badge: { es: 'Centro de Visitantes · Monfragüe', en: 'Visitor Centre · Monfragüe', fr: "Centre d'accueil · Monfragüe", pt: 'Centro de Visitantes · Monfragüe' },
-  description: { es: 'Horarios y servicios.', en: 'Hours and services.', fr: 'Horaires.', pt: 'Horários.' },
+  description: {
+    es: 'Tu punto de partida para descubrir el Parque Nacional de Monfragüe.',
+    en: 'Your starting point for exploring Monfragüe National Park.',
+    fr: "Votre point de départ pour découvrir le Parc National de Monfragüe.",
+    pt: 'O seu ponto de partida para explorar o Parque Nacional de Monfragüe.',
+  },
   imagePath: 'images/test.jpg',
   lat: 39.9443886,
   lng: -6.0809055,
   phone: '+34927274973',
+  externalUrl: 'https://turismomonfrague.es/centro-interpretacion/centro-de-visitantes-norte/',
 };
 
 describe('ActivityDetailModal', () => {
@@ -75,6 +81,22 @@ describe('ActivityDetailModal', () => {
     render(<ActivityDetailModal card={mockWithPhone} language="es" copy={copy} onClose={vi.fn()} />);
     const link = screen.getByRole('link', { name: copy.actionCall });
     expect(link.getAttribute('href')).toBe('tel:+34927274973');
+  });
+
+  it('shows web link with correct URL for CdV Norte (externalUrl, non-route)', () => {
+    render(<ActivityDetailModal card={mockWithPhone} language="es" copy={copy} onClose={vi.fn()} />);
+    const link = screen.getByRole('link', { name: copy.actionWeb });
+    expect(link.getAttribute('href')).toBe(
+      'https://turismomonfrague.es/centro-interpretacion/centro-de-visitantes-norte/',
+    );
+  });
+
+  it('shows tourist-focused description for CdV Norte', () => {
+    render(<ActivityDetailModal card={mockWithPhone} language="es" copy={copy} onClose={vi.fn()} />);
+    // Description contains tourist orientation, not address/hours
+    expect(screen.getByText(/punto de partida/i)).toBeTruthy();
+    // Multiple elements may contain "Monfragüe" (badge + description) — just verify at least one
+    expect(screen.queryAllByText(/Monfragüe/i).length).toBeGreaterThan(0);
   });
 
   it('calls onClose when close button clicked', async () => {
