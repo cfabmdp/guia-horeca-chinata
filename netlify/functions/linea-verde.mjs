@@ -179,25 +179,39 @@ export function extractMainImage(rawHtml, baseUrl = BASE) {
 }
 
 // ---------------------------------------------------------------------------
-// Scraping a single listing page from the site (lvPage = 0-indexed pag= param)
+// Scraping a single listing page from the site (pageNum = 1-indexed page= param)
 // ---------------------------------------------------------------------------
 
-async function fetchOnePage(lvPage) {
-  const url = `${LIST_URL}${lvPage > 0 ? `?pag=${lvPage}` : ""}`;
+async function fetchOnePage(pageNum) {
+  const url = `${LIST_URL}?comunicacion=&page=${pageNum}`;
   const res = await fetch(url, { headers: FETCH_HEADERS, signal: AbortSignal.timeout(6000) });
   if (!res.ok) return { items: [], hasMore: false };
 
   const html = await res.text();
   const $ = cheerio.load(html);
-  const items = [];
 
-  $('a[href*="comunicacion="]').each((_i, el) => {
+  // Prefer main content area to avoid picking up sidebar "Noticias y alertas" links
+  let searchEl = $(".contenido, #contenido, .listado, #listado, article, main").first();
+  if (!searchEl.length) searchEl = $("body");
+
+  // Remove sidebar/nav blocks inside the search area
+  searchEl.find("[class]").each((_i, el) => {
+    const cls = (el.attribs?.class ?? "").toLowerCase();
+    if (NOISE_CLASS_RE.test(cls)) $(el).remove();
+  });
+  searchEl.find("nav, aside, header, footer").remove();
+
+  const items = [];
+  const seenIds = new Set();
+
+  searchEl.find('a[href*="comunicacion="]').each((_i, el) => {
     const href = $(el).attr("href");
     const safeUrl = safeArticleUrl(href);
     if (!safeUrl) return;
 
     const id = safeUrl.searchParams.get("comunicacion");
-    if (!id) return;
+    if (!id || seenIds.has(id)) return; // Skip empty IDs (pagination links) and duplicates
+    seenIds.add(id);
 
     const titulo = cleanText($(el).text());
     if (!titulo) return;
@@ -213,18 +227,36 @@ async function fetchOnePage(lvPage) {
     items.push({ id, titulo, fecha, url: safeUrl.href, imagen });
   });
 
-  // Detect next page via explicit pag={lvPage+1} link or "Siguiente" text link
-  const hasNextPageLink = $('a[href*="pag="]').filter((_i, el) => {
-    const href = $(el).attr("href") ?? "";
-    const m = href.match(/pag=(\d+)/);
-    return Boolean(m && parseInt(m[1]) > lvPage);
-  }).length > 0;
+  // hasMore: prefer page counter "N/ total" (total > 100 distinguishes it from dates like "29/11"),
+  // fall back to explicit page= link or "Siguiente" text
+  const bodyText = $("body").text();
+  const counterRe = /\b(\d+)\s*\/\s*(\d+)\b/g;
+  let hasMore = false;
+  let usedCounter = false;
+  let m;
+  while ((m = counterRe.exec(bodyText)) !== null) {
+    const total = parseInt(m[2]);
+    if (total > 100) {
+      hasMore = items.length > 0 && parseInt(m[1]) < total;
+      usedCounter = true;
+      break;
+    }
+  }
 
-  const hasSiguienteText = $("a").toArray().some(
-    (el) => /siguiente/i.test(cleanText($(el).text()))
-  );
+  if (!usedCounter) {
+    const hasNextPageLink =
+      $("a").filter((_i, el) => {
+        const href = $(el).attr("href") ?? "";
+        const mp = href.match(/[?&]page=(\d+)/);
+        return Boolean(mp && parseInt(mp[1]) > pageNum);
+      }).length > 0;
 
-  const hasMore = items.length > 0 && (hasNextPageLink || hasSiguienteText);
+    const hasSiguienteText = $("a").toArray().some(
+      (el) => /siguiente/i.test(cleanText($(el).text()))
+    );
+
+    hasMore = items.length > 0 && (hasNextPageLink || hasSiguienteText);
+  }
 
   return { items, hasMore };
 }
@@ -253,9 +285,8 @@ async function extractPage(pageNum) {
   const cached = cache.pages.get(pageNum);
   if (cached && now < cached.expiresAt) return cached.data;
 
-  // pageNum is 1-based API page; site uses 0-based pag= param
-  const lvPage = pageNum - 1;
-  const { items, hasMore } = await fetchOnePage(lvPage);
+  // pageNum is 1-based; site uses comunicacion=&page=N (also 1-based, direct mapping)
+  const { items, hasMore } = await fetchOnePage(pageNum);
 
   if (items.length === 0 && pageNum > 1) {
     // Past the end of content — return a valid empty page, not an error

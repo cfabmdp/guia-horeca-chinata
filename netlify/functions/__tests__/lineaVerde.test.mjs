@@ -284,13 +284,15 @@ afterEach(() => {
   clearCacheForTesting();
 });
 
-function makeListHtml(id, { hasNext = true } = {}) {
+function makeListHtml(id, { hasNext = true, totalPages = 1949 } = {}) {
+  const counter = hasNext ? `1/ ${totalPages}` : `${totalPages}/ ${totalPages}`;
+  const nextLink = hasNext ? `<a href="?comunicacion=&page=2">Siguiente &gt;</a>` : '';
   return `<html><body>
     <table><tr><td>
       <a href="${BASE}/lv/comunicaciones.asp?comunicacion=${id}">Noticia ${id}</a>
       29/11/2026
     </td></tr></table>
-    ${hasNext ? `<a href="?pag=1">Siguiente &gt;</a>` : ''}
+    <span>${counter}</span>${nextLink}
   </body></html>`;
 }
 
@@ -312,7 +314,7 @@ describe('handler (paged list)', () => {
     expect(body.items.length).toBeGreaterThan(0);
   });
 
-  it('requests pag=N-1 on the origin site for API page=N', async () => {
+  it('requests comunicacion=&page=N on the origin site for API page=N', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       text: async () => makeListHtml(9002),
@@ -320,9 +322,9 @@ describe('handler (paged list)', () => {
     vi.stubGlobal('fetch', fetchMock);
     const req = { url: `${BASE}/.netlify/functions/linea-verde?page=21` };
     await handler(req);
-    // For API page=21, site URL must contain pag=20
+    // For API page=21, site URL must contain comunicacion=&page=21 (1-based, direct mapping)
     const calledUrl = String(fetchMock.mock.calls[0][0]);
-    expect(calledUrl).toContain('pag=20');
+    expect(calledUrl).toContain('comunicacion=&page=21');
   });
 
   it('detects hasMore=true from "Siguiente" link in list HTML', async () => {
@@ -359,10 +361,11 @@ describe('handler (paged list)', () => {
   });
 
   it('failed thumbnail sub-fetch does not block or fail page=1 listing', async () => {
-    // Main listing call succeeds; detail-image sub-fetches fail (timeout / network error)
+    // Main listing call uses comunicacion=&page=1 (empty comunicacion).
+    // Detail-image sub-fetches use comunicacion=ID (non-empty). Distinguish by &page= presence.
     vi.stubGlobal('fetch', vi.fn().mockImplementation(async (url) => {
       const urlStr = String(url);
-      if (urlStr.includes('comunicacion=')) {
+      if (urlStr.includes('comunicacion=') && !urlStr.includes('comunicacion=&')) {
         // Simulate a failed detail-image fetch (would happen on timeout or network error)
         throw new Error('Network error on thumbnail sub-fetch');
       }
@@ -396,7 +399,7 @@ describe('handler (paged list)', () => {
     expect(typeof body.actualizacion).toBe('string');
   });
 
-  it('page=1 fetches the base listing URL without ?pag= parameter', async () => {
+  it('page=1 requests comunicacion=&page=1 on the origin site', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       text: async () => makeListHtml(9006),
@@ -405,8 +408,55 @@ describe('handler (paged list)', () => {
     const req = { url: `${BASE}/.netlify/functions/linea-verde?page=1` };
     await handler(req);
     const calledUrl = String(fetchMock.mock.calls[0][0]);
-    // For page=1 (lvPage=0), no ?pag= parameter should be appended
-    expect(calledUrl).not.toContain('?pag=');
+    expect(calledUrl).toContain('comunicacion=&page=1');
     expect(calledUrl).toContain('/lv/comunicaciones.asp');
+  });
+
+  it('excludes sidebar "Noticias y alertas" links from listing results', async () => {
+    const html = `<html><body>
+      <div class="contenido">
+        <table><tr><td>
+          <a href="${BASE}/lv/comunicaciones.asp?comunicacion=MAIN1">Noticia principal</a>
+          29/11/2026
+        </td></tr></table>
+        <span>1/ 1949</span>
+        <a href="?comunicacion=&page=2">Siguiente &gt;</a>
+      </div>
+      <div class="sidebar">
+        <h3>Noticias y alertas</h3>
+        <a href="${BASE}/lv/comunicaciones.asp?comunicacion=SIDE1">Noticia lateral 1</a>
+        <a href="${BASE}/lv/comunicaciones.asp?comunicacion=SIDE2">Noticia lateral 2</a>
+      </div>
+    </body></html>`;
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => html,
+    }));
+    const req = { url: `${BASE}/.netlify/functions/linea-verde?page=2` };
+    const res = await handler(req);
+    const body = await res.json();
+    const ids = body.items.map((it) => it.id);
+    expect(ids).toContain('MAIN1');
+    expect(ids).not.toContain('SIDE1');
+    expect(ids).not.toContain('SIDE2');
+  });
+
+  it('deduplicates article links appearing multiple times on the same listing page', async () => {
+    const html = `<html><body>
+      <div class="contenido">
+        <a href="${BASE}/lv/comunicaciones.asp?comunicacion=DUP1">Primera mención</a>
+        <a href="${BASE}/lv/comunicaciones.asp?comunicacion=DUP1">Segunda mención</a>
+        <span>1/ 1949</span>
+      </div>
+    </body></html>`;
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => html,
+    }));
+    const req = { url: `${BASE}/.netlify/functions/linea-verde?page=2` };
+    const res = await handler(req);
+    const body = await res.json();
+    const count = body.items.filter((it) => it.id === 'DUP1').length;
+    expect(count).toBe(1);
   });
 });
