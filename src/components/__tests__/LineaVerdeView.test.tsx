@@ -228,6 +228,33 @@ describe('LineaVerdeView', () => {
     });
   });
 
+  // ---- Client-side sanitization tests ----
+
+  it('sanitizes counter text "1/ 1949" from detail HTML before rendering', async () => {
+    mockFetch(MOCK_LIST, { ...MOCK_DETAIL, contenidoHtml: '<p>Texto real.</p><div>1/ 1949</div>' });
+    const user = userEvent.setup();
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    await user.click(screen.getAllByRole('button', { name: copy.lineaVerdeReadMore })[0]);
+    await waitFor(() => screen.getByText('Texto real.'));
+    expect(document.body.textContent).not.toContain('1/ 1949');
+  });
+
+  it('sanitizes emoji-date junk rows from detail HTML before rendering', async () => {
+    // Use a date not present in MOCK_DETAIL.fecha so the check is unambiguous
+    mockFetch(MOCK_LIST, {
+      ...MOCK_DETAIL,
+      contenidoHtml:
+        '<p>Artículo real.</p><table><tbody><tr><td>🌿  01/01/2000</td></tr></tbody></table>',
+    });
+    const user = userEvent.setup();
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    await user.click(screen.getAllByRole('button', { name: copy.lineaVerdeReadMore })[0]);
+    await waitFor(() => screen.getByText('Artículo real.'));
+    expect(document.body.textContent).not.toContain('01/01/2000');
+  });
+
   // ---- Image viewer tests ----
 
   it('clicking an img in detail content opens image viewer portal', async () => {

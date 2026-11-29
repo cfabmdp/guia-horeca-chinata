@@ -114,6 +114,39 @@ function NoticiaCard({
 }
 
 // ---------------------------------------------------------------------------
+// Client-side safety net: strip any residual junk (counter "1/ 1949", orphaned
+// icon+date rows) that the server scraper may have missed.
+// ---------------------------------------------------------------------------
+
+function sanitizeDetailHtml(html: string): string {
+  try {
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = html;
+
+    // Remove any element whose full text is a page counter ("1/ 1949")
+    wrapper.querySelectorAll('td, th, p, span, div').forEach((el) => {
+      if (/^\d+\s*\/\s*\d+$/.test((el.textContent ?? '').trim())) el.remove();
+    });
+
+    // Remove table rows / list items with no real word content (≥3 letters)
+    wrapper.querySelectorAll('tr, li').forEach((el) => {
+      if (el.querySelector('p, h1, h2, h3, h4, h5, h6')) return;
+      if (/\p{L}{3,}/u.test(el.textContent ?? '')) return;
+      el.remove();
+    });
+
+    // Remove tables / lists that are now empty
+    wrapper.querySelectorAll('table, ul, ol').forEach((el) => {
+      if (!(el.textContent ?? '').trim()) el.remove();
+    });
+
+    return wrapper.innerHTML;
+  } catch {
+    return html;
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Image viewer portal
 // ---------------------------------------------------------------------------
 
@@ -215,7 +248,7 @@ function NoticiaDetailView({
       {/* Sanitized HTML content — server already stripped scripts/on* attrs */}
       <div
         className="prose prose-sm max-w-none rounded-[20px] bg-white p-5 shadow-xs [&_img]:mx-auto [&_img]:max-w-full [&_img]:cursor-zoom-in [&_img]:rounded-xl [&_img]:object-contain"
-        dangerouslySetInnerHTML={{ __html: detail.contenidoHtml }}
+        dangerouslySetInnerHTML={{ __html: sanitizeDetailHtml(detail.contenidoHtml) }}
         onClick={handleContentClick}
       />
 

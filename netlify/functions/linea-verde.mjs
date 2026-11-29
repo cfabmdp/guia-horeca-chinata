@@ -79,43 +79,53 @@ export function extractArticleContent(rawHtml, baseUrl = BASE) {
     if (NOISE_CLASS_RE.test(cls)) $(el).remove();
   });
 
-  // Remove pagination anchors (href contains pag=) and their container li/td
-  contentEl.find("a[href*='pag=']").each((_i, el) => {
-    const $p = $(el).parent();
-    if ($p.is("li, td, th")) $p.remove();
+  // Remove entire rows/items that contain cross-article or pagination links,
+  // so orphaned "🌿  28/11/2026" cells don't survive after the <a> is stripped
+  contentEl.find("a[href*='comunicacion='], a[href*='pag=']").each((_i, el) => {
+    const $closest = $(el).closest("tr, li");
+    if ($closest.length) $closest.remove();
     else $(el).remove();
   });
 
-  // Remove cross-article links (href contains comunicacion=); clean up empty containers
-  contentEl.find("a[href*='comunicacion=']").each((_i, el) => {
-    const $p = $(el).parent();
-    $(el).remove();
-    if ($p.is("li, td, th") && !$p.text().trim()) $p.remove();
+  // Remove any element whose COMPLETE text is a page counter ("1/ 1949").
+  // Works on both leaf and non-leaf nodes (e.g. <td><span>1</span>/ 1949</td>).
+  contentEl.find("td, th, p, span, div").each((_i, el) => {
+    if (el.type !== "tag") return;
+    const t = $(el).text().trim();
+    if (/^\d+\s*\/\s*\d+$/.test(t)) $(el).remove();
   });
 
-  // Remove leaf elements whose text is a page counter ("1/ 1949") or nav word ("Siguiente", "Anterior")
+  // Remove leaf nav-word nodes ("Siguiente", "Anterior")
   contentEl.find("*").each((_i, el) => {
     if (el.type !== "tag") return;
     const $el = $(el);
     if ($el.children("*").length > 0) return;
     const t = $el.text().trim();
-    if (/^\d+\s*\/\s*\d+$/.test(t) || /^(siguiente|anterior)\s*[>→»]?\s*$/i.test(t)) {
-      $el.remove();
-    }
+    if (/^(siguiente|anterior)\s*[>→»]?\s*$/i.test(t)) $el.remove();
   });
 
-  // Remove leaf elements that are emoji/symbol walls (no Unicode letters or digits)
+  // Remove table rows / list items with no real word content (≥3 consecutive letters).
+  // These are orphaned icon+date cells left after link removal: "🌿  28/11/2026".
+  contentEl.find("tr, li").each((_i, el) => {
+    if (el.type !== "tag") return;
+    const $el = $(el);
+    if ($el.find("p, h1, h2, h3, h4, h5, h6").length > 0) return;
+    if (/\p{L}{3,}/u.test($el.text())) return;
+    $el.remove();
+  });
+
+  // Remove tables / lists emptied by the above cleanup
+  contentEl.find("table, ul, ol").each((_i, el) => {
+    if (!$(el).text().trim()) $(el).remove();
+  });
+
+  // Remove leaf elements that are symbol/emoji walls (no Unicode letters or digits)
   contentEl.find("*").each((_i, el) => {
     if (el.type !== "tag") return;
     const $el = $(el);
     if ($el.children("*").length > 0) return;
     const t = $el.text().trim();
     if (t.length >= 3 && !/[\p{L}\p{N}]/u.test(t)) $el.remove();
-  });
-
-  // Remove lists/tables emptied by the above cleanup
-  contentEl.find("ul, ol, table").each((_i, el) => {
-    if (!$(el).text().trim()) $(el).remove();
   });
 
   // Strip on* event attributes and resolve relative URLs

@@ -159,6 +159,54 @@ describe('extractArticleContent', () => {
     expect(result).not.toContain('🌿🌿🌿');
     expect(result).not.toContain('⭐⭐⭐⭐');
   });
+
+  it('removes counter "1/ 1949" inside a non-leaf element (e.g. <div><span>1</span>/ 1949</div>)', () => {
+    const html = `<html><body><div class="contenido">
+      <p>Artículo principal.</p>
+      <div><span>1</span>/ 1949</div>
+    </div></body></html>`;
+    const result = extractArticleContent(html);
+    expect(result).toContain('Artículo principal.');
+    expect(result).not.toContain('1/ 1949');
+    expect(result).not.toContain('1949');
+  });
+
+  it('removes orphaned emoji-date rows left after cross-article link removal', () => {
+    const html = `<html><body><div class="contenido">
+      <p>Noticia actual.</p>
+      <table><tbody>
+        <tr><td>🌿  28/11/2026</td></tr>
+        <tr><td>⭐  27/11/2026</td></tr>
+      </tbody></table>
+    </div></body></html>`;
+    const result = extractArticleContent(html);
+    expect(result).toContain('Noticia actual.');
+    expect(result).not.toContain('28/11/2026');
+    expect(result).not.toContain('27/11/2026');
+  });
+
+  it('removes realistic "Noticias" listing block at the end of an article', () => {
+    const html = `<html><body><div class="contenido">
+      <h2>Obras en la calle Mayor</h2>
+      <p>El ayuntamiento ha aprobado el proyecto de remodelación.</p>
+      <p>Los trabajos comenzarán en enero de 2027.</p>
+      <div>1/ 1949</div>
+      <table><tbody>
+        <tr><td>🌿 <a href="/lv/comunicaciones.asp?comunicacion=100">Otra noticia A</a> 25/11/2026</td></tr>
+        <tr><td>🌿 <a href="/lv/comunicaciones.asp?comunicacion=101">Otra noticia B</a> 24/11/2026</td></tr>
+      </tbody></table>
+      <span>Siguiente &gt;</span>
+    </div></body></html>`;
+    const result = extractArticleContent(html, BASE);
+    expect(result).toContain('El ayuntamiento ha aprobado el proyecto de remodelación.');
+    expect(result).toContain('Los trabajos comenzarán en enero de 2027.');
+    expect(result).not.toContain('1/ 1949');
+    expect(result).not.toContain('Otra noticia A');
+    expect(result).not.toContain('Otra noticia B');
+    expect(result).not.toContain('25/11/2026');
+    expect(result).not.toContain('24/11/2026');
+    expect(result).not.toContain('Siguiente');
+  });
 });
 
 // ---------------------------------------------------------------------------
