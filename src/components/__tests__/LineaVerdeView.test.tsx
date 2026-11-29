@@ -181,12 +181,15 @@ describe('LineaVerdeView', () => {
     expect(cardBtn.tagName.toLowerCase()).toBe('article');
   });
 
-  it('thumbnail image is absolutely positioned (image-as-background)', async () => {
+  it('thumbnail image is in a square rounded container (compact layout)', async () => {
     render(<LineaVerdeView copy={copy} />);
     await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
     const img = screen.getByAltText('Noticia de prueba con imagen') as HTMLImageElement;
-    expect(img.className).toContain('absolute');
-    expect(img.className).toContain('inset-0');
+    // Image uses object-cover; parent container is the rounded square wrapper
+    expect(img.className).toContain('object-cover');
+    const wrapper = img.parentElement as HTMLElement;
+    expect(wrapper.className).toContain('rounded-');
+    expect(wrapper.className).toContain('shrink-0');
   });
 
   it('date renders inside the card above the title', async () => {

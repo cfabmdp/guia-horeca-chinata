@@ -54,7 +54,7 @@ function NoticiaCard({
 
   return (
     <article
-      className="relative flex min-h-[160px] cursor-pointer flex-col overflow-hidden rounded-[20px] shadow-[0_2px_8px_rgba(0,0,0,0.12)] transition hover:-translate-y-0.5 hover:shadow-md"
+      className="flex cursor-pointer gap-3 rounded-[20px] bg-white p-3 shadow-[0_1px_4px_rgba(0,0,0,0.08)] transition hover:-translate-y-0.5 hover:shadow-md"
       onClick={onSelect}
       role="button"
       tabIndex={0}
@@ -66,50 +66,46 @@ function NoticiaCard({
         }
       }}
     >
-      {/* Background image or fallback colour */}
-      {hasImage ? (
-        <img
-          src={noticia.imagen!}
-          alt={noticia.titulo}
-          className="absolute inset-0 h-full w-full object-cover"
-          onError={() => setImgFailed(true)}
-        />
-      ) : (
-        <div className="absolute inset-0 bg-[#2e5c3d]" aria-label={copy.lineaVerdeNoImage} />
-      )}
-
-      {/* Gradient overlay for text legibility */}
-      <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/30 to-black/80"
-        aria-hidden="true"
-      />
-
-      {/* Content layer */}
-      <div className="relative z-10 flex h-full flex-col justify-between p-4">
-        {/* Date at top */}
-        {noticia.fecha && (
-          <time className="text-[11px] font-medium text-white/85 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
-            {noticia.fecha}
-          </time>
+      {/* Square thumbnail — left column */}
+      <div className="relative h-[88px] w-[88px] shrink-0 overflow-hidden rounded-[14px] bg-[#eef2ea]">
+        {hasImage ? (
+          <img
+            src={noticia.imagen!}
+            alt={noticia.titulo}
+            className="h-full w-full object-cover"
+            onError={() => setImgFailed(true)}
+          />
+        ) : (
+          <div
+            className="flex h-full w-full items-center justify-center text-3xl opacity-40"
+            aria-label={copy.lineaVerdeNoImage}
+          >
+            🌿
+          </div>
         )}
+      </div>
 
-        {/* Title + "Leer noticia" button aligned right at bottom */}
-        <div className="mt-auto space-y-2 pt-4">
-          <h2 className="line-clamp-3 text-sm font-bold leading-snug text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
+      {/* Text column — right */}
+      <div className="flex min-w-0 flex-1 flex-col justify-between">
+        <div className="space-y-1">
+          {noticia.fecha && (
+            <time className="block text-[11px] font-medium text-[#5a6b5e]">{noticia.fecha}</time>
+          )}
+          <h2 className="line-clamp-3 text-sm font-bold leading-snug text-[#1f2a24]">
             {noticia.titulo}
           </h2>
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onSelect();
-              }}
-              className="rounded-[40px] bg-white/90 px-3.5 py-1.5 text-xs font-bold text-[#1f2a24] transition hover:bg-white"
-            >
-              {copy.lineaVerdeReadMore}
-            </button>
-          </div>
+        </div>
+        <div className="flex justify-end pt-2">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelect();
+            }}
+            className="rounded-[40px] bg-[#2e5c3d] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#1e4029]"
+          >
+            {copy.lineaVerdeReadMore}
+          </button>
         </div>
       </div>
     </article>
