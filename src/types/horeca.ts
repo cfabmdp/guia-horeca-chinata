@@ -109,6 +109,12 @@ export interface AiAssistantItem {
 export interface AiAssistantResult {
   readonly items: readonly AiAssistantItem[];
   readonly summary: string;
+  readonly suggestions: readonly string[];
+}
+
+export interface ConversationTurn {
+  readonly query: string;
+  readonly result: AiAssistantResult;
 }
 
 export type AiNavTarget =

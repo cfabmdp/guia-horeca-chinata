@@ -136,7 +136,7 @@ export default function App() {
             onGoHome={() => setActiveView({ type: 'home' })}
           />
 
-          <main className="animate-app-entrance mx-auto flex w-full max-w-5xl flex-1 flex-col justify-start gap-5 px-3 pt-4 pb-5 sm:px-6 sm:pt-5 sm:pb-8">
+          <main className="animate-app-entrance mx-auto flex w-full max-w-5xl flex-1 flex-col justify-start gap-5 px-3 pt-4 pb-20 sm:px-6 sm:pt-5 sm:pb-24">
             <section className="px-2 text-center">
               <ImageWithFallback
                 src="images/brand/logo-horeca-chinata.svg"
@@ -171,11 +171,8 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveView({ type: 'linea-verde' })}
-                className="flex w-full items-center gap-4 rounded-[20px] bg-white px-5 py-4 text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
+                className="flex w-full items-center gap-3 rounded-[20px] bg-white px-5 py-4 text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
               >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#eef2ea] text-2xl">
-                  🌿
-                </span>
                 <span className="font-semibold text-[#2e5c3d]">{copy.lineaVerdeMenuLabel}</span>
                 <span aria-hidden="true" className="ml-auto text-lg text-[#5a6b5e]">›</span>
               </button>
@@ -218,18 +215,30 @@ export default function App() {
         />
       )}
 
-      <InstitutionalFooter copy={copy} />
+      <InstitutionalFooter />
 
-      {/* AI Assistant FAB — hidden during language gate */}
-      <button
-        type="button"
-        onClick={() => setIsAiModalOpen(true)}
-        aria-label={copy.aiButton}
-        className="fixed bottom-5 right-4 z-40 flex items-center gap-2 rounded-[40px] bg-gradient-to-br from-[#2e5c3d] to-[#1e4029] px-4 py-3 text-sm font-bold text-white shadow-[0_4px_16px_rgba(0,0,0,0.25)] transition hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(0,0,0,0.3)] sm:bottom-6 sm:right-6"
-      >
-        <span aria-hidden="true">✨</span>
-        <span className="hidden sm:inline">{copy.aiButton}</span>
-      </button>
+      {/* Bottom action bar: Noticias + Consulta inteligente */}
+      <div className="fixed bottom-0 left-0 right-0 z-40 flex border-t border-stone-200 bg-white shadow-[0_-2px_12px_rgba(0,0,0,0.12)]">
+        <button
+          type="button"
+          onClick={() => setActiveView({ type: 'linea-verde' })}
+          aria-label={copy.lineaVerdeMenuLabel}
+          className="flex flex-1 items-center justify-center gap-2 py-3 text-sm font-semibold text-[#2e5c3d] transition hover:bg-[#eef2ea] active:bg-[#dce8d8]"
+        >
+          <span aria-hidden="true">🌿</span>
+          <span>{copy.lineaVerdeShortLabel}</span>
+        </button>
+        <div className="w-px self-stretch bg-stone-200" aria-hidden="true" />
+        <button
+          type="button"
+          onClick={() => setIsAiModalOpen(true)}
+          aria-label={copy.aiButton}
+          className="flex flex-1 items-center justify-center gap-2 py-3 text-sm font-semibold text-[#2e5c3d] transition hover:bg-[#eef2ea] active:bg-[#dce8d8]"
+        >
+          <span aria-hidden="true">✨</span>
+          <span className="whitespace-pre-line text-center text-xs leading-tight">{copy.aiShortLabel}</span>
+        </button>
+      </div>
 
       <AiAssistantModal
         isOpen={isAiModalOpen}

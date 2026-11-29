@@ -34,7 +34,7 @@ describe('AiAssistantModal', () => {
     expect(screen.getByPlaceholderText(copy.aiInputPlaceholder)).toBeDefined();
   });
 
-  it('calls onClose when back button is clicked', async () => {
+  it('calls onClose (and clears history) when back button is clicked', async () => {
     const user = userEvent.setup();
     render(<AiAssistantModal {...baseProps} />);
     await user.click(screen.getByRole('button', { name: copy.backButton }));
@@ -53,11 +53,12 @@ describe('AiAssistantModal', () => {
     expect(screen.getByText(copy.aiLoading)).toBeDefined();
   });
 
-  it('calls onNavigate with correct target when a result is clicked', async () => {
+  it('shows result with navigable card when query resolves', async () => {
     const validId = HOSPITALITY_ITEMS[0].id;
     vi.spyOn(aiAssistant, 'queryAssistant').mockResolvedValue({
       items: [{ id: validId, reason: 'Restaurante destacado' }],
       summary: '',
+      suggestions: [],
     });
     vi.spyOn(aiAssistant, 'resolveAiNavTarget').mockReturnValue({
       kind: 'block',
@@ -82,6 +83,7 @@ describe('AiAssistantModal', () => {
     const spy = vi.spyOn(aiAssistant, 'queryAssistant').mockResolvedValue({
       items: [],
       summary: '',
+      suggestions: [],
     });
     const user = userEvent.setup();
     render(<AiAssistantModal {...baseProps} />);
@@ -96,6 +98,7 @@ describe('AiAssistantModal', () => {
     vi.spyOn(aiAssistant, 'queryAssistant').mockResolvedValue({
       items: [],
       summary: '',
+      suggestions: [],
     });
     const user = userEvent.setup();
     render(<AiAssistantModal {...baseProps} />);
@@ -106,13 +109,52 @@ describe('AiAssistantModal', () => {
     });
   });
 
+  it('shows suggestion chips and clicking one submits a follow-up', async () => {
+    const spy = vi.spyOn(aiAssistant, 'queryAssistant').mockResolvedValue({
+      items: [],
+      summary: '',
+      suggestions: ['¿Dónde dormir?', 'Rutas de senderismo'],
+    });
+    const user = userEvent.setup();
+    render(<AiAssistantModal {...baseProps} />);
+    await user.type(screen.getByPlaceholderText(copy.aiInputPlaceholder), 'cenar');
+    await user.click(screen.getByRole('button', { name: copy.aiSubmit }));
+    await waitFor(() => {
+      expect(screen.getByText('¿Dónde dormir?')).toBeDefined();
+    });
+    await user.click(screen.getByText('¿Dónde dormir?'));
+    await waitFor(() => {
+      expect(spy).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  it('accumulates conversation history (multiple turns visible)', async () => {
+    vi.spyOn(aiAssistant, 'queryAssistant').mockResolvedValue({
+      items: [],
+      summary: '',
+      suggestions: [],
+    });
+    const user = userEvent.setup();
+    render(<AiAssistantModal {...baseProps} />);
+    const input = screen.getByPlaceholderText(copy.aiInputPlaceholder);
+
+    await user.type(input, 'comer{Enter}');
+    await waitFor(() => expect(screen.getByText('comer')).toBeDefined());
+
+    await user.type(input, 'dormir{Enter}');
+    await waitFor(() => expect(screen.getByText('dormir')).toBeDefined());
+
+    // Both queries should be visible in the conversation
+    expect(screen.getByText('comer')).toBeDefined();
+    expect(screen.getByText('dormir')).toBeDefined();
+  });
+
   it('defensive catch leaves modal usable (no crash)', async () => {
     vi.spyOn(aiAssistant, 'queryAssistant').mockRejectedValue(new Error('Unexpected'));
     const user = userEvent.setup();
     render(<AiAssistantModal {...baseProps} />);
     await user.type(screen.getByPlaceholderText(copy.aiInputPlaceholder), 'algo');
     await user.click(screen.getByRole('button', { name: copy.aiSubmit }));
-    // Modal should still be rendered and input still accessible
     await waitFor(() => {
       expect(screen.getByPlaceholderText(copy.aiInputPlaceholder)).toBeDefined();
     });

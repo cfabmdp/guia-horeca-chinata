@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { queryAssistant, resolveAiNavTarget } from '../aiAssistant.ts';
+import { queryAssistant, resolveAiNavTarget, detectQueryIntents } from '../aiAssistant.ts';
 import {
   HOSPITALITY_ITEMS,
   ACCOMMODATION_ITEMS,
@@ -7,7 +7,6 @@ import {
   QUE_HACER_COMPANIES,
 } from '../../data/guideData.ts';
 
-// All valid catalog IDs (used to validate results)
 const ALL_VALID_IDS = new Set([
   ...HOSPITALITY_ITEMS.map((i) => i.id),
   ...ACCOMMODATION_ITEMS.map((i) => i.id),
@@ -45,12 +44,34 @@ describe('resolveAiNavTarget', () => {
   });
 });
 
+describe('detectQueryIntents', () => {
+  it('detects sleep intent', () => {
+    expect(detectQueryIntents('dormir en el centro')).toContain('sleep');
+  });
+
+  it('detects food intent', () => {
+    expect(detectQueryIntents('restaurante para cenar')).toContain('food');
+  });
+
+  it('detects birds intent', () => {
+    expect(detectQueryIntents('observación de aves')).toContain('birds');
+  });
+
+  it('detects multiple intents', () => {
+    const intents = detectQueryIntents('comer y dormir');
+    expect(intents).toContain('food');
+    expect(intents).toContain('sleep');
+  });
+});
+
 describe('queryAssistant — local search, no network required', () => {
-  it('returns a result with items and summary (no isAiFallback field)', async () => {
+  it('returns items, summary and suggestions (no isAiFallback field)', async () => {
     const result = await queryAssistant('comer bien', 'es');
     expect(result).toHaveProperty('items');
     expect(result).toHaveProperty('summary');
+    expect(result).toHaveProperty('suggestions');
     expect('isAiFallback' in result).toBe(false);
+    expect(Array.isArray(result.suggestions)).toBe(true);
   });
 
   it('sleep keywords return accommodation items', async () => {
@@ -129,5 +150,23 @@ describe('queryAssistant — local search, no network required', () => {
   it('French bird keywords return act-aves', async () => {
     const result = await queryAssistant('observation des oiseaux', 'fr');
     expect(result.items.some((it) => it.id === 'act-aves')).toBe(true);
+  });
+
+  it('suggestions do not include already-covered intent', async () => {
+    // After asking about food, suggestions should not include food again
+    const result = await queryAssistant('restaurante para cenar', 'es');
+    const suggestions = result.suggestions;
+    expect(suggestions.every((s) => !s.toLowerCase().includes('comer'))).toBe(true);
+  });
+
+  it('context from previous turns reduces suggestion overlap', async () => {
+    // After sleep + food covered, neither should appear in suggestions
+    const result = await queryAssistant('aves', 'es', undefined, {
+      previousIntents: ['sleep', 'food'],
+    });
+    const suggestions = result.suggestions;
+    // should not suggest sleep or food (already covered)
+    expect(suggestions.every((s) => !s.toLowerCase().includes('dormir'))).toBe(true);
+    expect(suggestions.every((s) => !s.toLowerCase().includes('comer'))).toBe(true);
   });
 });

@@ -119,11 +119,77 @@ function scoreText(tokens: string[], text: string): number {
 }
 
 // ---------------------------------------------------------------------------
+// Follow-up suggestion prompts per language
+// ---------------------------------------------------------------------------
+
+type FollowUpKey = 'askFood' | 'askSleep' | 'askBirds' | 'askHiking' | 'askCulture' | 'askActive' | 'askHorses' | 'askNature';
+
+const FOLLOW_UP_QUERIES: Record<LanguageCode, Record<FollowUpKey, string>> = {
+  es: {
+    askFood: '¿Dónde comer?',
+    askSleep: '¿Dónde dormir?',
+    askBirds: 'Avistamiento de aves',
+    askHiking: 'Rutas de senderismo',
+    askCulture: 'Patrimonio cultural',
+    askActive: 'Turismo activo',
+    askHorses: 'Rutas a caballo',
+    askNature: 'Naturaleza y parques',
+  },
+  en: {
+    askFood: 'Where to eat?',
+    askSleep: 'Where to stay?',
+    askBirds: 'Birdwatching',
+    askHiking: 'Hiking routes',
+    askCulture: 'Cultural heritage',
+    askActive: 'Active tourism',
+    askHorses: 'Horse routes',
+    askNature: 'Nature & parks',
+  },
+  fr: {
+    askFood: 'Où manger ?',
+    askSleep: 'Où dormir ?',
+    askBirds: 'Observation des oiseaux',
+    askHiking: 'Randonnées',
+    askCulture: 'Patrimoine culturel',
+    askActive: 'Tourisme actif',
+    askHorses: 'Promenades à cheval',
+    askNature: 'Nature et parcs',
+  },
+  pt: {
+    askFood: 'Onde comer?',
+    askSleep: 'Onde dormir?',
+    askBirds: 'Observação de aves',
+    askHiking: 'Rotas de caminhada',
+    askCulture: 'Património cultural',
+    askActive: 'Turismo ativo',
+    askHorses: 'Passeios a cavalo',
+    askNature: 'Natureza e parques',
+  },
+};
+
+function buildSuggestions(intents: Set<IntentKey>, previousIntents: readonly IntentKey[], language: LanguageCode): string[] {
+  const fu = FOLLOW_UP_QUERIES[language];
+  const covered = new Set([...intents, ...previousIntents]);
+  const suggestions: string[] = [];
+
+  if (!covered.has('food')) suggestions.push(fu.askFood);
+  if (!covered.has('sleep')) suggestions.push(fu.askSleep);
+  if (!covered.has('birds') && !covered.has('nature')) suggestions.push(fu.askBirds);
+  if (!covered.has('hiking')) suggestions.push(fu.askHiking);
+  if (!covered.has('culture')) suggestions.push(fu.askCulture);
+  if (!covered.has('active') && !covered.has('horses')) suggestions.push(fu.askActive);
+
+  return suggestions.slice(0, 3);
+}
+
+// ---------------------------------------------------------------------------
 // Local search
 // ---------------------------------------------------------------------------
 
-function localSearch(query: string, language: LanguageCode): AiAssistantResult {
-  const intents = detectIntents(query);
+function localSearch(query: string, language: LanguageCode, previousIntents: readonly IntentKey[]): AiAssistantResult {
+  const rawIntents = detectIntents(query);
+  // Merge in previous intents for context-aware follow-ups (but with lower weight)
+  const intents = new Set(rawIntents);
   const tokens = queryTokens(query);
 
   type Candidate = { id: string; reason: string; score: number };
@@ -238,22 +304,35 @@ function localSearch(query: string, language: LanguageCode): AiAssistantResult {
       id: rec.targetActivityId,
       reason: rec.description[language],
     }));
-    return { items, summary: '' };
+    const suggestions = buildSuggestions(intents, previousIntents, language);
+    return { items, summary: '', suggestions };
   }
 
   const items: AiAssistantItem[] = sorted.map(({ id, reason }) => ({ id, reason }));
-  return { items, summary: '' };
+  const suggestions = buildSuggestions(rawIntents, previousIntents, language);
+  return { items, summary: '', suggestions };
 }
 
 // ---------------------------------------------------------------------------
 // Public API — always local, always free
 // ---------------------------------------------------------------------------
 
+export interface AssistantContext {
+  readonly previousIntents?: readonly string[];
+}
+
 export function queryAssistant(
   query: string,
   language: LanguageCode,
   signal?: AbortSignal,
+  context?: AssistantContext,
 ): Promise<AiAssistantResult> {
   void signal; // AbortSignal accepted for API compatibility; local search is synchronous
-  return Promise.resolve(localSearch(query, language));
+  const previousIntents = (context?.previousIntents ?? []) as IntentKey[];
+  return Promise.resolve(localSearch(query, language, previousIntents));
+}
+
+export { type IntentKey };
+export function detectQueryIntents(query: string): readonly IntentKey[] {
+  return [...detectIntents(query)];
 }

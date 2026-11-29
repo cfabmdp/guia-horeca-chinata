@@ -99,7 +99,6 @@ export interface UiDictionary {
     readonly medio: string;
     readonly alto: string;
   };
-  readonly footerDisclaimer: string;
   readonly aiButton: string;
   readonly aiModalTitle: string;
   readonly aiInputPlaceholder: string;
@@ -107,6 +106,9 @@ export interface UiDictionary {
   readonly aiResultsTitle: string;
   readonly aiNoResults: string;
   readonly aiLoading: string;
+  readonly aiShortLabel: string;
+  readonly aiSuggestionsLabel: string;
+  readonly lineaVerdeShortLabel: string;
   readonly lineaVerdeTitle: string;
   readonly lineaVerdeSubtitle: string;
   readonly lineaVerdeMenuLabel: string;
@@ -213,7 +215,6 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
       medio: '⚡ Medio (algo de desnivel)',
       alto: '⛰️ Alto (montaña o larga distancia)',
     },
-    footerDisclaimer: 'Guía HORECA Chinata · Inventario y recursos locales en validación (specs/02-datos-horeca.md)',
     aiButton: 'Pregunta a la guía',
     aiModalTitle: '¿Qué buscas en Malpartida?',
     aiInputPlaceholder: '¿Qué buscas? p. ej. «restaurante para cenar», «dónde dormir con piscina»',
@@ -221,6 +222,9 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     aiResultsTitle: '🌟 Resultados:',
     aiNoResults: 'No hemos encontrado nada para esa búsqueda. Prueba con otras palabras.',
     aiLoading: 'Buscando…',
+    aiShortLabel: 'Consulta\ninteligente',
+    aiSuggestionsLabel: 'Seguir explorando:',
+    lineaVerdeShortLabel: 'Noticias',
     lineaVerdeTitle: '🌿 Línea Verde',
     lineaVerdeSubtitle: 'Noticias y comunicaciones del municipio de Malpartida de Plasencia',
     lineaVerdeMenuLabel: '🌿 Noticias del municipio',
@@ -324,7 +328,6 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
       medio: '⚡ Medium (some slope)',
       alto: '⛰️ High (mountain or long distance)',
     },
-    footerDisclaimer: 'HORECA Chinata Guide · Local inventory & assets pending validation (specs/02-datos-horeca.md)',
     aiButton: 'Ask the guide',
     aiModalTitle: 'What are you looking for in Malpartida?',
     aiInputPlaceholder: 'What are you looking for? e.g. «restaurant for dinner», «accommodation with pool»',
@@ -332,6 +335,9 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     aiResultsTitle: '🌟 Results:',
     aiNoResults: 'Nothing found for that search. Try different words.',
     aiLoading: 'Searching…',
+    aiShortLabel: 'Smart\nsearch',
+    aiSuggestionsLabel: 'Keep exploring:',
+    lineaVerdeShortLabel: 'News',
     lineaVerdeTitle: '🌿 Línea Verde',
     lineaVerdeSubtitle: 'News and announcements from Malpartida de Plasencia',
     lineaVerdeMenuLabel: '🌿 Municipal news',
@@ -437,7 +443,6 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
       medio: '⚡ Moyen (un peu de dénivelé)',
       alto: '⛰️ Élevé (montagne ou longue distance)',
     },
-    footerDisclaimer: 'Guide HORECA Chinata · Inventaire et ressources locales en cours de validation (specs/02-datos-horeca.md)',
     aiButton: 'Interrogez le guide',
     aiModalTitle: 'Que cherchez-vous à Malpartida ?',
     aiInputPlaceholder: 'Que cherchez-vous ? ex. «restaurant pour dîner», «hébergement avec piscine»',
@@ -445,6 +450,9 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     aiResultsTitle: '🌟 Résultats :',
     aiNoResults: 'Rien trouvé pour cette recherche. Essayez d\'autres mots.',
     aiLoading: 'Recherche en cours…',
+    aiShortLabel: 'Consultation\nintelligente',
+    aiSuggestionsLabel: 'Explorer encore :',
+    lineaVerdeShortLabel: 'Actualités',
     lineaVerdeTitle: '🌿 Línea Verde',
     lineaVerdeSubtitle: 'Actualités et communications de la commune de Malpartida de Plasencia',
     lineaVerdeMenuLabel: '🌿 Actualités municipales',
@@ -550,7 +558,6 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
       medio: '⚡ Médio (algum desnível)',
       alto: '⛰️ Alto (montanha ou longa distância)',
     },
-    footerDisclaimer: 'Guia HORECA Chinata · Inventário e recursos locais em validação (specs/02-datos-horeca.md)',
     aiButton: 'Pergunte ao guia',
     aiModalTitle: 'O que procura em Malpartida?',
     aiInputPlaceholder: 'O que procura? ex. «restaurante para jantar», «alojamento com piscina»',
@@ -558,6 +565,9 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     aiResultsTitle: '🌟 Resultados:',
     aiNoResults: 'Nada encontrado para essa pesquisa. Experimente outras palavras.',
     aiLoading: 'A pesquisar…',
+    aiShortLabel: 'Consulta\ninteligente',
+    aiSuggestionsLabel: 'Continuar a explorar:',
+    lineaVerdeShortLabel: 'Notícias',
     lineaVerdeTitle: '🌿 Línea Verde',
     lineaVerdeSubtitle: 'Notícias e comunicações do município de Malpartida de Plasencia',
     lineaVerdeMenuLabel: '🌿 Notícias do município',

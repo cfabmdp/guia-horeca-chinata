@@ -3,6 +3,7 @@ import type { UiDictionary } from '../data/i18n.ts';
 import type {
   AiAssistantResult,
   AiNavTarget,
+  ConversationTurn,
   LanguageCode,
 } from '../types/horeca.ts';
 import {
@@ -11,7 +12,11 @@ import {
   MUNICIPAL_ACTIVITIES,
   QUE_HACER_COMPANIES,
 } from '../data/guideData.ts';
-import { queryAssistant, resolveAiNavTarget } from '../utils/aiAssistant.ts';
+import {
+  detectQueryIntents,
+  queryAssistant,
+  resolveAiNavTarget,
+} from '../utils/aiAssistant.ts';
 
 interface AiAssistantModalProps {
   readonly isOpen: boolean;
@@ -21,13 +26,8 @@ interface AiAssistantModalProps {
   readonly onNavigate: (target: AiNavTarget) => void;
 }
 
-// Lightweight lookup for display info (name + category) from any catalog id
 function getEntityDisplayInfo(id: string): { name: string; category: string } | null {
-  const all = [
-    ...HOSPITALITY_ITEMS,
-    ...ACCOMMODATION_ITEMS,
-    ...QUE_HACER_COMPANIES,
-  ];
+  const all = [...HOSPITALITY_ITEMS, ...ACCOMMODATION_ITEMS, ...QUE_HACER_COMPANIES];
   const entity = all.find((e) => e.id === id);
   if (entity) return { name: entity.name, category: entity.categoryKey };
 
@@ -44,6 +44,70 @@ function getEntityDisplayInfo(id: string): { name: string; category: string } | 
   return null;
 }
 
+function ResultList({
+  result,
+  copy,
+  onNavigate,
+  onSuggestion,
+}: {
+  result: AiAssistantResult;
+  copy: UiDictionary;
+  onNavigate: (target: AiNavTarget) => void;
+  onSuggestion: (q: string) => void;
+}) {
+  return (
+    <div className="space-y-2.5 rounded-[24px] bg-[#eef2ea] p-4">
+      <strong className="block text-sm text-[#1f2a24]">{copy.aiResultsTitle}</strong>
+      {result.summary && <p className="text-xs text-stone-600">{result.summary}</p>}
+      {result.items.length === 0 && (
+        <p className="text-sm text-stone-600">{copy.aiNoResults}</p>
+      )}
+      {result.items.map((item) => {
+        const info = getEntityDisplayInfo(item.id);
+        const navTarget = resolveAiNavTarget(item.id);
+        return (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onNavigate(navTarget)}
+            className="block w-full rounded-[20px] border-l-4 border-[#2e5c3d] bg-white p-3 text-left transition hover:translate-x-1 hover:bg-stone-50"
+          >
+            {info && (
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-bold text-[#1f2a24]">{info.name}</span>
+                <span className="rounded-full bg-[#eef2ea] px-2 py-0.5 text-[10px] font-semibold text-[#2e5c3d]">
+                  {info.category}
+                </span>
+              </div>
+            )}
+            <p className="mt-0.5 text-xs text-stone-600">{item.reason}</p>
+            <span className="mt-1 block text-[11px] font-semibold text-[#2e5c3d]">
+              {copy.recommenderClickHint}
+            </span>
+          </button>
+        );
+      })}
+      {result.suggestions.length > 0 && (
+        <div className="pt-1">
+          <p className="mb-1.5 text-[11px] font-semibold text-stone-500">{copy.aiSuggestionsLabel}</p>
+          <div className="flex flex-wrap gap-1.5">
+            {result.suggestions.map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => onSuggestion(s)}
+                className="rounded-[40px] border border-[#2e5c3d]/40 bg-white px-3 py-1 text-[11px] font-semibold text-[#2e5c3d] transition hover:bg-[#2e5c3d] hover:text-white"
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function AiAssistantModal({
   isOpen,
   language,
@@ -53,9 +117,10 @@ export function AiAssistantModal({
 }: AiAssistantModalProps) {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'done'>('idle');
-  const [result, setResult] = useState<AiAssistantResult | null>(null);
+  const [history, setHistory] = useState<ConversationTurn[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!isOpen) {
@@ -74,10 +139,21 @@ export function AiAssistantModal({
     };
   }, [isOpen, onClose]);
 
+  // Scroll to bottom on new turn (scrollIntoView may be absent in test envs)
+  useEffect(() => {
+    if (history.length > 0 && typeof bottomRef.current?.scrollIntoView === 'function') {
+      bottomRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [history.length]);
+
   if (!isOpen) return null;
 
-  const handleSubmit = async () => {
-    const q = query.trim();
+  const previousIntents = history.flatMap((t) =>
+    [...detectQueryIntents(t.query)] as string[]
+  );
+
+  const handleSubmit = async (overrideQuery?: string) => {
+    const q = (overrideQuery ?? query).trim();
     if (!q) return;
 
     abortRef.current?.abort();
@@ -85,16 +161,16 @@ export function AiAssistantModal({
     abortRef.current = controller;
 
     setStatus('loading');
-    setResult(null);
+    if (!overrideQuery) setQuery('');
 
     try {
-      const res = await queryAssistant(q, language, controller.signal);
+      const res = await queryAssistant(q, language, controller.signal, { previousIntents });
       if (!controller.signal.aborted) {
-        setResult(res);
+        setHistory((prev) => [...prev, { query: q, result: res }]);
         setStatus('done');
+        if (overrideQuery) setQuery('');
       }
     } catch {
-      // local search never throws; defensive only
       if (!controller.signal.aborted) setStatus('done');
     }
   };
@@ -103,23 +179,34 @@ export function AiAssistantModal({
     if (event.key === 'Enter') void handleSubmit();
   };
 
+  const handleSuggestion = (q: string) => {
+    void handleSubmit(q);
+  };
+
+  const handleClose = () => {
+    setHistory([]);
+    setQuery('');
+    setStatus('idle');
+    onClose();
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-[5px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="ai-modal-title"
-      onClick={onClose}
+      onClick={handleClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-[460px] overflow-y-auto rounded-[32px] bg-white p-6 shadow-2xl"
+        className="flex max-h-[90vh] w-full max-w-[460px] flex-col overflow-hidden rounded-[32px] bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="mb-4 flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-3 p-6 pb-4">
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             aria-label={copy.backButton}
             className="flex shrink-0 items-center gap-1.5 rounded-[40px] bg-stone-100 px-3.5 py-2 text-sm font-bold text-stone-700 hover:bg-stone-200"
           >
@@ -134,8 +221,31 @@ export function AiAssistantModal({
           </h3>
         </div>
 
+        {/* Scrollable conversation */}
+        <div className="flex-1 overflow-y-auto px-6 pb-2 space-y-4">
+          {history.map((turn, i) => (
+            <div key={i} className="space-y-2">
+              <p className="rounded-[18px] bg-[#2e5c3d] px-4 py-2 text-sm font-semibold text-white self-end w-fit max-w-[85%] ml-auto">
+                {turn.query}
+              </p>
+              <ResultList
+                result={turn.result}
+                copy={copy}
+                onNavigate={onNavigate}
+                onSuggestion={handleSuggestion}
+              />
+            </div>
+          ))}
+
+          {status === 'loading' && (
+            <p className="text-center text-sm text-stone-500">{copy.aiLoading}</p>
+          )}
+
+          <div ref={bottomRef} />
+        </div>
+
         {/* Input */}
-        <div className="flex gap-2">
+        <div className="shrink-0 flex gap-2 border-t border-stone-100 p-4">
           <input
             ref={inputRef}
             type="text"
@@ -154,49 +264,6 @@ export function AiAssistantModal({
             {status === 'loading' ? '…' : copy.aiSubmit}
           </button>
         </div>
-
-        {/* Loading */}
-        {status === 'loading' && (
-          <p className="mt-4 text-center text-sm text-stone-500">{copy.aiLoading}</p>
-        )}
-
-        {/* Results */}
-        {status === 'done' && result && (
-          <div className="mt-4 space-y-2.5 rounded-[24px] bg-[#eef2ea] p-4">
-            <strong className="block text-sm text-[#1f2a24]">{copy.aiResultsTitle}</strong>
-            {result.summary && (
-              <p className="text-xs text-stone-600">{result.summary}</p>
-            )}
-            {result.items.length === 0 && (
-              <p className="text-sm text-stone-600">{copy.aiNoResults}</p>
-            )}
-            {result.items.map((item) => {
-              const info = getEntityDisplayInfo(item.id);
-              const navTarget = resolveAiNavTarget(item.id);
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onNavigate(navTarget)}
-                  className="block w-full rounded-[20px] border-l-4 border-[#2e5c3d] bg-white p-3 text-left transition hover:translate-x-1 hover:bg-stone-50"
-                >
-                  {info && (
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-extrabold text-[#1f2a24]">{info.name}</span>
-                      <span className="rounded-full bg-[#eef2ea] px-2 py-0.5 text-[10px] font-semibold text-[#2e5c3d]">
-                        {info.category}
-                      </span>
-                    </div>
-                  )}
-                  <p className="mt-0.5 text-xs text-stone-600">{item.reason}</p>
-                  <span className="mt-1 block text-[11px] font-semibold text-[#2e5c3d]">
-                    {copy.recommenderClickHint}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
       </div>
     </div>
   );

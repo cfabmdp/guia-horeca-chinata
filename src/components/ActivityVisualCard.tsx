@@ -68,7 +68,7 @@ export function ActivityVisualCard({
       </div>
 
       <div className="relative z-10 mt-2">
-        <h3 className="text-sm font-extrabold leading-tight text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
+        <h3 className="text-sm font-bold leading-tight text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
           {title}
         </h3>
         <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-[#f0f0f0] drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
