@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { UiDictionary } from '../data/i18n.ts';
 
 interface NoticiaItem {
@@ -113,6 +114,60 @@ function NoticiaCard({
 }
 
 // ---------------------------------------------------------------------------
+// Image viewer portal
+// ---------------------------------------------------------------------------
+
+function ImageViewer({
+  src,
+  onClose,
+  copy,
+}: {
+  readonly src: string;
+  readonly onClose: () => void;
+  readonly copy: UiDictionary;
+}) {
+  useEffect(() => {
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [onClose]);
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <button
+        type="button"
+        aria-label={copy.detailClose}
+        onClick={(e) => {
+          e.stopPropagation();
+          onClose();
+        }}
+        className="absolute right-4 top-4 z-10 rounded-full bg-white/20 p-2.5 text-white backdrop-blur-sm transition hover:bg-white/30"
+      >
+        ✕
+      </button>
+      <img
+        src={src}
+        alt=""
+        className="max-h-full max-w-full rounded-xl object-contain shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      />
+    </div>,
+    document.body,
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Detail view
 // ---------------------------------------------------------------------------
 
@@ -125,8 +180,22 @@ function NoticiaDetailView({
   readonly copy: UiDictionary;
   readonly onBack: () => void;
 }) {
+  const [viewerSrc, setViewerSrc] = useState<string | null>(null);
+
+  const handleContentClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement;
+    if (target.tagName === 'IMG') {
+      const src = (target as HTMLImageElement).src;
+      if (src) setViewerSrc(src);
+    }
+  }, []);
+
   return (
     <div className="space-y-4">
+      {viewerSrc !== null && (
+        <ImageViewer src={viewerSrc} onClose={() => setViewerSrc(null)} copy={copy} />
+      )}
+
       <div className="flex items-center gap-3">
         <button
           type="button"
@@ -145,8 +214,9 @@ function NoticiaDetailView({
 
       {/* Sanitized HTML content — server already stripped scripts/on* attrs */}
       <div
-        className="prose prose-sm max-w-none rounded-[20px] bg-white p-5 shadow-xs [&_img]:mx-auto [&_img]:max-w-full [&_img]:rounded-xl [&_img]:object-contain"
+        className="prose prose-sm max-w-none rounded-[20px] bg-white p-5 shadow-xs [&_img]:mx-auto [&_img]:max-w-full [&_img]:cursor-zoom-in [&_img]:rounded-xl [&_img]:object-contain"
         dangerouslySetInnerHTML={{ __html: detail.contenidoHtml }}
+        onClick={handleContentClick}
       />
 
       <a

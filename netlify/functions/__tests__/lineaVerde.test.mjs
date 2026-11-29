@@ -109,6 +109,56 @@ describe('extractArticleContent', () => {
     expect(result).not.toContain('Cabecera del sitio');
     expect(result).toContain('Artículo.');
   });
+
+  it('removes "Siguiente >" and "Anterior" navigation text nodes', () => {
+    const html = `<html><body><div class="contenido">
+      <p>Artículo real.</p>
+      <span>Siguiente ></span>
+      <span>Anterior</span>
+    </div></body></html>`;
+    const result = extractArticleContent(html);
+    expect(result).toContain('Artículo real.');
+    expect(result).not.toContain('Siguiente');
+    expect(result).not.toContain('Anterior');
+  });
+
+  it('removes page counter elements like "1/ 1949"', () => {
+    const html = `<html><body><div class="contenido">
+      <p>Artículo real.</p>
+      <span>1/ 1949</span>
+      <span>23 / 100</span>
+    </div></body></html>`;
+    const result = extractArticleContent(html);
+    expect(result).toContain('Artículo real.');
+    expect(result).not.toContain('1/ 1949');
+    expect(result).not.toContain('23 / 100');
+  });
+
+  it('removes links to other comunicaciones and cleans up empty containers', () => {
+    const html = `<html><body><div class="contenido">
+      <p>Artículo principal.</p>
+      <ul>
+        <li><a href="?comunicacion=123">Noticia relacionada</a></li>
+        <li><a href="?comunicacion=456">Otra noticia</a></li>
+      </ul>
+    </div></body></html>`;
+    const result = extractArticleContent(html);
+    expect(result).toContain('Artículo principal.');
+    expect(result).not.toContain('Noticia relacionada');
+    expect(result).not.toContain('Otra noticia');
+  });
+
+  it('removes emoji/symbol wall elements', () => {
+    const html = `<html><body><div class="contenido">
+      <p>Texto real.</p>
+      <p>🌿🌿🌿🌿🌿</p>
+      <span>⭐⭐⭐⭐⭐</span>
+    </div></body></html>`;
+    const result = extractArticleContent(html);
+    expect(result).toContain('Texto real.');
+    expect(result).not.toContain('🌿🌿🌿');
+    expect(result).not.toContain('⭐⭐⭐⭐');
+  });
 });
 
 // ---------------------------------------------------------------------------

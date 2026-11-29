@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LineaVerdeView } from '../LineaVerdeView.tsx';
 import { getUiCopy } from '../../data/i18n.ts';
@@ -33,6 +33,14 @@ const MOCK_DETAIL = {
   fecha: '28/11/2026',
   url: 'https://www.lineaverdemalpartidadeplasencia.es/lv/comunicaciones.asp?comunicacion=123',
   contenidoHtml: '<p>Contenido de la noticia municipal.</p>',
+};
+
+const MOCK_DETAIL_WITH_IMAGE = {
+  id: '123',
+  titulo: 'Noticia de prueba con imagen',
+  fecha: '28/11/2026',
+  url: 'https://www.lineaverdemalpartidadeplasencia.es/lv/comunicaciones.asp?comunicacion=123',
+  contenidoHtml: '<p>Texto noticia.</p><img src="https://example.com/foto.jpg" alt="Foto noticia" />',
 };
 
 function mockFetch(listPayload = MOCK_LIST, detailPayload = MOCK_DETAIL) {
@@ -217,6 +225,52 @@ describe('LineaVerdeView', () => {
     await user.click(cardBtn);
     await waitFor(() => {
       expect(document.body.textContent).toContain('Contenido de la noticia municipal.');
+    });
+  });
+
+  // ---- Image viewer tests ----
+
+  it('clicking an img in detail content opens image viewer portal', async () => {
+    mockFetch(MOCK_LIST, MOCK_DETAIL_WITH_IMAGE);
+    const user = userEvent.setup();
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    await user.click(screen.getAllByRole('button', { name: copy.lineaVerdeReadMore })[0]);
+    await waitFor(() => screen.getByAltText('Foto noticia'));
+    await user.click(screen.getByAltText('Foto noticia'));
+    await waitFor(() => {
+      expect(document.body.querySelector('[role="dialog"]')).toBeTruthy();
+    });
+  });
+
+  it('image viewer closes on Escape key', async () => {
+    mockFetch(MOCK_LIST, MOCK_DETAIL_WITH_IMAGE);
+    const user = userEvent.setup();
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    await user.click(screen.getAllByRole('button', { name: copy.lineaVerdeReadMore })[0]);
+    await waitFor(() => screen.getByAltText('Foto noticia'));
+    await user.click(screen.getByAltText('Foto noticia'));
+    await waitFor(() => document.body.querySelector('[role="dialog"]'));
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+    });
+  });
+
+  it('image viewer closes on backdrop click', async () => {
+    mockFetch(MOCK_LIST, MOCK_DETAIL_WITH_IMAGE);
+    const user = userEvent.setup();
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    await user.click(screen.getAllByRole('button', { name: copy.lineaVerdeReadMore })[0]);
+    await waitFor(() => screen.getByAltText('Foto noticia'));
+    await user.click(screen.getByAltText('Foto noticia'));
+    await waitFor(() => document.body.querySelector('[role="dialog"]'));
+    const backdrop = document.body.querySelector('[role="dialog"]') as HTMLElement;
+    fireEvent.click(backdrop);
+    await waitFor(() => {
+      expect(document.body.querySelector('[role="dialog"]')).toBeNull();
     });
   });
 });
