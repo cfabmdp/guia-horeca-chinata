@@ -478,6 +478,82 @@ describe('LineaVerdeView', () => {
     expect(screen.queryByText('Texto real.')).toBeTruthy();
   });
 
+  // ---- load-more-error tests ----
+
+  it('shows load-more-error message when page 2 fetch fails, preserving page 1 items', async () => {
+    // Page 2 fetch rejects (network error / timeout)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((url: string) => {
+        if (url.includes('?id=')) {
+          return Promise.resolve({ ok: true, json: async () => MOCK_DETAIL });
+        }
+        const m = url.match(/[?&]page=(\d+)/);
+        const pageNum = m ? parseInt(m[1]) : 1;
+        if (pageNum === 1) return Promise.resolve({ ok: true, json: async () => MOCK_PAGE_1 });
+        return Promise.reject(new Error('Network error on page 2'));
+      }),
+    );
+    const user = userEvent.setup();
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    // Trigger load-more
+    await user.click(screen.getByRole('button', { name: copy.lineaVerdeLoadMore }));
+    // Error message must appear
+    await waitFor(() => {
+      expect(screen.getByText(copy.lineaVerdeLoadMoreError)).toBeDefined();
+    });
+    // Page 1 items must still be visible
+    expect(screen.getByText('Noticia de prueba con imagen')).toBeDefined();
+    expect(screen.getByText('Noticia sin imagen')).toBeDefined();
+  });
+
+  it('retry button in load-more-error state reloads page 2', async () => {
+    let page2Attempts = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((url: string) => {
+        const m = url.match(/[?&]page=(\d+)/);
+        const pageNum = m ? parseInt(m[1]) : 1;
+        if (pageNum === 1) return Promise.resolve({ ok: true, json: async () => MOCK_PAGE_1 });
+        page2Attempts++;
+        // Fail on first attempt, succeed on second
+        if (page2Attempts === 1) return Promise.reject(new Error('Network error'));
+        return Promise.resolve({ ok: true, json: async () => MOCK_PAGE_2 });
+      }),
+    );
+    const user = userEvent.setup();
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    // Trigger initial load-more (fails)
+    await user.click(screen.getByRole('button', { name: copy.lineaVerdeLoadMore }));
+    await waitFor(() => screen.getByText(copy.lineaVerdeLoadMoreError));
+    // Click the retry button (which also says lineaVerdeLoadMore)
+    const retryBtns = screen.getAllByRole('button', { name: copy.lineaVerdeLoadMore });
+    await user.click(retryBtns[retryBtns.length - 1]); // the one in the error panel
+    // Page 2 items must appear
+    await waitFor(() => {
+      expect(screen.getByText('Noticia página 2')).toBeDefined();
+    });
+    expect(screen.queryByText(copy.lineaVerdeLoadMoreError)).toBeNull();
+  });
+
+  it('empty page 2 response sets hasMore=false and hides load-more button', async () => {
+    // Server returns { items: [], hasMore: false } for page 2
+    const emptyPage2 = { items: [], page: 2, hasMore: false, actualizacion: '2026-11-29T10:00:00.000Z' };
+    mockFetch({ 1: MOCK_PAGE_1, 2: emptyPage2 });
+    const user = userEvent.setup();
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    await user.click(screen.getByRole('button', { name: copy.lineaVerdeLoadMore }));
+    // After loading an empty page 2, hasMore is false — load-more button disappears
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: copy.lineaVerdeLoadMore })).toBeNull();
+    });
+    // Page 1 items still visible
+    expect(screen.getByText('Noticia de prueba con imagen')).toBeDefined();
+  });
+
   it('renders items from a legacy payload missing page/hasMore fields', async () => {
     // Server returns only { items, actualizacion } — no page or hasMore
     const legacyPayload = {

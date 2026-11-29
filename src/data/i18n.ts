@@ -120,6 +120,7 @@ export interface UiDictionary {
   readonly lineaVerdeOpenOriginal: string;
   readonly lineaVerdeNoImage: string;
   readonly lineaVerdeLoadMore: string;
+  readonly lineaVerdeLoadMoreError: string;
   readonly detailClose: string;
   readonly detailZoneLabel: string;
   readonly detailHighlightsLabel: string;
@@ -241,6 +242,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     lineaVerdeOpenOriginal: 'Ver en Línea Verde',
     lineaVerdeNoImage: 'Sin imagen',
     lineaVerdeLoadMore: 'Cargar más noticias',
+    lineaVerdeLoadMoreError: 'Error al cargar más noticias. Inténtalo de nuevo.',
     detailClose: 'Cerrar',
     detailZoneLabel: 'Zona',
     detailHighlightsLabel: 'Destacados',
@@ -359,6 +361,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     lineaVerdeOpenOriginal: 'View on Línea Verde',
     lineaVerdeNoImage: 'No image',
     lineaVerdeLoadMore: 'Load more news',
+    lineaVerdeLoadMoreError: 'Could not load more news. Please try again.',
     detailClose: 'Close',
     detailZoneLabel: 'Area',
     detailHighlightsLabel: 'Highlights',
@@ -479,6 +482,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     lineaVerdeOpenOriginal: 'Voir sur Línea Verde',
     lineaVerdeNoImage: 'Sans image',
     lineaVerdeLoadMore: "Charger plus d'actualités",
+    lineaVerdeLoadMoreError: "Impossible de charger plus d'actualités. Réessayez.",
     detailClose: 'Fermer',
     detailZoneLabel: 'Zone',
     detailHighlightsLabel: 'Points forts',
@@ -599,6 +603,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     lineaVerdeOpenOriginal: 'Ver na Línea Verde',
     lineaVerdeNoImage: 'Sem imagem',
     lineaVerdeLoadMore: 'Carregar mais notícias',
+    lineaVerdeLoadMoreError: 'Não foi possível carregar mais notícias. Tente novamente.',
     detailClose: 'Fechar',
     detailZoneLabel: 'Zona',
     detailHighlightsLabel: 'Destaques',

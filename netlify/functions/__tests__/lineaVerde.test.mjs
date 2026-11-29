@@ -379,6 +379,23 @@ describe('handler (paged list)', () => {
     expect(body.items[0].imagen).toBeNull();
   });
 
+  it('page=2 with no results returns empty items and hasMore=false instead of 502', async () => {
+    // Site returns valid HTML but with no article links (e.g. past the last page)
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => '<html><body><p>No hay más resultados.</p></body></html>',
+    }));
+    const req = { url: `${BASE}/.netlify/functions/linea-verde?page=2` };
+    const res = await handler(req);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(Array.isArray(body.items)).toBe(true);
+    expect(body.items).toHaveLength(0);
+    expect(body.hasMore).toBe(false);
+    expect(body.page).toBe(2);
+    expect(typeof body.actualizacion).toBe('string');
+  });
+
   it('page=1 fetches the base listing URL without ?pag= parameter', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,

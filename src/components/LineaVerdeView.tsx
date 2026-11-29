@@ -29,7 +29,7 @@ interface LineaVerdeViewProps {
   readonly copy: UiDictionary;
 }
 
-type ListPhase = 'loading-initial' | 'loading-more' | 'done' | 'error';
+type ListPhase = 'loading-initial' | 'loading-more' | 'done' | 'error' | 'load-more-error';
 
 type DetailState =
   | { readonly status: 'loading' }
@@ -286,6 +286,9 @@ export function LineaVerdeView({ copy }: LineaVerdeViewProps) {
   const [detailState, setDetailState] = useState<DetailState | null>(null);
   const [fetchKey, setFetchKey] = useState(0);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  // Stable ref used by IntersectionObserver callback to avoid re-creating the observer
+  // every time loadMore changes (i.e. when page/phase/hasMore state updates).
+  const loadMoreRef = useRef<() => void>(() => {});
 
   const loadPage = useCallback(async (pageToLoad: number, unmountSignal?: AbortSignal) => {
     const isFirst = pageToLoad === 1;
@@ -324,7 +327,7 @@ export function LineaVerdeView({ copy }: LineaVerdeViewProps) {
       setPhase('done');
     } catch {
       if (!unmountSignal?.aborted) {
-        setPhase(isFirst ? 'error' : 'done');
+        setPhase(isFirst ? 'error' : 'load-more-error');
       }
     } finally {
       clearTimeout(timeoutId);
@@ -339,23 +342,31 @@ export function LineaVerdeView({ copy }: LineaVerdeViewProps) {
     return () => controller.abort();
   }, [loadPage, fetchKey]);
 
+  // Allow retry from load-more-error too
   const loadMore = useCallback(() => {
-    if (phase !== 'done' || !hasMore) return;
+    if ((phase !== 'done' && phase !== 'load-more-error') || !hasMore) return;
     void loadPage(page + 1);
   }, [phase, hasMore, page, loadPage]);
 
-  // IntersectionObserver — auto-trigger when sentinel enters viewport
+  // Keep the ref in sync so the observer always calls the latest loadMore
+  useEffect(() => {
+    loadMoreRef.current = loadMore;
+  }, [loadMore]);
+
+  // IntersectionObserver — only active when phase='done' and there are more pages.
+  // Does NOT depend on loadMore directly (uses ref) to prevent the observer from
+  // being re-created on every page/state change, which caused immediate re-firing.
   useEffect(() => {
     if (phase !== 'done' || !hasMore) return;
     if (typeof IntersectionObserver === 'undefined') return;
     const obs = new IntersectionObserver(
-      (entries) => { if (entries[0]?.isIntersecting) loadMore(); },
+      (entries) => { if (entries[0]?.isIntersecting) loadMoreRef.current(); },
       { rootMargin: '200px' },
     );
     const el = sentinelRef.current;
     if (el) obs.observe(el);
     return () => obs.disconnect();
-  }, [phase, hasMore, loadMore]);
+  }, [phase, hasMore]);
 
   const handleSelectNoticia = useCallback(async (id: string) => {
     setDetailState({ status: 'loading' });
@@ -444,7 +455,7 @@ export function LineaVerdeView({ copy }: LineaVerdeViewProps) {
         </div>
       )}
 
-      {(phase === 'done' || phase === 'loading-more') && items.length > 0 && (
+      {(phase === 'done' || phase === 'loading-more' || phase === 'load-more-error') && items.length > 0 && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((noticia) => (
             <NoticiaCard
@@ -460,6 +471,19 @@ export function LineaVerdeView({ copy }: LineaVerdeViewProps) {
       {phase === 'loading-more' && (
         <div className="flex justify-center py-2">
           <p className="text-sm text-[#5a6b5e]">{copy.lineaVerdeLoading}</p>
+        </div>
+      )}
+
+      {phase === 'load-more-error' && (
+        <div className="flex flex-col items-center gap-3 rounded-[20px] border border-red-200 bg-red-50 px-5 py-4 text-center">
+          <p className="text-sm text-red-600">{copy.lineaVerdeLoadMoreError}</p>
+          <button
+            type="button"
+            onClick={loadMore}
+            className="rounded-[40px] bg-[#eef2ea] px-5 py-2.5 text-sm font-bold text-[#2e5c3d] transition hover:bg-[#d4e4c8]"
+          >
+            {copy.lineaVerdeLoadMore}
+          </button>
         </div>
       )}
 

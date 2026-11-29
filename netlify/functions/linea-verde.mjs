@@ -258,7 +258,8 @@ async function extractPage(pageNum) {
   const { items, hasMore } = await fetchOnePage(lvPage);
 
   if (items.length === 0 && pageNum > 1) {
-    throw new Error(`Página ${pageNum} sin resultados`);
+    // Past the end of content — return a valid empty page, not an error
+    return { items: [], page: pageNum, hasMore: false, actualizacion: new Date().toISOString() };
   }
   if (items.length === 0) {
     throw new Error("No se encontraron noticias en la página de origen");
