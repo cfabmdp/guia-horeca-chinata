@@ -358,6 +358,27 @@ describe('handler (paged list)', () => {
     expect(body.page).toBe(1);
   });
 
+  it('failed thumbnail sub-fetch does not block or fail page=1 listing', async () => {
+    // Main listing call succeeds; detail-image sub-fetches fail (timeout / network error)
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async (url) => {
+      const urlStr = String(url);
+      if (urlStr.includes('comunicacion=')) {
+        // Simulate a failed detail-image fetch (would happen on timeout or network error)
+        throw new Error('Network error on thumbnail sub-fetch');
+      }
+      return { ok: true, text: async () => makeListHtml(7001, { hasNext: false }) };
+    }));
+    const req = { url: `${BASE}/.netlify/functions/linea-verde?page=1` };
+    const res = await handler(req);
+    // Listing must succeed even though the thumbnail sub-fetch threw
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(Array.isArray(body.items)).toBe(true);
+    expect(body.items.length).toBeGreaterThan(0);
+    // imagen is null because the sub-fetch failed — that is the expected graceful result
+    expect(body.items[0].imagen).toBeNull();
+  });
+
   it('page=1 fetches the base listing URL without ?pag= parameter', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,

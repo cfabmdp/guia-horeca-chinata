@@ -83,6 +83,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals(); // prevent stubbed IntersectionObserver / fetch from leaking
   vi.useRealTimers(); // cleanup in case any test activated fake timers
 });
 
@@ -435,6 +436,47 @@ describe('LineaVerdeView', () => {
     expect(screen.getByText(copy.lineaVerdeError)).toBeDefined();
     // afterEach calls vi.useRealTimers()
   }, 10000);
+
+  it('zoomed image inside viewer has an anchor link to the original src', async () => {
+    mockFetch({ 1: MOCK_PAGE_1 }, MOCK_DETAIL_WITH_IMAGE);
+    const user = userEvent.setup();
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    await user.click(screen.getAllByRole('button', { name: copy.lineaVerdeReadMore })[0]);
+    await waitFor(() => screen.getByAltText('Foto noticia'));
+    await user.click(screen.getByAltText('Foto noticia'));
+    await waitFor(() => document.body.querySelector('[role="dialog"]'));
+    const dialog = document.body.querySelector('[role="dialog"]') as HTMLElement;
+    const link = dialog.querySelector('a') as HTMLAnchorElement;
+    expect(link).toBeTruthy();
+    expect(link.href).toContain('foto.jpg');
+    expect(link.target).toBe('_blank');
+    expect(link.rel).toContain('noopener');
+  });
+
+  it('clicking img wrapped in <a> in detail content opens viewer without following the anchor', async () => {
+    // Detail HTML with image inside an anchor — common in scraped content.
+    // handleContentClick must call e.preventDefault()/stopPropagation() so the
+    // browser does not open/download the image href while the viewer opens.
+    mockFetch({ 1: MOCK_PAGE_1 }, {
+      ...MOCK_DETAIL,
+      contenidoHtml:
+        '<p>Texto real.</p>' +
+        '<a href="https://example.com/foto.jpg"><img src="https://example.com/foto.jpg" alt="Linked foto" /></a>',
+    });
+    const user = userEvent.setup();
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    await user.click(screen.getAllByRole('button', { name: copy.lineaVerdeReadMore })[0]);
+    await waitFor(() => screen.getByAltText('Linked foto'));
+    await user.click(screen.getByAltText('Linked foto'));
+    // Viewer must open — proves handleContentClick intercepted the click
+    await waitFor(() => {
+      expect(document.body.querySelector('[role="dialog"]')).toBeTruthy();
+    });
+    // Detail view is still rendered — no navigation away from the page occurred
+    expect(screen.queryByText('Texto real.')).toBeTruthy();
+  });
 
   it('renders items from a legacy payload missing page/hasMore fields', async () => {
     // Server returns only { items, actualizacion } — no page or hasMore

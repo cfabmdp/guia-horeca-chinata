@@ -188,12 +188,19 @@ function ImageViewer({
       >
         ✕
       </button>
-      <img
-        src={src}
-        alt=""
-        className="max-h-full max-w-full rounded-xl object-contain shadow-2xl"
+      {/* Clicking the zoomed image opens/downloads it in a new tab */}
+      <a
+        href={src}
+        target="_blank"
+        rel="noopener noreferrer"
         onClick={(e) => e.stopPropagation()}
-      />
+      >
+        <img
+          src={src}
+          alt=""
+          className="max-h-full max-w-full cursor-pointer rounded-xl object-contain shadow-2xl"
+        />
+      </a>
     </div>,
     document.body,
   );
@@ -217,6 +224,9 @@ function NoticiaDetailView({
   const handleContentClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement;
     if (target.tagName === 'IMG') {
+      // Prevent the parent <a> (if any) from navigating or downloading the image
+      e.preventDefault();
+      e.stopPropagation();
       const src = (target as HTMLImageElement).src;
       if (src) setViewerSrc(src);
     }

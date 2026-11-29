@@ -184,7 +184,7 @@ export function extractMainImage(rawHtml, baseUrl = BASE) {
 
 async function fetchOnePage(lvPage) {
   const url = `${LIST_URL}${lvPage > 0 ? `?pag=${lvPage}` : ""}`;
-  const res = await fetch(url, { headers: FETCH_HEADERS, signal: AbortSignal.timeout(8000) });
+  const res = await fetch(url, { headers: FETCH_HEADERS, signal: AbortSignal.timeout(6000) });
   if (!res.ok) return { items: [], hasMore: false };
 
   const html = await res.text();
@@ -235,7 +235,7 @@ async function fetchOnePage(lvPage) {
 
 async function fetchDetailImage(articleUrl) {
   try {
-    const res = await fetch(articleUrl, { headers: FETCH_HEADERS, signal: AbortSignal.timeout(6000) });
+    const res = await fetch(articleUrl, { headers: FETCH_HEADERS, signal: AbortSignal.timeout(2500) });
     if (!res.ok) return null;
     const html = await res.text();
     return extractMainImage(html);
