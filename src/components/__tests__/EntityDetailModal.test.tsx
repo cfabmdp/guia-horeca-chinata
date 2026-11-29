@@ -134,9 +134,23 @@ describe('EntityDetailModal', () => {
 
   it('renders as a centered modal overlay (items-center)', () => {
     render(<EntityDetailModal item={mockItem} language="es" copy={copy} onClose={vi.fn()} />);
-    // role="dialog" is on the overlay div itself
     const dialog = screen.getByRole('dialog');
     expect(dialog.className).toContain('items-center');
     expect(dialog.className).not.toContain('items-end');
+  });
+
+  it('renders via portal into document.body', () => {
+    render(<EntityDetailModal item={mockItem} language="es" copy={copy} onClose={vi.fn()} />);
+    // With createPortal the dialog is a direct child of document.body, not of the render container
+    expect(document.body.querySelector('[role="dialog"]')).toBeTruthy();
+  });
+
+  it('locks body scroll when open and restores on unmount', () => {
+    const { unmount } = render(
+      <EntityDetailModal item={mockItem} language="es" copy={copy} onClose={vi.fn()} />,
+    );
+    expect(document.body.style.overflow).toBe('hidden');
+    unmount();
+    expect(document.body.style.overflow).toBe('');
   });
 });

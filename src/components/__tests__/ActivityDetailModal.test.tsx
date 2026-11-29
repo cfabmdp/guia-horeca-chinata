@@ -117,4 +117,18 @@ describe('ActivityDetailModal', () => {
     expect(dialog.className).toContain('items-center');
     expect(dialog.className).not.toContain('items-end');
   });
+
+  it('renders via portal into document.body', () => {
+    render(<ActivityDetailModal card={mockCard} language="es" copy={copy} onClose={vi.fn()} />);
+    expect(document.body.querySelector('[role="dialog"]')).toBeTruthy();
+  });
+
+  it('locks body scroll when open and restores on unmount', () => {
+    const { unmount } = render(
+      <ActivityDetailModal card={mockCard} language="es" copy={copy} onClose={vi.fn()} />,
+    );
+    expect(document.body.style.overflow).toBe('hidden');
+    unmount();
+    expect(document.body.style.overflow).toBe('');
+  });
 });

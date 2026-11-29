@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import type { UiDictionary } from '../data/i18n.ts';
 import type { EntityCardItem, LanguageCode } from '../types/horeca.ts';
 import { getGoogleMapsSearchUrl } from '../utils/locationLinks.ts';
@@ -30,7 +31,12 @@ export function EntityDetailModal({
     return () => window.removeEventListener('keydown', handleKey);
   }, [item, onClose]);
 
-  // Reset scroll position when item changes (scrollTo not available in all envs)
+  useEffect(() => {
+    if (!item) return;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = ''; };
+  }, [item]);
+
   useEffect(() => {
     if (bodyRef.current) bodyRef.current.scrollTop = 0;
   }, [item?.id]);
@@ -44,7 +50,7 @@ export function EntityDetailModal({
     onClose();
   };
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-[5px]"
       role="dialog"
@@ -181,6 +187,7 @@ export function EntityDetailModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
