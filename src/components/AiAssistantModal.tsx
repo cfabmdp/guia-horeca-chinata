@@ -119,6 +119,7 @@ export function AiAssistantModal({
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'done'>('idle');
   const [history, setHistory] = useState<ConversationTurn[]>([]);
+  const [seenIds, setSeenIds] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -174,9 +175,11 @@ export function AiAssistantModal({
         previousIntents,
         lastRecommendedIds,
         lastMainIntent,
+        seenIds,
       });
       if (!controller.signal.aborted) {
         setHistory((prev) => [...prev, { query: q, result: res }]);
+        setSeenIds((prev) => [...new Set([...prev, ...res.items.map((i) => i.id)])]);
         setStatus('done');
         if (overrideQuery) setQuery('');
       }
@@ -197,6 +200,7 @@ export function AiAssistantModal({
     setHistory([]);
     setQuery('');
     setStatus('idle');
+    setSeenIds([]);
     onClose();
   };
 
@@ -232,7 +236,7 @@ export function AiAssistantModal({
         </div>
 
         {/* Scrollable conversation */}
-        <div className="flex-1 overflow-y-auto px-6 pb-2 space-y-4">
+        <div className="flex-1 overflow-y-auto px-6 pb-6 space-y-4">
           {history.map((turn, i) => (
             <div key={i} className="space-y-2">
               <p className="rounded-[18px] bg-[#2e5c3d] px-4 py-2 text-sm font-semibold text-white self-end w-fit max-w-[85%] ml-auto">

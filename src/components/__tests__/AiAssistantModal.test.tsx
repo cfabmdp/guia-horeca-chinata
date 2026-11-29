@@ -127,11 +127,12 @@ describe('AiAssistantModal', () => {
     await waitFor(() => {
       expect(spy).toHaveBeenCalledTimes(2);
     });
-    // Second call should include lastRecommendedIds in context
+    // Second call should include context fields including seenIds
     const secondCallContext = spy.mock.calls[1][3];
     expect(secondCallContext).toHaveProperty('lastRecommendedIds');
     expect(secondCallContext).toHaveProperty('previousIntents');
     expect(secondCallContext).toHaveProperty('lastMainIntent');
+    expect(secondCallContext).toHaveProperty('seenIds');
   });
 
   it('accumulates conversation history (multiple turns visible)', async () => {

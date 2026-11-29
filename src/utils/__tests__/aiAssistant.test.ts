@@ -67,6 +67,42 @@ describe('detectQueryIntents', () => {
     expect(intents).toContain('food');
     expect(intents).toContain('sleep');
   });
+
+  it('detects greeting intent (Spanish)', () => {
+    expect(detectQueryIntents('hola')).toContain('greeting');
+    expect(detectQueryIntents('buenas tardes')).toContain('greeting');
+  });
+
+  it('detects greeting intent (English/French)', () => {
+    expect(detectQueryIntents('hello')).toContain('greeting');
+    expect(detectQueryIntents('bonjour')).toContain('greeting');
+  });
+
+  it('detects plan intent for temporal queries', () => {
+    expect(detectQueryIntents('qué hacer hoy')).toContain('plan');
+    expect(detectQueryIntents('planes para este fin de semana')).toContain('plan');
+  });
+
+  it('detects plan intent for "qué ver"', () => {
+    expect(detectQueryIntents('qué puedo visitar')).toContain('plan');
+  });
+
+  it('detects family intent', () => {
+    expect(detectQueryIntents('actividades para niños')).toContain('family');
+    expect(detectQueryIntents('family activities')).toContain('family');
+  });
+
+  it('detects calm intent', () => {
+    expect(detectQueryIntents('algo tranquilo')).toContain('calm');
+    expect(detectQueryIntents('un paseo relajado')).toContain('calm');
+  });
+
+  it('short word "hoy" does not trigger unrelated intents', () => {
+    const intents = detectQueryIntents('hoy');
+    expect(intents).toContain('plan');
+    expect(intents).not.toContain('sleep');
+    expect(intents).not.toContain('food');
+  });
 });
 
 describe('getPrimaryIntent', () => {
@@ -80,6 +116,10 @@ describe('getPrimaryIntent', () => {
 
   it('returns sleep when only sleep present', () => {
     expect(getPrimaryIntent(['sleep'])).toBe('sleep');
+  });
+
+  it('returns greeting at lower priority than birds', () => {
+    expect(getPrimaryIntent(['greeting', 'birds'])).toBe('birds');
   });
 });
 
@@ -177,6 +217,38 @@ describe('queryAssistant — local search, no network required', () => {
     expect(result.items.some((it) => it.id === 'act-aves')).toBe(true);
   });
 
+  it('normalized query without accents detects birds', async () => {
+    // "observacion de aves" (no accent on "observación") should still detect birds intent
+    const result = await queryAssistant('observacion de aves', 'es');
+    expect(result.items.some((it) => it.id === 'act-aves')).toBe(true);
+  });
+
+  it('greeting returns non-empty mixed results', async () => {
+    const result = await queryAssistant('hola', 'es');
+    expect(result.items.length).toBeGreaterThan(0);
+    expect(result.summary).toContain('Hola');
+  });
+
+  it('temporal plan query returns non-empty results', async () => {
+    const result = await queryAssistant('qué hacer hoy', 'es');
+    expect(result.items.length).toBeGreaterThan(0);
+  });
+
+  it('"hoy" alone returns results (plan intent)', async () => {
+    const result = await queryAssistant('hoy', 'es');
+    expect(result.items.length).toBeGreaterThan(0);
+  });
+
+  it('family intent returns results', async () => {
+    const result = await queryAssistant('actividades para niños', 'es');
+    expect(result.items.length).toBeGreaterThan(0);
+  });
+
+  it('calm intent returns hiking or nature results', async () => {
+    const result = await queryAssistant('algo tranquilo y relajado', 'es');
+    expect(result.items.length).toBeGreaterThan(0);
+  });
+
   it('suggestions do not include already-covered intent', async () => {
     const result = await queryAssistant('restaurante para cenar', 'es');
     expect(result.suggestions.every((s) => !s.toLowerCase().includes('comer'))).toBe(true);
@@ -207,14 +279,29 @@ describe('queryAssistant — local search, no network required', () => {
     expect(overlap.length).toBeLessThan(firstIds.length);
   });
 
+  it('seenIds penalizes all session-seen IDs on alternatives request', async () => {
+    const first = await queryAssistant('dormir', 'es');
+    const firstIds = first.items.map((i) => i.id);
+
+    const second = await queryAssistant('otras opciones', 'es', undefined, {
+      previousIntents: ['sleep'],
+      lastRecommendedIds: firstIds,
+      lastMainIntent: 'sleep',
+      seenIds: firstIds,
+    });
+    const secondIds = second.items.map((i) => i.id);
+    // With seenIds penalizing all, overlap should be even less
+    const overlap = secondIds.filter((id) => firstIds.includes(id));
+    expect(overlap.length).toBeLessThan(firstIds.length);
+  });
+
   it('short follow-up inherits last intent', async () => {
-    // "y para comer" is 3 tokens; but "aves" (1 token) should inherit sleep if lastMainIntent=sleep
+    // 'aves' matches birds intent, so it overrides inherited sleep
     const result = await queryAssistant('aves', 'es', undefined, {
       previousIntents: ['sleep'],
       lastRecommendedIds: [],
       lastMainIntent: 'sleep',
     });
-    // 'aves' matches birds intent, so it overrides inherited sleep
     expect(result.items.some((it) => it.id === 'act-aves')).toBe(true);
   });
 
@@ -224,6 +311,6 @@ describe('queryAssistant — local search, no network required', () => {
       lastRecommendedIds: [],
       lastMainIntent: 'sleep',
     });
-    expect(result.summary).toBe('Aquí tienes otras opciones diferentes a las anteriores.');
+    expect(result.summary).toBe('Aquí tienes otras opciones, distintas a las anteriores.');
   });
 });
