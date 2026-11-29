@@ -12,8 +12,10 @@ import type {
   VisualActivityCard,
 } from '../types/horeca.ts';
 import { getSpeechLangCode } from '../utils/recommender.ts';
+import { ActivityDetailModal } from './ActivityDetailModal.tsx';
 import { ActivityVisualCard } from './ActivityVisualCard.tsx';
 import { ConoceMalpartidaView } from './ConoceMalpartidaView.tsx';
+import { EntityDetailModal } from './EntityDetailModal.tsx';
 import { EntityDirectoryView } from './EntityDirectoryView.tsx';
 import { PlacePhotoCard } from './PlacePhotoCard.tsx';
 import { QueHacerView } from './QueHacerView.tsx';
@@ -51,6 +53,8 @@ export function BlockDetailView({
   const contentRef = useRef<HTMLElement | null>(null);
   const [shuffledHospitality] = useState(() => shuffleItems(HOSPITALITY_ITEMS));
   const [shuffledAccommodation] = useState(() => shuffleItems(ACCOMMODATION_ITEMS));
+  const [favDetailItem, setFavDetailItem] = useState<EntityCardItem | null>(null);
+  const [favActivityDetail, setFavActivityDetail] = useState<VisualActivityCard | null>(null);
 
   const headerColor = isFavoritesView ? '#f8b195' : (block?.colorHex ?? '#2e5c3d');
   const headerTitle = isFavoritesView ? copy.favoritesTitle : (block?.title[language] ?? '');
@@ -149,6 +153,7 @@ export function BlockDetailView({
                   copy={copy}
                   isFavorite={true}
                   onToggleFavorite={onToggleFavorite}
+                  onOpenDetail={setFavDetailItem}
                 />
               ))}
               {favoriteActivityCards.map((card) => (
@@ -159,6 +164,7 @@ export function BlockDetailView({
                   copy={copy}
                   isFavorite={true}
                   onToggleFavorite={onToggleFavorite}
+                  onOpenDetail={setFavActivityDetail}
                 />
               ))}
             </div>
@@ -197,6 +203,22 @@ export function BlockDetailView({
           />
         ) : null}
       </main>
+
+      {/* Modales de detalle para favoritos */}
+      <EntityDetailModal
+        item={favDetailItem}
+        language={language}
+        copy={copy}
+        onClose={() => setFavDetailItem(null)}
+        onAskAssistant={onAskAssistant}
+      />
+      <ActivityDetailModal
+        card={favActivityDetail}
+        language={language}
+        copy={copy}
+        onClose={() => setFavActivityDetail(null)}
+        onAskAssistant={onAskAssistant}
+      />
     </div>
   );
 }

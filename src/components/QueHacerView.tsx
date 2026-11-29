@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { MUNICIPAL_ACTIVITIES, QUE_HACER_COMPANIES } from '../data/guideData.ts';
 import { shuffleItems } from '../utils/shuffle.ts';
 import type { UiDictionary } from '../data/i18n.ts';
-import type { ActivityBlock, ActivitySubSection, EntityCardItem, LanguageCode } from '../types/horeca.ts';
+import type { ActivityBlock, ActivitySubSection, EntityCardItem, LanguageCode, VisualActivityCard } from '../types/horeca.ts';
+import { ActivityDetailModal } from './ActivityDetailModal.tsx';
 import { ActivityVisualCard } from './ActivityVisualCard.tsx';
 import { BlockIcon } from './BlockIcon.tsx';
 import { EntityDetailModal } from './EntityDetailModal.tsx';
@@ -26,12 +27,14 @@ function SubSectionContent({
   copy,
   favoriteIds,
   onToggleFavorite,
+  onOpenDetail,
 }: {
   readonly sub: ActivitySubSection;
   readonly language: LanguageCode;
   readonly copy: UiDictionary;
   readonly favoriteIds: readonly string[];
   readonly onToggleFavorite: (id: string) => void;
+  readonly onOpenDetail?: (card: VisualActivityCard) => void;
 }) {
   return (
     <div className="space-y-2.5 text-sm leading-relaxed text-[#2d3e2f]">
@@ -55,6 +58,7 @@ function SubSectionContent({
               copy={copy}
               isFavorite={favoriteIds.includes(card.id)}
               onToggleFavorite={onToggleFavorite}
+              onOpenDetail={onOpenDetail}
             />
           ))}
         </div>
@@ -203,6 +207,7 @@ function ActivityAccordion({
   onToggle,
   onToggleSub,
   onToggleFavorite,
+  onOpenDetail,
 }: {
   readonly activity: ActivityBlock;
   readonly isOpen: boolean;
@@ -213,6 +218,7 @@ function ActivityAccordion({
   readonly onToggle: () => void;
   readonly onToggleSub: (key: string) => void;
   readonly onToggleFavorite: (id: string) => void;
+  readonly onOpenDetail?: (card: VisualActivityCard) => void;
 }) {
   const subSections = [
     { key: `${activity.id}-sub1`, sub: activity.sub1 },
@@ -262,6 +268,7 @@ function ActivityAccordion({
                       copy={copy}
                       favoriteIds={favoriteIds}
                       onToggleFavorite={onToggleFavorite}
+                      onOpenDetail={onOpenDetail}
                     />
                   </div>
                 )}
@@ -279,6 +286,7 @@ function ActivityAccordion({
                   copy={copy}
                   isFavorite={favoriteIds.includes(card.id)}
                   onToggleFavorite={onToggleFavorite}
+                  onOpenDetail={onOpenDetail}
                 />
               ))}
             </div>
@@ -303,6 +311,7 @@ export function QueHacerView({
   const [openSubs, setOpenSubs] = useState<Record<string, boolean>>({});
   const [shuffledCompanies] = useState(() => shuffleItems(QUE_HACER_COMPANIES));
   const [detailItem, setDetailItem] = useState<EntityCardItem | null>(null);
+  const [activityDetail, setActivityDetail] = useState<VisualActivityCard | null>(null);
 
   useEffect(() => {
     if (!scrollToActivityId) return;
@@ -324,6 +333,26 @@ export function QueHacerView({
   const centroVisitantes = MUNICIPAL_ACTIVITIES.find((a) => a.id === 'act-centro-visitantes');
   const senderismo       = MUNICIPAL_ACTIVITIES.find((a) => a.id === 'act-senderismo');
   const aves             = MUNICIPAL_ACTIVITIES.find((a) => a.id === 'act-aves');
+
+  // Ficha sintética del Centro de Visitantes Norte derivada de los datos reales existentes
+  const centroVisitantesCard: VisualActivityCard | null = centroVisitantes
+    ? {
+        id: centroVisitantes.id,
+        title: centroVisitantes.title,
+        badge: {
+          es: 'Centro de Visitantes · Monfragüe',
+          en: 'Visitor Centre · Monfragüe',
+          fr: "Centre d'accueil · Monfragüe",
+          pt: 'Centro de Visitantes · Monfragüe',
+        },
+        description: centroVisitantes.sub1.summary ?? centroVisitantes.sub1.title,
+        imagePath: centroVisitantes.imagePath,
+        lat: centroVisitantes.sub1.links?.[0]?.lat,
+        lng: centroVisitantes.sub1.links?.[0]?.lng,
+        // Phone extracted from summary text: "Tel. 927 27 49 73"
+        phone: '+34927274973',
+      }
+    : null;
 
   const toggleAccordion = (id: string) => {
     setOpenAccordions((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -369,21 +398,20 @@ export function QueHacerView({
             onToggle={() => toggleAccordion(patrimonio.id)}
             onToggleSub={toggleSub}
             onToggleFavorite={onToggleFavorite}
+            onOpenDetail={setActivityDetail}
           />
         )}
 
-        {centroVisitantes && (
-          <ActivityAccordion
-            activity={centroVisitantes}
-            isOpen={Boolean(openAccordions[centroVisitantes.id])}
-            openSubs={openSubs}
-            language={language}
-            copy={copy}
-            favoriteIds={favoriteIds}
-            onToggle={() => toggleAccordion(centroVisitantes.id)}
-            onToggleSub={toggleSub}
-            onToggleFavorite={onToggleFavorite}
-          />
+        {/* Centro de Visitantes Norte: ficha directa en lugar de acordeón */}
+        {centroVisitantesCard && (
+          <div id="act-centro-visitantes">
+            <ActivityVisualCard
+              card={centroVisitantesCard}
+              language={language}
+              copy={copy}
+              onOpenDetail={setActivityDetail}
+            />
+          </div>
         )}
 
         <CompanyAccordion
@@ -412,6 +440,7 @@ export function QueHacerView({
             onToggle={() => toggleAccordion(senderismo.id)}
             onToggleSub={toggleSub}
             onToggleFavorite={onToggleFavorite}
+            onOpenDetail={setActivityDetail}
           />
         )}
 
@@ -426,6 +455,7 @@ export function QueHacerView({
             onToggle={() => toggleAccordion(aves.id)}
             onToggleSub={toggleSub}
             onToggleFavorite={onToggleFavorite}
+            onOpenDetail={setActivityDetail}
           />
         )}
 
@@ -471,6 +501,14 @@ export function QueHacerView({
         language={language}
         copy={copy}
         onClose={() => setDetailItem(null)}
+        onAskAssistant={onAskAssistant}
+      />
+
+      <ActivityDetailModal
+        card={activityDetail}
+        language={language}
+        copy={copy}
+        onClose={() => setActivityDetail(null)}
         onAskAssistant={onAskAssistant}
       />
     </div>

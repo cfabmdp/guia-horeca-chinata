@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { UiDictionary } from '../data/i18n.ts';
 import type { EntityCardItem, LanguageCode } from '../types/horeca.ts';
 import { getGoogleMapsSearchUrl } from '../utils/locationLinks.ts';
@@ -19,6 +19,8 @@ export function EntityDetailModal({
   onClose,
   onAskAssistant,
 }: EntityDetailModalProps) {
+  const bodyRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!item) return;
     const handleKey = (e: KeyboardEvent) => {
@@ -27,6 +29,11 @@ export function EntityDetailModal({
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
   }, [item, onClose]);
+
+  // Reset scroll position when item changes (scrollTo not available in all envs)
+  useEffect(() => {
+    if (bodyRef.current) bodyRef.current.scrollTop = 0;
+  }, [item?.id]);
 
   if (!item) return null;
 
@@ -76,7 +83,7 @@ export function EntityDetailModal({
         </div>
 
         {/* Scrollable body */}
-        <div className="flex-1 overflow-y-auto px-5 pt-4 pb-6 space-y-4">
+        <div ref={bodyRef} className="flex-1 overflow-y-auto px-5 pt-4 pb-6 space-y-4">
           <h2
             id="entity-detail-title"
             className="text-xl font-bold leading-tight text-[#1f2a24]"

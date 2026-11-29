@@ -73,19 +73,20 @@ describe('Guia HORECA Chinata prototype-aligned App', () => {
     await user.click(screen.getByRole('button', { name: 'Español' }));
     await user.click(screen.getByRole('button', { name: '¿Qué hacer?' }));
 
-    // Verificar orden de los 6 desplegables
+    // Verificar orden: 5 desplegables + ficha de Centro de Visitantes Norte
     const section = screen.getByRole('region', { name: 'Actividades' });
     const accordionButtons = Array.from(section.querySelectorAll('button[aria-expanded]')).map(
       (btn) => btn.textContent?.trim() ?? ''
     );
-    expect(accordionButtons.map((t) => t.replace(/(?:🧭|🐎|🏕️|🏛️|🥾|🦅|›|\s)+/gu, ' ').trim())).toEqual([
+    expect(accordionButtons.map((t) => t.replace(/(?:🧭|🐎|🏛️|🥾|🦅|›|\s)+/gu, ' ').trim())).toEqual([
       'Patrimonio Cultural',
-      'Centro de Visitantes Norte',
       'Turismo activo',
       'Senderismo',
       'Observación de Aves',
       'Rutas a Caballo',
     ]);
+    // Centro de Visitantes Norte es ahora una tarjeta directa (role=button), no un acordeón
+    expect(section.querySelector('[aria-label*="Centro de Visitantes Norte"]')).toBeTruthy();
 
     // Recomendaciones generales enriquecidas y favorito directo en una ruta de Senderismo
     await user.click(screen.getByRole('button', { name: /Senderismo/i }));

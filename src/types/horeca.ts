@@ -47,6 +47,7 @@ export interface VisualActivityCard {
   readonly lat?: number;
   readonly lng?: number;
   readonly externalUrl?: string;
+  readonly phone?: string;
 }
 
 export interface ActivitySubSection {

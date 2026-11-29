@@ -9,6 +9,7 @@ interface ActivityVisualCardProps {
   readonly copy: UiDictionary;
   readonly isFavorite?: boolean;
   readonly onToggleFavorite?: (id: string) => void;
+  readonly onOpenDetail?: (card: VisualActivityCard) => void;
 }
 
 export function ActivityVisualCard({
@@ -17,6 +18,7 @@ export function ActivityVisualCard({
   copy,
   isFavorite = false,
   onToggleFavorite,
+  onOpenDetail,
 }: ActivityVisualCardProps) {
   const isRoute = card.id.startsWith('ruta-');
   const isEvent = card.id.startsWith('evt-');
@@ -30,7 +32,23 @@ export function ActivityVisualCard({
   const title = card.title[language];
 
   return (
-    <article className="relative flex min-h-[135px] flex-col justify-between overflow-hidden rounded-[18px] bg-stone-900 p-3 text-white shadow-[0_2px_8px_rgba(0,0,0,0.12)]">
+    <article
+      className={`relative flex min-h-[135px] flex-col justify-between overflow-hidden rounded-[18px] bg-stone-900 p-3 text-white shadow-[0_2px_8px_rgba(0,0,0,0.12)]${onOpenDetail ? ' cursor-pointer' : ''}`}
+      onClick={onOpenDetail ? () => onOpenDetail(card) : undefined}
+      role={onOpenDetail ? 'button' : undefined}
+      tabIndex={onOpenDetail ? 0 : undefined}
+      aria-label={onOpenDetail ? title : undefined}
+      onKeyDown={
+        onOpenDetail
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onOpenDetail(card);
+              }
+            }
+          : undefined
+      }
+    >
       <ImageWithFallback
         src={card.imagePath}
         alt={title}
@@ -81,6 +99,7 @@ export function ActivityVisualCard({
               href={routeHref}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
               className="inline-flex items-center gap-1 rounded-[40px] bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-[4px] transition hover:scale-95 hover:bg-black/75"
             >
               <span aria-hidden="true">📍</span>
