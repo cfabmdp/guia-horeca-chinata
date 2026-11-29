@@ -173,18 +173,18 @@ export default function App() {
                   type="button"
                   onClick={() => setActiveView({ type: 'linea-verde' })}
                   aria-label={copy.lineaVerdeMenuLabel}
-                  className="flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-[20px] bg-white px-3 py-3.5 text-center font-semibold text-[#2e5c3d] shadow-[0_2px_8px_rgba(0,0,0,0.08)] transition hover:-translate-y-0.5 hover:shadow-md sm:min-h-[80px]"
+                  className="flex min-h-[72px] items-center justify-center gap-2.5 rounded-[20px] bg-white px-3 py-3.5 font-semibold text-[#2e5c3d] shadow-[0_2px_8px_rgba(0,0,0,0.08)] transition hover:-translate-y-0.5 hover:shadow-md sm:min-h-[80px]"
                 >
-                  <span aria-hidden="true" className="text-xl">🌿</span>
+                  <span aria-hidden="true" className="shrink-0 text-lg">🌿</span>
                   <span className="text-sm leading-tight">{copy.lineaVerdeShortLabel}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsAiModalOpen(true)}
                   aria-label={copy.aiButton}
-                  className="flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-[20px] bg-white px-3 py-3.5 text-center font-semibold text-[#2e5c3d] shadow-[0_2px_8px_rgba(0,0,0,0.08)] transition hover:-translate-y-0.5 hover:shadow-md sm:min-h-[80px]"
+                  className="flex min-h-[72px] items-center justify-center gap-2.5 rounded-[20px] bg-white px-3 py-3.5 font-semibold text-[#2e5c3d] shadow-[0_2px_8px_rgba(0,0,0,0.08)] transition hover:-translate-y-0.5 hover:shadow-md sm:min-h-[80px]"
                 >
-                  <span aria-hidden="true" className="text-xl">🔍</span>
+                  <span aria-hidden="true" className="shrink-0 text-lg">🔍</span>
                   <span className="whitespace-pre-line text-xs leading-tight">{copy.aiShortLabel}</span>
                 </button>
               </div>
