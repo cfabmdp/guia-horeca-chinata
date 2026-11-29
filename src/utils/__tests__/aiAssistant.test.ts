@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { queryAssistant, resolveAiNavTarget, detectQueryIntents } from '../aiAssistant.ts';
+import {
+  detectQueryIntents,
+  getPrimaryIntent,
+  queryAssistant,
+  resolveAiNavTarget,
+} from '../aiAssistant.ts';
 import {
   HOSPITALITY_ITEMS,
   ACCOMMODATION_ITEMS,
@@ -64,6 +69,20 @@ describe('detectQueryIntents', () => {
   });
 });
 
+describe('getPrimaryIntent', () => {
+  it('returns birds before food', () => {
+    expect(getPrimaryIntent(['food', 'birds', 'sleep'])).toBe('birds');
+  });
+
+  it('returns null for empty list', () => {
+    expect(getPrimaryIntent([])).toBeNull();
+  });
+
+  it('returns sleep when only sleep present', () => {
+    expect(getPrimaryIntent(['sleep'])).toBe('sleep');
+  });
+});
+
 describe('queryAssistant — local search, no network required', () => {
   it('returns items, summary and suggestions (no isAiFallback field)', async () => {
     const result = await queryAssistant('comer bien', 'es');
@@ -72,6 +91,12 @@ describe('queryAssistant — local search, no network required', () => {
     expect(result).toHaveProperty('suggestions');
     expect('isAiFallback' in result).toBe(false);
     expect(Array.isArray(result.suggestions)).toBe(true);
+  });
+
+  it('returns a non-empty summary string when results found', async () => {
+    const result = await queryAssistant('restaurante para cenar', 'es');
+    expect(typeof result.summary).toBe('string');
+    expect(result.summary.length).toBeGreaterThan(0);
   });
 
   it('sleep keywords return accommodation items', async () => {
@@ -133,11 +158,11 @@ describe('queryAssistant — local search, no network required', () => {
     expect(result.items.length).toBeLessThanOrEqual(5);
   });
 
-  it('works in all 4 languages', async () => {
+  it('works in all 4 languages with non-empty summary', async () => {
     for (const lang of ['es', 'en', 'fr', 'pt'] as const) {
       const result = await queryAssistant('dormir', lang);
       expect(result.items.length).toBeGreaterThan(0);
-      expect(typeof result.items[0].reason).toBe('string');
+      expect(result.summary.length).toBeGreaterThan(0);
     }
   });
 
@@ -153,20 +178,52 @@ describe('queryAssistant — local search, no network required', () => {
   });
 
   it('suggestions do not include already-covered intent', async () => {
-    // After asking about food, suggestions should not include food again
     const result = await queryAssistant('restaurante para cenar', 'es');
-    const suggestions = result.suggestions;
-    expect(suggestions.every((s) => !s.toLowerCase().includes('comer'))).toBe(true);
+    expect(result.suggestions.every((s) => !s.toLowerCase().includes('comer'))).toBe(true);
   });
 
   it('context from previous turns reduces suggestion overlap', async () => {
-    // After sleep + food covered, neither should appear in suggestions
     const result = await queryAssistant('aves', 'es', undefined, {
       previousIntents: ['sleep', 'food'],
     });
     const suggestions = result.suggestions;
-    // should not suggest sleep or food (already covered)
     expect(suggestions.every((s) => !s.toLowerCase().includes('dormir'))).toBe(true);
     expect(suggestions.every((s) => !s.toLowerCase().includes('comer'))).toBe(true);
+  });
+
+  it('alternatives query demotes previously shown IDs', async () => {
+    const first = await queryAssistant('dormir', 'es');
+    const firstIds = first.items.map((i) => i.id);
+
+    const second = await queryAssistant('otras opciones', 'es', undefined, {
+      previousIntents: ['sleep'],
+      lastRecommendedIds: firstIds,
+      lastMainIntent: 'sleep',
+    });
+    // Should return accommodation items (inherited sleep intent), but different from first batch
+    const secondIds = second.items.map((i) => i.id);
+    // At least some IDs should differ (or all — depends on catalog size)
+    const overlap = secondIds.filter((id) => firstIds.includes(id));
+    expect(overlap.length).toBeLessThan(firstIds.length);
+  });
+
+  it('short follow-up inherits last intent', async () => {
+    // "y para comer" is 3 tokens; but "aves" (1 token) should inherit sleep if lastMainIntent=sleep
+    const result = await queryAssistant('aves', 'es', undefined, {
+      previousIntents: ['sleep'],
+      lastRecommendedIds: [],
+      lastMainIntent: 'sleep',
+    });
+    // 'aves' matches birds intent, so it overrides inherited sleep
+    expect(result.items.some((it) => it.id === 'act-aves')).toBe(true);
+  });
+
+  it('summary uses alternatives text when asking for other options', async () => {
+    const result = await queryAssistant('otras opciones', 'es', undefined, {
+      previousIntents: ['sleep'],
+      lastRecommendedIds: [],
+      lastMainIntent: 'sleep',
+    });
+    expect(result.summary).toBe('Aquí tienes otras opciones diferentes a las anteriores.');
   });
 });

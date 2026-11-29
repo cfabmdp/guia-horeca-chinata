@@ -43,7 +43,7 @@ describe('AiAssistantModal', () => {
 
   it('shows loading state while query is in progress', async () => {
     vi.spyOn(aiAssistant, 'queryAssistant').mockImplementation(
-      () => new Promise(() => {}), // never resolves
+      () => new Promise(() => {}),
     );
     const user = userEvent.setup();
     render(<AiAssistantModal {...baseProps} />);
@@ -53,11 +53,11 @@ describe('AiAssistantModal', () => {
     expect(screen.getByText(copy.aiLoading)).toBeDefined();
   });
 
-  it('shows result with navigable card when query resolves', async () => {
+  it('shows summary and navigable result card when query resolves', async () => {
     const validId = HOSPITALITY_ITEMS[0].id;
     vi.spyOn(aiAssistant, 'queryAssistant').mockResolvedValue({
       items: [{ id: validId, reason: 'Restaurante destacado' }],
-      summary: '',
+      summary: 'Estos son los mejores lugares para comer.',
       suggestions: [],
     });
     vi.spyOn(aiAssistant, 'resolveAiNavTarget').mockReturnValue({
@@ -70,6 +70,7 @@ describe('AiAssistantModal', () => {
     await user.click(screen.getByRole('button', { name: copy.aiSubmit }));
     await waitFor(() => {
       expect(screen.getByText('Restaurante destacado')).toBeDefined();
+      expect(screen.getByText('Estos son los mejores lugares para comer.')).toBeDefined();
     });
     const resultCard = screen.getByText('Restaurante destacado').closest('button');
     if (resultCard) await user.click(resultCard);
@@ -109,7 +110,7 @@ describe('AiAssistantModal', () => {
     });
   });
 
-  it('shows suggestion chips and clicking one submits a follow-up', async () => {
+  it('shows suggestion chips and clicking one triggers a follow-up with enriched context', async () => {
     const spy = vi.spyOn(aiAssistant, 'queryAssistant').mockResolvedValue({
       items: [],
       summary: '',
@@ -126,6 +127,11 @@ describe('AiAssistantModal', () => {
     await waitFor(() => {
       expect(spy).toHaveBeenCalledTimes(2);
     });
+    // Second call should include lastRecommendedIds in context
+    const secondCallContext = spy.mock.calls[1][3];
+    expect(secondCallContext).toHaveProperty('lastRecommendedIds');
+    expect(secondCallContext).toHaveProperty('previousIntents');
+    expect(secondCallContext).toHaveProperty('lastMainIntent');
   });
 
   it('accumulates conversation history (multiple turns visible)', async () => {
@@ -144,7 +150,6 @@ describe('AiAssistantModal', () => {
     await user.type(input, 'dormir{Enter}');
     await waitFor(() => expect(screen.getByText('dormir')).toBeDefined());
 
-    // Both queries should be visible in the conversation
     expect(screen.getByText('comer')).toBeDefined();
     expect(screen.getByText('dormir')).toBeDefined();
   });

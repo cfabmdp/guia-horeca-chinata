@@ -14,6 +14,7 @@ import {
 } from '../data/guideData.ts';
 import {
   detectQueryIntents,
+  getPrimaryIntent,
   queryAssistant,
   resolveAiNavTarget,
 } from '../utils/aiAssistant.ts';
@@ -151,6 +152,11 @@ export function AiAssistantModal({
   const previousIntents = history.flatMap((t) =>
     [...detectQueryIntents(t.query)] as string[]
   );
+  const lastTurn = history.length > 0 ? history[history.length - 1] : null;
+  const lastRecommendedIds = lastTurn?.result.items.map((i) => i.id) ?? [];
+  const lastMainIntent = lastTurn
+    ? getPrimaryIntent(detectQueryIntents(lastTurn.query) as unknown as string[])
+    : null;
 
   const handleSubmit = async (overrideQuery?: string) => {
     const q = (overrideQuery ?? query).trim();
@@ -164,7 +170,11 @@ export function AiAssistantModal({
     if (!overrideQuery) setQuery('');
 
     try {
-      const res = await queryAssistant(q, language, controller.signal, { previousIntents });
+      const res = await queryAssistant(q, language, controller.signal, {
+        previousIntents,
+        lastRecommendedIds,
+        lastMainIntent,
+      });
       if (!controller.signal.aborted) {
         setHistory((prev) => [...prev, { query: q, result: res }]);
         setStatus('done');
