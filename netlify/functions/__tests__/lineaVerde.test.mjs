@@ -284,15 +284,25 @@ afterEach(() => {
   clearCacheForTesting();
 });
 
-function makeListHtml(id, { hasNext = true, totalPages = 1949 } = {}) {
-  const counter = hasNext ? `1/ ${totalPages}` : `${totalPages}/ ${totalPages}`;
-  const nextLink = hasNext ? `<a href="?comunicacion=&page=2">Siguiente &gt;</a>` : '';
+// Simulates the real site structure:
+// - central area: featured article (no comunicacion= link, so not picked up by the scraper)
+// - "Noticias y alertas" block: the actual paginated chronological listing (5 per page)
+// - counter "N/ 1949" and optional Siguiente link
+function makeListHtml(id, { hasNext = true, totalPages = 1949, pagePos = hasNext ? 1 : totalPages } = {}) {
+  const counter = `${pagePos}/ ${totalPages}`;
+  const nextLink = hasNext ? `<a href="?comunicacion=&page=${pagePos}">Siguiente &gt;</a>` : '';
   return `<html><body>
-    <table><tr><td>
-      <a href="${BASE}/lv/comunicaciones.asp?comunicacion=${id}">Noticia ${id}</a>
-      29/11/2026
-    </td></tr></table>
-    <span>${counter}</span>${nextLink}
+    <div class="contenido">
+      <h2>Última noticia destacada</h2>
+      <p>Texto del artículo central.</p>
+    </div>
+    <div class="lateral">
+      <h3>Noticias y alertas</h3>
+      <ul>
+        <li>🌿 <a href="${BASE}/lv/comunicaciones.asp?comunicacion=${id}">Noticia ${id}</a> 29/11/2026</li>
+      </ul>
+      <span>${counter}</span>${nextLink}
+    </div>
   </body></html>`;
 }
 
@@ -314,17 +324,29 @@ describe('handler (paged list)', () => {
     expect(body.items.length).toBeGreaterThan(0);
   });
 
-  it('requests comunicacion=&page=N on the origin site for API page=N', async () => {
+  it('requests comunicacion=&page=N-1 on the origin site for API page=N (N>1)', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
-      text: async () => makeListHtml(9002),
+      text: async () => makeListHtml(9002, { pagePos: 21 }),
     });
     vi.stubGlobal('fetch', fetchMock);
     const req = { url: `${BASE}/.netlify/functions/linea-verde?page=21` };
     await handler(req);
-    // For API page=21, site URL must contain comunicacion=&page=21 (1-based, direct mapping)
+    // For API page=21, site URL must contain comunicacion=&page=20 (N-1 mapping)
     const calledUrl = String(fetchMock.mock.calls[0][0]);
-    expect(calledUrl).toContain('comunicacion=&page=21');
+    expect(calledUrl).toContain('comunicacion=&page=20');
+  });
+
+  it('page=2 requests comunicacion=&page=1 on the origin site', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => makeListHtml(9007, { pagePos: 2 }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const req = { url: `${BASE}/.netlify/functions/linea-verde?page=2` };
+    await handler(req);
+    const calledUrl = String(fetchMock.mock.calls[0][0]);
+    expect(calledUrl).toContain('comunicacion=&page=1');
   });
 
   it('detects hasMore=true from "Siguiente" link in list HTML', async () => {
@@ -399,7 +421,7 @@ describe('handler (paged list)', () => {
     expect(typeof body.actualizacion).toBe('string');
   });
 
-  it('page=1 requests comunicacion=&page=1 on the origin site', async () => {
+  it('page=1 fetches the base listing URL without any page param', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       text: async () => makeListHtml(9006),
@@ -408,46 +430,75 @@ describe('handler (paged list)', () => {
     const req = { url: `${BASE}/.netlify/functions/linea-verde?page=1` };
     await handler(req);
     const calledUrl = String(fetchMock.mock.calls[0][0]);
-    expect(calledUrl).toContain('comunicacion=&page=1');
+    // For page=1, no page param — just the base URL
+    expect(calledUrl).not.toContain('comunicacion=&page=');
     expect(calledUrl).toContain('/lv/comunicaciones.asp');
   });
 
-  it('excludes sidebar "Noticias y alertas" links from listing results', async () => {
+  it('extracts articles from "Noticias y alertas" block (the real listing source)', async () => {
+    // Real page structure: central featured article (no comunicacion= link) +
+    // "Noticias y alertas" lateral block with 5 entries per page
     const html = `<html><body>
       <div class="contenido">
-        <table><tr><td>
-          <a href="${BASE}/lv/comunicaciones.asp?comunicacion=MAIN1">Noticia principal</a>
-          29/11/2026
-        </td></tr></table>
-        <span>1/ 1949</span>
-        <a href="?comunicacion=&page=2">Siguiente &gt;</a>
+        <h2>Última noticia</h2>
+        <p>Texto del artículo central.</p>
       </div>
-      <div class="sidebar">
+      <div class="lateral">
         <h3>Noticias y alertas</h3>
-        <a href="${BASE}/lv/comunicaciones.asp?comunicacion=SIDE1">Noticia lateral 1</a>
-        <a href="${BASE}/lv/comunicaciones.asp?comunicacion=SIDE2">Noticia lateral 2</a>
+        <ul>
+          <li>🌿 <a href="${BASE}/lv/comunicaciones.asp?comunicacion=100">Noticia A</a> 29/11/2026</li>
+          <li>🌿 <a href="${BASE}/lv/comunicaciones.asp?comunicacion=101">Noticia B</a> 28/11/2026</li>
+          <li>🌿 <a href="${BASE}/lv/comunicaciones.asp?comunicacion=102">Noticia C</a> 27/11/2026</li>
+        </ul>
+        <span>1/ 1949</span>
+        <a href="?comunicacion=&page=1">Siguiente &gt;</a>
       </div>
     </body></html>`;
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: true,
       text: async () => html,
     }));
-    const req = { url: `${BASE}/.netlify/functions/linea-verde?page=2` };
+    const req = { url: `${BASE}/.netlify/functions/linea-verde?page=1` };
     const res = await handler(req);
     const body = await res.json();
     const ids = body.items.map((it) => it.id);
-    expect(ids).toContain('MAIN1');
-    expect(ids).not.toContain('SIDE1');
-    expect(ids).not.toContain('SIDE2');
+    expect(ids).toContain('100');
+    expect(ids).toContain('101');
+    expect(ids).toContain('102');
+    expect(body.items).toHaveLength(3);
+    expect(body.hasMore).toBe(true); // counter 1/ 1949
+  });
+
+  it('strips leading emoji/icon characters from article titles', async () => {
+    const html = `<html><body>
+      <ul>
+        <li><a href="${BASE}/lv/comunicaciones.asp?comunicacion=200">🌿 Título con emoji</a> 29/11/2026</li>
+        <li><a href="${BASE}/lv/comunicaciones.asp?comunicacion=201">⭐ Título con estrella</a> 28/11/2026</li>
+        <li><a href="${BASE}/lv/comunicaciones.asp?comunicacion=202">Título sin icono</a> 27/11/2026</li>
+      </ul>
+      <span>1/ 1949</span>
+    </body></html>`;
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => html,
+    }));
+    const req = { url: `${BASE}/.netlify/functions/linea-verde?page=1` };
+    const res = await handler(req);
+    const body = await res.json();
+    const titles = body.items.map((it) => it.titulo);
+    expect(titles).toContain('Título con emoji');
+    expect(titles).toContain('Título con estrella');
+    expect(titles).toContain('Título sin icono');
+    expect(titles.some((t) => /^[\p{Emoji}\p{So}]/u.test(t))).toBe(false);
   });
 
   it('deduplicates article links appearing multiple times on the same listing page', async () => {
     const html = `<html><body>
-      <div class="contenido">
-        <a href="${BASE}/lv/comunicaciones.asp?comunicacion=DUP1">Primera mención</a>
-        <a href="${BASE}/lv/comunicaciones.asp?comunicacion=DUP1">Segunda mención</a>
-        <span>1/ 1949</span>
-      </div>
+      <ul>
+        <li><a href="${BASE}/lv/comunicaciones.asp?comunicacion=DUP1">Primera mención</a></li>
+        <li><a href="${BASE}/lv/comunicaciones.asp?comunicacion=DUP1">Segunda mención</a></li>
+      </ul>
+      <span>1/ 1949</span>
     </body></html>`;
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: true,
@@ -458,5 +509,29 @@ describe('handler (paged list)', () => {
     const body = await res.json();
     const count = body.items.filter((it) => it.id === 'DUP1').length;
     expect(count).toBe(1);
+  });
+
+  it('extractArticleContent strips "Noticias y alertas" block from detail view', () => {
+    // The lateral block that provides the listing must NOT appear when rendering a detail
+    const detailHtml = `<html><body>
+      <div class="contenido">
+        <h2>Obras en la calle Mayor</h2>
+        <p>El ayuntamiento aprueba el proyecto.</p>
+      </div>
+      <div class="lateral">
+        <h3>Noticias y alertas</h3>
+        <ul>
+          <li><a href="${BASE}/lv/comunicaciones.asp?comunicacion=300">Otra noticia</a></li>
+        </ul>
+        <span>5/ 1949</span>
+        <a href="?comunicacion=&page=5">Siguiente &gt;</a>
+      </div>
+    </body></html>`;
+    const result = extractArticleContent(detailHtml, BASE);
+    expect(result).toContain('El ayuntamiento aprueba el proyecto.');
+    expect(result).not.toContain('Noticias y alertas');
+    expect(result).not.toContain('Otra noticia');
+    expect(result).not.toContain('5/ 1949');
+    expect(result).not.toContain('Siguiente');
   });
 });

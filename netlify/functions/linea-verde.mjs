@@ -183,40 +183,35 @@ export function extractMainImage(rawHtml, baseUrl = BASE) {
 // ---------------------------------------------------------------------------
 
 async function fetchOnePage(pageNum) {
-  const url = `${LIST_URL}?comunicacion=&page=${pageNum}`;
+  // Site paginates as: appPage=1 → no params (counter "1/ 1949"),
+  //                    appPage=N → ?comunicacion=&page=${N-1} (counter "N/ 1949")
+  const url = pageNum === 1 ? LIST_URL : `${LIST_URL}?comunicacion=&page=${pageNum - 1}`;
   const res = await fetch(url, { headers: FETCH_HEADERS, signal: AbortSignal.timeout(6000) });
   if (!res.ok) return { items: [], hasMore: false };
 
   const html = await res.text();
   const $ = cheerio.load(html);
 
-  // Prefer main content area to avoid picking up sidebar "Noticias y alertas" links
-  let searchEl = $(".contenido, #contenido, .listado, #listado, article, main").first();
-  if (!searchEl.length) searchEl = $("body");
-
-  // Remove sidebar/nav blocks inside the search area
-  searchEl.find("[class]").each((_i, el) => {
-    const cls = (el.attribs?.class ?? "").toLowerCase();
-    if (NOISE_CLASS_RE.test(cls)) $(el).remove();
-  });
-  searchEl.find("nav, aside, header, footer").remove();
-
+  // Scan the full page: the chronological listing lives in the "Noticias y alertas"
+  // block (bottom-right), while extractArticleContent handles cleanup in detail view.
   const items = [];
   const seenIds = new Set();
 
-  searchEl.find('a[href*="comunicacion="]').each((_i, el) => {
+  $('a[href*="comunicacion="]').each((_i, el) => {
     const href = $(el).attr("href");
     const safeUrl = safeArticleUrl(href);
     if (!safeUrl) return;
 
     const id = safeUrl.searchParams.get("comunicacion");
-    if (!id || seenIds.has(id)) return; // Skip empty IDs (pagination links) and duplicates
+    if (!id || seenIds.has(id)) return; // Skip pagination links (empty id) and duplicates
     seenIds.add(id);
 
-    const titulo = cleanText($(el).text());
+    // Strip leading emoji/icon characters that may appear inside the link text (e.g. "🌿 Título")
+    const rawTitle = cleanText($(el).text());
+    const titulo = rawTitle.replace(/^[^\p{L}\p{N}]+/u, "").trim();
     if (!titulo) return;
 
-    const parentText = cleanText($(el).closest("tr, li, div").text());
+    const parentText = cleanText($(el).closest("tr, li, div, td").text());
     const dateMatch = parentText.match(/(\d{2}\/\d{2}\/\d{4})/);
     const fecha = dateMatch ? dateMatch[1] : null;
 
@@ -228,7 +223,7 @@ async function fetchOnePage(pageNum) {
   });
 
   // hasMore: prefer page counter "N/ total" (total > 100 distinguishes it from dates like "29/11"),
-  // fall back to explicit page= link or "Siguiente" text
+  // fall back to "Siguiente" text link
   const bodyText = $("body").text();
   const counterRe = /\b(\d+)\s*\/\s*(\d+)\b/g;
   let hasMore = false;
@@ -244,18 +239,10 @@ async function fetchOnePage(pageNum) {
   }
 
   if (!usedCounter) {
-    const hasNextPageLink =
-      $("a").filter((_i, el) => {
-        const href = $(el).attr("href") ?? "";
-        const mp = href.match(/[?&]page=(\d+)/);
-        return Boolean(mp && parseInt(mp[1]) > pageNum);
-      }).length > 0;
-
     const hasSiguienteText = $("a").toArray().some(
       (el) => /siguiente/i.test(cleanText($(el).text()))
     );
-
-    hasMore = items.length > 0 && (hasNextPageLink || hasSiguienteText);
+    hasMore = items.length > 0 && hasSiguienteText;
   }
 
   return { items, hasMore };
