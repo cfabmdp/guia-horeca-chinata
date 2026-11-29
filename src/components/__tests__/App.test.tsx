@@ -86,7 +86,23 @@ describe('Guia HORECA Chinata prototype-aligned App', () => {
       'Rutas a Caballo',
     ]);
     // Centro de Visitantes Norte es ahora una tarjeta directa (role=button), no un acordeón
-    expect(section.querySelector('[aria-label*="Centro de Visitantes Norte"]')).toBeTruthy();
+    const cdvCard = section.querySelector('[aria-label*="Centro de Visitantes Norte"]');
+    expect(cdvCard).toBeTruthy();
+
+    // CdV Norte debe aparecer ANTES que el primer acordeón (Patrimonio Cultural) en el DOM
+    const firstAccordionBtn = section.querySelector('button[aria-expanded]');
+    expect(firstAccordionBtn).toBeTruthy();
+    if (cdvCard && firstAccordionBtn) {
+      // DOCUMENT_POSITION_FOLLOWING (4): firstAccordionBtn is after cdvCard
+      const pos = cdvCard.compareDocumentPosition(firstAccordionBtn);
+      expect(pos & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+
+    // La tarjeta CdV Norte debe tener botón "Cómo llegar" (con coordenadas GPS reales)
+    const cdvLinks = Array.from(cdvCard?.querySelectorAll('a') ?? []);
+    const cdvHrefs = cdvLinks.map((a) => a.getAttribute('href') ?? '');
+    expect(cdvHrefs.some((h) => h.includes('39.9443886'))).toBe(true); // coords GPS → Cómo llegar
+    expect(cdvHrefs.some((h) => h === 'tel:+34927274973')).toBe(true); // → Llamar
 
     // Recomendaciones generales enriquecidas y favorito directo en una ruta de Senderismo
     await user.click(screen.getByRole('button', { name: /Senderismo/i }));

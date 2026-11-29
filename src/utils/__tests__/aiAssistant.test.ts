@@ -337,4 +337,62 @@ describe('queryAssistant — local search, no network required', () => {
       expect(ALL_VALID_IDS.has(item.id)).toBe(true);
     }
   });
+
+  it('all IDs valid across all 4 languages for typical queries', async () => {
+    const queries: Array<{ q: string; lang: 'es' | 'en' | 'fr' | 'pt' }> = [
+      { q: 'comer', lang: 'es' },
+      { q: 'eat', lang: 'en' },
+      { q: 'manger', lang: 'fr' },
+      { q: 'comer', lang: 'pt' },
+      { q: 'sleep', lang: 'en' },
+      { q: 'dormir', lang: 'fr' },
+    ];
+    for (const { q, lang } of queries) {
+      const result = await queryAssistant(q, lang);
+      for (const item of result.items) {
+        expect(ALL_VALID_IDS.has(item.id)).toBe(
+          true,
+          `ID "${item.id}" for query "${q}" (${lang}) not in catalog`,
+        );
+      }
+    }
+  });
+
+  it('resolveAiNavTarget returns a valid nav target for every catalog ID', () => {
+    const validBlockIds = new Set(['donde-comer-y-beber', 'donde-dormir', 'que-hacer']);
+    for (const id of ALL_VALID_IDS) {
+      const target = resolveAiNavTarget(id);
+      expect(['block', 'activity']).toContain(target.kind);
+      if (target.kind === 'block') {
+        expect(validBlockIds.has(target.blockId)).toBe(true);
+      }
+      if (target.kind === 'activity') {
+        expect(typeof target.activityId).toBe('string');
+        expect(target.activityId.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('rotation alternatives return only valid IDs', async () => {
+    const first = await queryAssistant('comer', 'es');
+    const firstIds = first.items.map((i) => i.id);
+    const second = await queryAssistant('otras opciones', 'es', undefined, {
+      previousIntents: ['food'],
+      lastRecommendedIds: firstIds,
+      lastMainIntent: 'food',
+      seenIds: firstIds,
+    });
+    for (const item of second.items) {
+      expect(ALL_VALID_IDS.has(item.id)).toBe(true);
+    }
+  });
+
+  it('short stop-words return a valid result array without throwing', async () => {
+    // Single-char/stopword tokens hit the recommender fallback; just verify no crash and array shape
+    for (const q of ['el', 'la', 'de', 'es']) {
+      const result = await queryAssistant(q, 'es');
+      expect(Array.isArray(result.items)).toBe(true);
+      expect(typeof result.summary).toBe('string');
+    }
+  });
 });

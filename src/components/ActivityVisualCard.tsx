@@ -22,12 +22,14 @@ export function ActivityVisualCard({
 }: ActivityVisualCardProps) {
   const isRoute = card.id.startsWith('ruta-');
   const isEvent = card.id.startsWith('evt-');
-  const routeHref = isRoute
+  const mapsHref: string | undefined = isRoute
     ? getRouteWikilocUrl(card.title.es, card.externalUrl)
-    : !isEvent
-      ? getGoogleMapsSearchUrl(stripTitle(card.title.es))
-      : undefined;
-  const routeLabel = isRoute ? copy.actionWikiloc : copy.actionDirections;
+    : card.lat !== undefined && card.lng !== undefined
+      ? `https://www.google.com/maps/dir/?api=1&destination=${card.lat},${card.lng}`
+      : !isEvent
+        ? getGoogleMapsSearchUrl(stripTitle(card.title.es))
+        : undefined;
+  const mapsLabel = isRoute ? copy.actionWikiloc : copy.actionDirections;
 
   const title = card.title[language];
 
@@ -93,18 +95,30 @@ export function ActivityVisualCard({
           {card.description[language]}
         </p>
 
-        {routeHref && (
-          <div className="mt-2 flex justify-end">
-            <a
-              href={routeHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="inline-flex items-center gap-1 rounded-[40px] bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-[4px] transition hover:scale-95 hover:bg-black/75"
-            >
-              <span aria-hidden="true">📍</span>
-              <span>{routeLabel}</span>
-            </a>
+        {(mapsHref || card.phone) && (
+          <div className="mt-2 flex flex-wrap justify-end gap-1.5">
+            {mapsHref && (
+              <a
+                href={mapsHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="inline-flex items-center gap-1 rounded-[40px] bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-[4px] transition hover:scale-95 hover:bg-black/75"
+              >
+                <span aria-hidden="true">📍</span>
+                <span>{mapsLabel}</span>
+              </a>
+            )}
+            {card.phone && (
+              <a
+                href={`tel:${card.phone}`}
+                onClick={(e) => e.stopPropagation()}
+                className="inline-flex items-center gap-1 rounded-[40px] bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-[4px] transition hover:scale-95 hover:bg-black/75"
+              >
+                <span aria-hidden="true">📞</span>
+                <span>{copy.actionCall}</span>
+              </a>
+            )}
           </div>
         )}
       </div>

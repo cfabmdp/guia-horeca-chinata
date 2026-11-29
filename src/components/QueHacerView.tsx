@@ -379,14 +379,26 @@ export function QueHacerView({
         <span>{copy.recommenderButton}</span>
       </button>
 
-      {/* 6 desplegables en el orden exacto:
-          1. Patrimonio Cultural
-          2. Centro de Visitantes Norte
+      {/* Orden de secciones:
+          1. Centro de Visitantes Norte (ficha directa)
+          2. Patrimonio Cultural
           3. Turismo Activo
           4. Senderismo
           5. Observación de Aves
           6. Rutas a Caballo */}
       <section aria-label="Actividades" className="space-y-3">
+        {/* Centro de Visitantes Norte: ficha directa en lugar de acordeón */}
+        {centroVisitantesCard && (
+          <div id="act-centro-visitantes">
+            <ActivityVisualCard
+              card={centroVisitantesCard}
+              language={language}
+              copy={copy}
+              onOpenDetail={setActivityDetail}
+            />
+          </div>
+        )}
+
         {patrimonio && (
           <ActivityAccordion
             activity={patrimonio}
@@ -400,18 +412,6 @@ export function QueHacerView({
             onToggleFavorite={onToggleFavorite}
             onOpenDetail={setActivityDetail}
           />
-        )}
-
-        {/* Centro de Visitantes Norte: ficha directa en lugar de acordeón */}
-        {centroVisitantesCard && (
-          <div id="act-centro-visitantes">
-            <ActivityVisualCard
-              card={centroVisitantesCard}
-              language={language}
-              copy={copy}
-              onOpenDetail={setActivityDetail}
-            />
-          </div>
         )}
 
         <CompanyAccordion
