@@ -25,6 +25,10 @@ interface AiAssistantModalProps {
   readonly copy: UiDictionary;
   readonly onClose: () => void;
   readonly onNavigate: (target: AiNavTarget) => void;
+  /** Pre-fills the input with a query and auto-submits on mount (from EntityDetailModal). */
+  readonly initialQuery?: string;
+  /** Called when the initialQuery has been consumed so the parent can clear it. */
+  readonly onInitialQueryConsumed?: () => void;
 }
 
 function getEntityDisplayInfo(id: string): { name: string; category: string } | null {
@@ -115,6 +119,8 @@ export function AiAssistantModal({
   copy,
   onClose,
   onNavigate,
+  initialQuery,
+  onInitialQueryConsumed,
 }: AiAssistantModalProps) {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'done'>('idle');
@@ -123,10 +129,24 @@ export function AiAssistantModal({
   const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const initialQueryRef = useRef<string | undefined>(undefined);
+
+  // Auto-submit initialQuery when modal opens with one
+  useEffect(() => {
+    if (!isOpen || !initialQuery || initialQuery === initialQueryRef.current) return;
+    initialQueryRef.current = initialQuery;
+    setQuery(initialQuery);
+    // We defer the submit to the next tick so state is set
+    const t = setTimeout(() => {
+      onInitialQueryConsumed?.();
+    }, 0);
+    return () => clearTimeout(t);
+  }, [isOpen, initialQuery, onInitialQueryConsumed]);
 
   useEffect(() => {
     if (!isOpen) {
       abortRef.current?.abort();
+      initialQueryRef.current = undefined;
       return;
     }
     const handleKey = (event: KeyboardEvent) => {

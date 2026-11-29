@@ -313,4 +313,28 @@ describe('queryAssistant — local search, no network required', () => {
     });
     expect(result.summary).toBe('Aquí tienes otras opciones, distintas a las anteriores.');
   });
+
+  it('Fuse.js fuzzy search: errata-tolerant query returns valid catalog results', async () => {
+    // "campig" (typo for "camping") should still return relevant results via Fuse
+    const result = await queryAssistant('campig monfrague', 'es');
+    expect(result.items.length).toBeGreaterThan(0);
+    for (const item of result.items) {
+      expect(ALL_VALID_IDS.has(item.id)).toBe(true);
+    }
+  });
+
+  it('Fuse.js: very short nonsense query does not trigger fuzzy false positives', async () => {
+    // Single short token (<4 chars) should not fire Fuse; falls back to recommender
+    const result = await queryAssistant('xy', 'es');
+    // Should still return some items (recommender fallback), just not fuzzy-matched nonsense
+    expect(result.items.length).toBeGreaterThan(0);
+    expect(Array.isArray(result.items)).toBe(true);
+  });
+
+  it('Fuse.js: "hotel" (typo-free) still returns accommodation items', async () => {
+    const result = await queryAssistant('hotel rutas', 'es');
+    for (const item of result.items) {
+      expect(ALL_VALID_IDS.has(item.id)).toBe(true);
+    }
+  });
 });

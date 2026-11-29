@@ -30,6 +30,7 @@ interface BlockDetailViewProps {
   readonly onToggleFavorite: (id: string) => void;
   readonly scrollToActivityId?: string;
   readonly scrollToSubKey?: string;
+  readonly onAskAssistant?: (query: string) => void;
 }
 
 export function BlockDetailView({
@@ -44,6 +45,7 @@ export function BlockDetailView({
   onToggleFavorite,
   scrollToActivityId,
   scrollToSubKey,
+  onAskAssistant,
 }: BlockDetailViewProps) {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const contentRef = useRef<HTMLElement | null>(null);
@@ -180,6 +182,7 @@ export function BlockDetailView({
             copy={copy}
             favoriteIds={favoriteIds}
             onToggleFavorite={onToggleFavorite}
+            onAskAssistant={onAskAssistant}
           />
         ) : block?.id === 'donde-dormir' ? (
           <EntityDirectoryView
@@ -189,6 +192,7 @@ export function BlockDetailView({
             copy={copy}
             favoriteIds={favoriteIds}
             onToggleFavorite={onToggleFavorite}
+            onAskAssistant={onAskAssistant}
           />
         ) : null}
       </main>

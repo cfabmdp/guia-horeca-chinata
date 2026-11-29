@@ -1,3 +1,4 @@
+import Fuse from 'fuse.js';
 import type { AiAssistantItem, AiAssistantResult, AiNavTarget, BlockId, LanguageCode } from '../types/horeca.ts';
 import {
   ACCOMMODATION_ITEMS,
@@ -365,6 +366,108 @@ function buildSuggestions(
 }
 
 // ---------------------------------------------------------------------------
+// Fuse.js corpus and index (lazy, cached per language)
+// ---------------------------------------------------------------------------
+
+interface FuseEntry {
+  id: string;
+  text: string;
+}
+
+function buildFuseEntries(language: LanguageCode): FuseEntry[] {
+  const entries: FuseEntry[] = [];
+  for (const item of HOSPITALITY_ITEMS) {
+    entries.push({
+      id: item.id,
+      text: [
+        item.name,
+        item.categoryLabel[language],
+        item.description[language],
+        item.zone?.[language] ?? '',
+        item.highlights?.[language] ?? '',
+        item.address ?? '',
+      ]
+        .filter(Boolean)
+        .join(' '),
+    });
+  }
+  for (const item of ACCOMMODATION_ITEMS) {
+    entries.push({
+      id: item.id,
+      text: [
+        item.name,
+        item.categoryLabel[language],
+        item.description[language],
+        item.zone?.[language] ?? '',
+        item.highlights?.[language] ?? '',
+        item.address ?? '',
+      ]
+        .filter(Boolean)
+        .join(' '),
+    });
+  }
+  for (const item of QUE_HACER_COMPANIES) {
+    entries.push({
+      id: item.id,
+      text: [
+        item.name,
+        item.categoryLabel[language],
+        item.description[language],
+        item.zone?.[language] ?? '',
+        item.highlights?.[language] ?? '',
+        item.address ?? '',
+      ]
+        .filter(Boolean)
+        .join(' '),
+    });
+  }
+  for (const activity of MUNICIPAL_ACTIVITIES) {
+    const summary = activity.sub1.summary?.[language] ?? '';
+    entries.push({
+      id: activity.id,
+      text: [activity.title[language], activity.sub1.title[language], summary]
+        .filter(Boolean)
+        .join(' '),
+    });
+  }
+  return entries;
+}
+
+const fuseCache = new Map<LanguageCode, Fuse<FuseEntry>>();
+
+function getFuse(language: LanguageCode): Fuse<FuseEntry> {
+  if (!fuseCache.has(language)) {
+    fuseCache.set(
+      language,
+      new Fuse(buildFuseEntries(language), {
+        keys: ['text'],
+        threshold: 0.38,
+        includeScore: true,
+        minMatchCharLength: 4,
+        ignoreLocation: true,
+      }),
+    );
+  }
+  return fuseCache.get(language)!;
+}
+
+// Run fuzzy search and return id→score map (score is Fuse distance, lower=better).
+// Guard: only run if the longest token is >= 4 chars (avoids short nonsense triggering matches).
+function fuzeScore(query: string, language: LanguageCode): Map<string, number> {
+  const longestToken = query
+    .split(/\s+/)
+    .reduce((max, t) => (t.length > max ? t.length : max), 0);
+  if (longestToken < 4) return new Map();
+  const results = getFuse(language).search(query);
+  const map = new Map<string, number>();
+  for (const r of results) {
+    // Convert Fuse score (0=perfect, 1=worst) to a positive bonus (max 8)
+    map.set(r.item.id, Math.round((1 - (r.score ?? 1)) * 8));
+  }
+  return map;
+}
+
+// ---------------------------------------------------------------------------
 // Local search
 // ---------------------------------------------------------------------------
 
@@ -500,13 +603,16 @@ function localSearch(
     }
   }
 
-  // --- Text-only match (no intent matched yet) ---
+  // --- Text-only match + Fuse fuzzy search (no intent matched yet) ---
   if (tokens.length > 0 && !effectiveIntents.has('greeting') && !effectiveIntents.has('plan')) {
     const addedIds = new Set(candidates.map((c) => c.id));
+    const fuzzy = fuzeScore(query, language);
 
     for (const item of [...HOSPITALITY_ITEMS, ...ACCOMMODATION_ITEMS, ...QUE_HACER_COMPANIES]) {
       if (addedIds.has(item.id)) continue;
-      const score = scoreText(tokens, item.name) * 3 + scoreText(tokens, item.description[language]);
+      const textScore = scoreText(tokens, item.name) * 3 + scoreText(tokens, item.description[language]);
+      const fuseBonus = fuzzy.get(item.id) ?? 0;
+      const score = textScore + fuseBonus;
       if (score > 0) {
         candidates.push({ id: item.id, reason: item.description[language], score: penalize(item.id, score) });
       }
@@ -514,11 +620,25 @@ function localSearch(
 
     for (const activity of MUNICIPAL_ACTIVITIES) {
       if (addedIds.has(activity.id)) continue;
-      const score =
+      const textScore =
         scoreText(tokens, activity.title[language]) * 3 +
         scoreText(tokens, activity.sub1.summary?.[language] ?? '');
+      const fuseBonus = fuzzy.get(activity.id) ?? 0;
+      const score = textScore + fuseBonus;
       if (score > 0) {
         candidates.push({ id: activity.id, reason: activity.sub1.title[language], score: penalize(activity.id, score) });
+      }
+    }
+
+    // Fuse-only: items surfaced by fuzzy but not by exact token matching
+    for (const [id, fuseBonus] of fuzzy.entries()) {
+      if (addedIds.has(id)) continue;
+      if (candidates.some((c) => c.id === id)) continue;
+      if (!VALID_CATALOG_IDS.has(id)) continue;
+      const allItems = [...HOSPITALITY_ITEMS, ...ACCOMMODATION_ITEMS, ...QUE_HACER_COMPANIES];
+      const item = allItems.find((i) => i.id === id);
+      if (item) {
+        candidates.push({ id, reason: item.description[language], score: penalize(id, fuseBonus) });
       }
     }
   }

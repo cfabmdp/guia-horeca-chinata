@@ -944,6 +944,18 @@ export const QUE_HACER_COMPANIES: readonly EntityCardItem[] = [
     address: 'Pasaderas Urdimalas',
     phone: '+34653261923',
     isPendingVerification: false,
+    zone: {
+      es: 'Pasaderas Urdimalas · Dehesa de Malpartida',
+      en: 'Pasaderas Urdimalas · Malpartida dehesa',
+      fr: 'Pasaderas Urdimalas · Dehesa de Malpartida',
+      pt: 'Pasaderas Urdimalas · Dehesa de Malpartida',
+    },
+    highlights: {
+      es: 'Paseos a caballo · Clases para adultos y niños · Dehesa extremeña',
+      en: 'Horse rides · Lessons for adults and children · Extremaduran dehesa',
+      fr: 'Balades à cheval · Cours pour adultes et enfants · Dehesa d\'Estrémadure',
+      pt: 'Passeios a cavalo · Aulas para adultos e crianças · Dehesa extremenha',
+    },
   },
   {
     id: 'ch-san-cristobal',
@@ -964,6 +976,18 @@ export const QUE_HACER_COMPANIES: readonly EntityCardItem[] = [
     lng: -6.0106806,
     phone: '+34687348306',
     isPendingVerification: false,
+    zone: {
+      es: 'Paseo San Cristóbal · Embalse de Plasencia',
+      en: 'Paseo San Cristóbal · Plasencia Reservoir',
+      fr: 'Paseo San Cristóbal · Réservoir de Plasencia',
+      pt: 'Paseo San Cristóbal · Albufeira de Plasência',
+    },
+    highlights: {
+      es: 'Rutas a caballo · Doma clásica · Embalse de Plasencia · Al aire libre',
+      en: 'Horse riding · Classical dressage · Plasencia Reservoir · Outdoor',
+      fr: 'Balades à cheval · Dressage classique · Réservoir de Plasencia · Plein air',
+      pt: 'Passeios a cavalo · Doma clássica · Albufeira de Plasência · Ar livre',
+    },
   },
 ];
 
@@ -989,6 +1013,18 @@ export const HOSPITALITY_ITEMS: readonly EntityCardItem[] = [
     phone: '+34620247987',
     webUrl: 'https://es.restaurantguru.com/Antares-Cafe-Bar-Malpartida-de-Plasencia',
     isPendingVerification: false,
+    zone: {
+      es: 'Plaza San Gregorio · Centro del municipio',
+      en: 'Plaza San Gregorio · Town centre',
+      fr: 'Plaza San Gregorio · Centre du bourg',
+      pt: 'Plaza San Gregorio · Centro da vila',
+    },
+    highlights: {
+      es: 'Desayunos y tapas en la plaza principal · Ambiente local',
+      en: 'Breakfasts and tapas on the main square · Local atmosphere',
+      fr: 'Petits-déjeuners et tapas sur la place principale · Ambiance locale',
+      pt: 'Pequenos-almoços e tapas na praça principal · Ambiente local',
+    },
   },
   {
     id: 'r-ieso-quercus',
@@ -1101,6 +1137,18 @@ export const HOSPITALITY_ITEMS: readonly EntityCardItem[] = [
     phone: '+34927459233',
     webUrl: 'https://www.campingmonfrague.es',
     isPendingVerification: false,
+    zone: {
+      es: 'EX-208 km 9 · Puerta del Parque Nacional de Monfragüe',
+      en: 'EX-208 km 9 · Gateway to Monfragüe National Park',
+      fr: "EX-208 km 9 · Porte du Parc National de Monfragüe",
+      pt: 'EX-208 km 9 · Porta do Parque Nacional de Monfragüe',
+    },
+    highlights: {
+      es: 'Piscina · Wifi · Parking · Restaurante · Bungalows · Naturaleza',
+      en: 'Pool · WiFi · Parking · Restaurant · Bungalows · Nature',
+      fr: 'Piscine · WiFi · Parking · Restaurant · Bungalows · Nature',
+      pt: 'Piscina · WiFi · Estacionamento · Restaurante · Bungalows · Natureza',
+    },
   },
   {
     id: 'r-el-moreno',

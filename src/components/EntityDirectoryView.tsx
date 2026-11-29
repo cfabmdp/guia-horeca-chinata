@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { UiDictionary } from '../data/i18n.ts';
 import type { BlockId, EntityCardItem, LanguageCode } from '../types/horeca.ts';
 import { BlockIcon } from './BlockIcon.tsx';
+import { EntityDetailModal } from './EntityDetailModal.tsx';
 import { PlacePhotoCard } from './PlacePhotoCard.tsx';
 
 interface EntityDirectoryViewProps {
@@ -11,6 +12,7 @@ interface EntityDirectoryViewProps {
   readonly copy: UiDictionary;
   readonly favoriteIds: readonly string[];
   readonly onToggleFavorite: (id: string) => void;
+  readonly onAskAssistant?: (query: string) => void;
 }
 
 const COMER_CATEGORY_KEYS = ['restaurante', 'bar', 'pub'] as const;
@@ -28,9 +30,11 @@ export function EntityDirectoryView({
   copy,
   favoriteIds,
   onToggleFavorite,
+  onAskAssistant,
 }: EntityDirectoryViewProps) {
   const [comerActive, setComerActive] = useState<ReadonlySet<string>>(new Set());
   const [dormirActive, setDormirActive] = useState<ReadonlySet<string>>(new Set());
+  const [detailItem, setDetailItem] = useState<EntityCardItem | null>(null);
 
   const isComer = blockId === 'donde-comer-y-beber';
 
@@ -231,9 +235,18 @@ export function EntityDirectoryView({
             copy={copy}
             isFavorite={favoriteIds.includes(item.id)}
             onToggleFavorite={onToggleFavorite}
+            onOpenDetail={setDetailItem}
           />
         ))}
       </div>
+
+      <EntityDetailModal
+        item={detailItem}
+        language={language}
+        copy={copy}
+        onClose={() => setDetailItem(null)}
+        onAskAssistant={onAskAssistant}
+      />
     </div>
   );
 }

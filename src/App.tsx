@@ -47,6 +47,7 @@ export default function App() {
   const [weather, setWeather] = useState<WeatherState>({ status: 'loading' });
   const [weatherRequestKey, setWeatherRequestKey] = useState(0);
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
+  const [aiInitialQuery, setAiInitialQuery] = useState<string | undefined>(undefined);
 
   const copy = useMemo(() => getUiCopy(language), [language]);
 
@@ -91,6 +92,11 @@ export default function App() {
   const handleRetryWeather = useCallback(() => {
     setWeather({ status: 'loading' });
     setWeatherRequestKey((prev) => prev + 1);
+  }, []);
+
+  const handleAskAssistant = useCallback((query: string) => {
+    setAiInitialQuery(query);
+    setIsAiModalOpen(true);
   }, []);
 
   const handleAiNavigate = useCallback((target: AiNavTarget) => {
@@ -224,6 +230,7 @@ export default function App() {
           onToggleFavorite={handleToggleFavorite}
           scrollToActivityId={scrollToActivityId}
           scrollToSubKey={scrollToSubKey}
+          onAskAssistant={handleAskAssistant}
         />
       )}
 
@@ -235,6 +242,8 @@ export default function App() {
         copy={copy}
         onClose={() => setIsAiModalOpen(false)}
         onNavigate={handleAiNavigate}
+        initialQuery={aiInitialQuery}
+        onInitialQueryConsumed={() => setAiInitialQuery(undefined)}
       />
     </div>
   );

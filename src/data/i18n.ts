@@ -119,6 +119,10 @@ export interface UiDictionary {
   readonly lineaVerdeReadMore: string;
   readonly lineaVerdeOpenOriginal: string;
   readonly lineaVerdeNoImage: string;
+  readonly detailClose: string;
+  readonly detailZoneLabel: string;
+  readonly detailHighlightsLabel: string;
+  readonly detailAskAssistant: string;
 }
 
 export const UI_COPY: Record<LanguageCode, UiDictionary> = {
@@ -235,6 +239,10 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     lineaVerdeReadMore: 'Leer noticia',
     lineaVerdeOpenOriginal: 'Ver en Línea Verde',
     lineaVerdeNoImage: 'Sin imagen',
+    detailClose: 'Cerrar',
+    detailZoneLabel: 'Zona',
+    detailHighlightsLabel: 'Destacados',
+    detailAskAssistant: 'Consultar asistente',
   },
   en: {
     selectLanguagePrompt: 'Select your language',
@@ -348,6 +356,10 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     lineaVerdeReadMore: 'Read article',
     lineaVerdeOpenOriginal: 'View on Línea Verde',
     lineaVerdeNoImage: 'No image',
+    detailClose: 'Close',
+    detailZoneLabel: 'Area',
+    detailHighlightsLabel: 'Highlights',
+    detailAskAssistant: 'Ask assistant',
   },
   fr: {
     selectLanguagePrompt: 'Select your language',
@@ -463,6 +475,10 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     lineaVerdeReadMore: "Lire l'article",
     lineaVerdeOpenOriginal: 'Voir sur Línea Verde',
     lineaVerdeNoImage: 'Sans image',
+    detailClose: 'Fermer',
+    detailZoneLabel: 'Zone',
+    detailHighlightsLabel: 'Points forts',
+    detailAskAssistant: "Consulter l'assistant",
   },
   pt: {
     selectLanguagePrompt: 'Select your language',
@@ -578,6 +594,10 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     lineaVerdeReadMore: 'Ler notícia',
     lineaVerdeOpenOriginal: 'Ver na Línea Verde',
     lineaVerdeNoImage: 'Sem imagem',
+    detailClose: 'Fechar',
+    detailZoneLabel: 'Zona',
+    detailHighlightsLabel: 'Destaques',
+    detailAskAssistant: 'Consultar assistente',
   },
 };
 

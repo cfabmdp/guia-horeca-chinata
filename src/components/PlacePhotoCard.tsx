@@ -9,6 +9,7 @@ interface PlacePhotoCardProps {
   readonly copy: UiDictionary;
   readonly isFavorite: boolean;
   readonly onToggleFavorite: (id: string) => void;
+  readonly onOpenDetail?: (item: EntityCardItem) => void;
 }
 
 function getMainBadgeColor(tone: EntityBadgeTone): string {
@@ -33,6 +34,7 @@ export function PlacePhotoCard({
   copy,
   isFavorite,
   onToggleFavorite,
+  onOpenDetail,
 }: PlacePhotoCardProps) {
   const favoriteActionLabel = isFavorite ? `${copy.favoritesLabel}: ${item.name}` : `${copy.favoritesLabel}: ${item.name}`;
 
@@ -47,6 +49,21 @@ export function PlacePhotoCard({
         className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/75 via-black/50 to-black/85"
         aria-hidden="true"
       />
+
+      {/* Botón de detalle ampliado (ℹ) */}
+      {onOpenDetail && (
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onOpenDetail(item);
+          }}
+          aria-label={`${copy.detailAskAssistant}: ${item.name}`}
+          className="absolute top-2 left-2 z-20 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/55 text-xs font-bold text-white backdrop-blur-[4px] transition hover:scale-110 hover:bg-black/80"
+        >
+          <span aria-hidden="true">ℹ</span>
+        </button>
+      )}
 
       {/* Corazón arriba a la derecha */}
       <button

@@ -99,6 +99,10 @@ export interface EntityCardItem {
   readonly address?: string;
   readonly mapsSearchName?: string;
   readonly isPendingVerification: boolean;
+  /** Zona o entorno geográfico del establecimiento (derivada de datos existentes). */
+  readonly zone?: LocalizedText;
+  /** Aspectos destacados en una línea (derivados de la descripción existente). */
+  readonly highlights?: LocalizedText;
 }
 
 export interface AiAssistantItem {
