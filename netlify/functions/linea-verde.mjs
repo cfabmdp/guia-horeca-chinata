@@ -51,28 +51,82 @@ function resolveImg(src) {
   }
 }
 
-/** Sanitize HTML: strip scripts/styles/iframes and on* attributes. */
-function sanitizeHtml(html = "") {
-  const $ = cheerio.load(html, { decodeEntities: false });
-  $("script, style, iframe, noscript").remove();
-  $("*").each((_i, el) => {
+// ---------------------------------------------------------------------------
+// Content extraction helpers (exported for unit testing)
+// ---------------------------------------------------------------------------
+
+/** CSS class patterns considered page chrome (nav, menus, share widgets…). */
+const NOISE_CLASS_RE = /\b(nav|menu|breadcrumb|share|compartir|sidebar|widget|banner|anuncio|publicidad|footer|header)\b/;
+
+/**
+ * Extract clean article content from a full page HTML string.
+ * Strips navigation, breadcrumbs, share buttons and other page chrome.
+ * Exported for unit testing.
+ */
+export function extractArticleContent(rawHtml, baseUrl = BASE) {
+  const $ = cheerio.load(rawHtml, { decodeEntities: false });
+
+  // Find main content container; fall back to <body>
+  let contentEl = $(".contenido, .noticia, article, main, #contenido, #main").first();
+  if (!contentEl.length) contentEl = $("body");
+
+  // Remove structural chrome tags inside the content area
+  contentEl.find("nav, header, footer, aside, script, style, iframe, noscript").remove();
+
+  // Remove elements whose class name suggests they are navigation/widget chrome
+  contentEl.find("[class]").each((_i, el) => {
+    const cls = (el.attribs?.class ?? "").toLowerCase();
+    if (NOISE_CLASS_RE.test(cls)) $(el).remove();
+  });
+
+  // Strip on* event attributes and resolve relative URLs
+  contentEl.find("*").each((_i, el) => {
     if (el.type !== "tag") return;
     const attribs = el.attribs ?? {};
     for (const attr of Object.keys(attribs)) {
       if (/^on/i.test(attr)) delete el.attribs[attr];
     }
-    // resolve relative src/href against BASE
     for (const attr of ["src", "href", "action"]) {
       if (attribs[attr]) {
         try {
-          el.attribs[attr] = new URL(attribs[attr], BASE).href;
-        } catch {
-          // leave as-is
-        }
+          el.attribs[attr] = new URL(attribs[attr], baseUrl).href;
+        } catch { /* leave as-is */ }
       }
     }
   });
-  return $.html("body > *") || $.html();
+
+  return contentEl.html() ?? "";
+}
+
+/**
+ * Find the first meaningful article image in a full page HTML string.
+ * Skips logos, banners, navigation icons and tiny tracking pixels.
+ * Exported for unit testing.
+ */
+export function extractMainImage(rawHtml, baseUrl = BASE) {
+  const $ = cheerio.load(rawHtml);
+
+  // Prefer content area; fall back to body
+  let searchEl = $(".contenido, .noticia, article, main, #contenido").first();
+  if (!searchEl.length) searchEl = $("body");
+
+  // Strip navigation before searching so we don't pick up nav icons
+  searchEl.find("nav, header, .nav, .menu, [class*='nav'], [class*='menu']").remove();
+
+  let found = null;
+  searchEl.find("img").each((_i, el) => {
+    if (found) return;
+    const src = el.attribs?.src ?? "";
+    if (!src) return;
+    if (/logo|banner|header|footer|spacer|pixel|blank|icon|button/i.test(src)) return;
+    // Skip tiny images (tracking pixels, decorative spacers)
+    const w = parseInt(el.attribs?.width ?? "0", 10);
+    const h = parseInt(el.attribs?.height ?? "0", 10);
+    if ((w > 0 && w < 80) || (h > 0 && h < 80)) return;
+    try { found = new URL(src, baseUrl).href; } catch { /* skip */ }
+  });
+
+  return found;
 }
 
 // ---------------------------------------------------------------------------
@@ -124,17 +178,7 @@ async function fetchDetailImage(articleUrl) {
     const res = await fetch(articleUrl, { headers: FETCH_HEADERS, signal: AbortSignal.timeout(6000) });
     if (!res.ok) return null;
     const html = await res.text();
-    const $ = cheerio.load(html);
-    // Look for the first meaningful image in the main content area
-    let found = null;
-    $("img").each((_i, el) => {
-      if (found) return;
-      const src = $(el).attr("src");
-      if (!src || /logo|banner|header|footer|spacer|pixel|blank/i.test(src)) return;
-      const resolved = resolveImg(src);
-      if (resolved) found = resolved;
-    });
-    return found;
+    return extractMainImage(html);
   } catch {
     return null;
   }
@@ -219,17 +263,8 @@ async function extractDetails(id) {
   const dateMatch = bodyText.match(/(\d{2}\/\d{2}\/\d{4})/);
   const fecha = dateMatch ? dateMatch[1] : null;
 
-  // Main content: look for the article body container
-  let contentEl = $(".contenido, .noticia, article, main, #contenido").first();
-  if (!contentEl.length) contentEl = $("body");
-
-  // Extract and resolve all images
-  contentEl.find("img").each((_i, el) => {
-    const src = $(el).attr("src");
-    if (src) $(el).attr("src", resolveImg(src) ?? src);
-  });
-
-  const contenidoHtml = sanitizeHtml(contentEl.html() ?? "");
+  // Extract clean content (noise stripped, relative URLs resolved, on* removed)
+  const contenidoHtml = extractArticleContent(html);
 
   const detail = { id, titulo, fecha, url: safeUrl.href, contenidoHtml };
   cache.details.set(id, { data: detail, expiresAt: now + DETAIL_CACHE_MS });

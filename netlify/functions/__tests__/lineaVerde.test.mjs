@@ -1,0 +1,178 @@
+// @vitest-environment node
+import { describe, it, expect } from 'vitest';
+import { extractArticleContent, extractMainImage } from '../linea-verde.mjs';
+
+const BASE = 'https://www.lineaverdemalpartidadeplasencia.es';
+
+// ---------------------------------------------------------------------------
+// extractArticleContent
+// ---------------------------------------------------------------------------
+
+describe('extractArticleContent', () => {
+  it('extracts text from .contenido and removes <nav>', () => {
+    const html = `<html><body>
+      <nav>Inicio &gt; Comunicaciones</nav>
+      <div class="contenido"><p>Texto real de la noticia.</p></div>
+    </body></html>`;
+    const result = extractArticleContent(html);
+    expect(result).toContain('Texto real de la noticia.');
+    expect(result).not.toContain('Inicio');
+  });
+
+  it('removes elements with share/compartir class', () => {
+    const html = `<html><body><div class="contenido">
+      <p>Artículo publicado.</p>
+      <div class="compartir-redes">Compartir en redes</div>
+    </div></body></html>`;
+    const result = extractArticleContent(html);
+    expect(result).toContain('Artículo publicado.');
+    expect(result).not.toContain('Compartir en redes');
+  });
+
+  it('removes breadcrumb navigation', () => {
+    const html = `<html><body><div class="contenido">
+      <ul class="breadcrumb"><li>Inicio</li><li>Noticias</li></ul>
+      <p>Contenido del artículo.</p>
+    </div></body></html>`;
+    const result = extractArticleContent(html);
+    expect(result).not.toContain('Inicio');
+    expect(result).toContain('Contenido del artículo.');
+  });
+
+  it('removes sidebar and widget blocks', () => {
+    const html = `<html><body><div class="contenido">
+      <div class="sidebar-links"><a href="#">Más noticias</a></div>
+      <p>Noticia principal.</p>
+      <aside class="widget">Publicidad</aside>
+    </div></body></html>`;
+    const result = extractArticleContent(html);
+    expect(result).toContain('Noticia principal.');
+    expect(result).not.toContain('Más noticias');
+    expect(result).not.toContain('Publicidad');
+  });
+
+  it('removes script and style tags', () => {
+    const html = `<html><body><div class="contenido">
+      <script>alert('xss')</script>
+      <style>.x { color: red }</style>
+      <p>Contenido seguro.</p>
+    </div></body></html>`;
+    const result = extractArticleContent(html);
+    expect(result).not.toContain('<script>');
+    expect(result).not.toContain('<style>');
+    expect(result).toContain('Contenido seguro.');
+  });
+
+  it('strips on* event attributes', () => {
+    const html = `<html><body><div class="contenido">
+      <p onclick="malicious()">Texto.</p>
+      <img src="/img/foto.jpg" onload="evil()" />
+    </div></body></html>`;
+    const result = extractArticleContent(html);
+    expect(result).not.toContain('onclick');
+    expect(result).not.toContain('onload');
+    expect(result).toContain('Texto.');
+  });
+
+  it('preserves paragraph and list structure', () => {
+    const html = `<html><body><div class="contenido">
+      <p>Párrafo uno.</p>
+      <p>Párrafo dos.</p>
+      <ul><li>Elemento A</li><li>Elemento B</li></ul>
+    </div></body></html>`;
+    const result = extractArticleContent(html);
+    expect(result).toContain('<p>Párrafo uno.</p>');
+    expect(result).toContain('<p>Párrafo dos.</p>');
+    expect(result).toContain('<li>Elemento A</li>');
+  });
+
+  it('resolves relative image URLs against base', () => {
+    const html = `<html><body><div class="contenido">
+      <img src="/images/foto.jpg" />
+    </div></body></html>`;
+    const result = extractArticleContent(html, BASE);
+    expect(result).toContain(`${BASE}/images/foto.jpg`);
+  });
+
+  it('falls back to body when no content container found', () => {
+    const html = `<html><body><p>Sin contenedor especial.</p></body></html>`;
+    const result = extractArticleContent(html);
+    expect(result).toContain('Sin contenedor especial.');
+  });
+
+  it('removes header element inside content area', () => {
+    const html = `<html><body><div class="contenido">
+      <header><h1>Cabecera del sitio</h1></header>
+      <p>Artículo.</p>
+    </div></body></html>`;
+    const result = extractArticleContent(html);
+    expect(result).not.toContain('Cabecera del sitio');
+    expect(result).toContain('Artículo.');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// extractMainImage
+// ---------------------------------------------------------------------------
+
+describe('extractMainImage', () => {
+  it('extracts first meaningful image URL', () => {
+    const html = `<html><body><div class="contenido">
+      <img src="/images/foto-noticia.jpg" />
+    </div></body></html>`;
+    const result = extractMainImage(html, BASE);
+    expect(result).toBe(`${BASE}/images/foto-noticia.jpg`);
+  });
+
+  it('skips images with logo in filename', () => {
+    const html = `<html><body><div class="contenido">
+      <img src="/images/logo.png" />
+      <img src="/images/foto.jpg" />
+    </div></body></html>`;
+    const result = extractMainImage(html, BASE);
+    expect(result).toContain('foto.jpg');
+    expect(result).not.toContain('logo.png');
+  });
+
+  it('skips banner images', () => {
+    const html = `<html><body><div class="contenido">
+      <img src="/images/banner-top.jpg" />
+      <img src="/images/real-photo.jpg" />
+    </div></body></html>`;
+    const result = extractMainImage(html, BASE);
+    expect(result).toContain('real-photo.jpg');
+  });
+
+  it('skips tiny images (width < 80px)', () => {
+    const html = `<html><body><div class="contenido">
+      <img src="/images/pixel.gif" width="1" height="1" />
+      <img src="/images/real.jpg" />
+    </div></body></html>`;
+    const result = extractMainImage(html, BASE);
+    expect(result).toContain('real.jpg');
+    expect(result).not.toContain('pixel.gif');
+  });
+
+  it('skips small height images (height < 80px)', () => {
+    const html = `<html><body><div class="contenido">
+      <img src="/images/small.gif" width="400" height="10" />
+      <img src="/images/real.jpg" />
+    </div></body></html>`;
+    const result = extractMainImage(html, BASE);
+    expect(result).toContain('real.jpg');
+  });
+
+  it('skips images in nav elements', () => {
+    const html = `<html><body><div class="contenido">
+      <nav><img src="/images/nav-icon.jpg" /></nav>
+      <img src="/images/article-photo.jpg" />
+    </div></body></html>`;
+    const result = extractMainImage(html, BASE);
+    expect(result).toContain('article-photo.jpg');
+  });
+
+  it('returns null when no meaningful image found', () => {
+    const html = `<html><body><div class="contenido"><p>Solo texto.</p></div></body></html>`;
+    expect(extractMainImage(html, BASE)).toBeNull();
+  });
+});

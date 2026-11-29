@@ -170,4 +170,50 @@ describe('LineaVerdeView', () => {
       expect(fetchMock.mock.calls.length).toBeGreaterThan(prevCallCount);
     });
   });
+
+  // ---- New card design tests ----
+
+  it('card has role=button with article title as accessible label', async () => {
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    // The whole article card is role=button with aria-label = titulo
+    const cardBtn = screen.getByRole('button', { name: 'Noticia de prueba con imagen' });
+    expect(cardBtn.tagName.toLowerCase()).toBe('article');
+  });
+
+  it('thumbnail image is absolutely positioned (image-as-background)', async () => {
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    const img = screen.getByAltText('Noticia de prueba con imagen') as HTMLImageElement;
+    expect(img.className).toContain('absolute');
+    expect(img.className).toContain('inset-0');
+  });
+
+  it('date renders inside the card above the title', async () => {
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('28/11/2026'));
+    const timeEl = screen.getAllByText('28/11/2026')[0];
+    expect(timeEl.tagName.toLowerCase()).toBe('time');
+  });
+
+  it('"Leer noticia" button is inside a flex justify-end wrapper', async () => {
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    const readBtns = screen.getAllByRole('button', { name: copy.lineaVerdeReadMore });
+    const btn = readBtns[0] as HTMLElement;
+    // The parent div should have justify-end in its class
+    expect(btn.parentElement?.className).toContain('justify-end');
+  });
+
+  it('clicking the whole card (article role=button) opens detail', async () => {
+    const user = userEvent.setup();
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    // Click the article card itself (not the inner button)
+    const cardBtn = screen.getByRole('button', { name: 'Noticia de prueba con imagen' });
+    await user.click(cardBtn);
+    await waitFor(() => {
+      expect(document.body.textContent).toContain('Contenido de la noticia municipal.');
+    });
+  });
 });

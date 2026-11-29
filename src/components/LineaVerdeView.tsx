@@ -50,41 +50,66 @@ function NoticiaCard({
   readonly onSelect: () => void;
 }) {
   const [imgFailed, setImgFailed] = useState(false);
+  const hasImage = Boolean(noticia.imagen) && !imgFailed;
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-[20px] bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
-      {/* Thumbnail */}
-      <div className="relative h-44 w-full overflow-hidden bg-[#eef2ea] sm:h-52">
-        {noticia.imagen && !imgFailed ? (
-          <img
-            src={noticia.imagen}
-            alt={noticia.titulo}
-            className="h-full w-full object-cover"
-            onError={() => setImgFailed(true)}
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-5xl opacity-30" aria-label={copy.lineaVerdeNoImage}>
-            🌿
-          </div>
-        )}
-      </div>
+    <article
+      className="relative flex min-h-[160px] cursor-pointer flex-col overflow-hidden rounded-[20px] shadow-[0_2px_8px_rgba(0,0,0,0.12)] transition hover:-translate-y-0.5 hover:shadow-md"
+      onClick={onSelect}
+      role="button"
+      tabIndex={0}
+      aria-label={noticia.titulo}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelect();
+        }
+      }}
+    >
+      {/* Background image or fallback colour */}
+      {hasImage ? (
+        <img
+          src={noticia.imagen!}
+          alt={noticia.titulo}
+          className="absolute inset-0 h-full w-full object-cover"
+          onError={() => setImgFailed(true)}
+        />
+      ) : (
+        <div className="absolute inset-0 bg-[#2e5c3d]" aria-label={copy.lineaVerdeNoImage} />
+      )}
 
-      {/* Body */}
-      <div className="flex flex-1 flex-col gap-2 p-4">
+      {/* Gradient overlay for text legibility */}
+      <div
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/30 to-black/80"
+        aria-hidden="true"
+      />
+
+      {/* Content layer */}
+      <div className="relative z-10 flex h-full flex-col justify-between p-4">
+        {/* Date at top */}
         {noticia.fecha && (
-          <time className="text-xs font-medium text-[#5a6b5e]">{noticia.fecha}</time>
+          <time className="text-[11px] font-medium text-white/85 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
+            {noticia.fecha}
+          </time>
         )}
-        <h2 className="text-sm font-bold leading-snug text-[#1f2a24] line-clamp-3">
-          {noticia.titulo}
-        </h2>
-        <div className="mt-auto pt-2">
-          <button
-            type="button"
-            onClick={onSelect}
-            className="rounded-[40px] bg-[#2e5c3d] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#1e4029]"
-          >
-            {copy.lineaVerdeReadMore}
-          </button>
+
+        {/* Title + "Leer noticia" button aligned right at bottom */}
+        <div className="mt-auto space-y-2 pt-4">
+          <h2 className="line-clamp-3 text-sm font-bold leading-snug text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
+            {noticia.titulo}
+          </h2>
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelect();
+              }}
+              className="rounded-[40px] bg-white/90 px-3.5 py-1.5 text-xs font-bold text-[#1f2a24] transition hover:bg-white"
+            >
+              {copy.lineaVerdeReadMore}
+            </button>
+          </div>
         </div>
       </div>
     </article>
