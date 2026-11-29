@@ -136,7 +136,7 @@ export default function App() {
             onGoHome={() => setActiveView({ type: 'home' })}
           />
 
-          <main className="animate-app-entrance mx-auto flex w-full max-w-5xl flex-1 flex-col justify-start gap-5 px-3 pt-4 pb-20 sm:px-6 sm:pt-5 sm:pb-24">
+          <main className="animate-app-entrance mx-auto flex w-full max-w-5xl flex-1 flex-col justify-start gap-5 px-3 pt-4 pb-5 sm:px-6 sm:pt-5 sm:pb-8">
             <section className="px-2 text-center">
               <ImageWithFallback
                 src="images/brand/logo-horeca-chinata.svg"
@@ -166,16 +166,28 @@ export default function App() {
               onSelectBlock={(blockId) => setActiveView({ type: 'block', blockId })}
             />
 
-            {/* Línea Verde entry — below the block grid */}
-            <section className="px-3">
-              <button
-                type="button"
-                onClick={() => setActiveView({ type: 'linea-verde' })}
-                className="flex w-full items-center gap-3 rounded-[20px] bg-white px-5 py-4 text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
-              >
-                <span className="font-semibold text-[#2e5c3d]">{copy.lineaVerdeMenuLabel}</span>
-                <span aria-hidden="true" className="ml-auto text-lg text-[#5a6b5e]">›</span>
-              </button>
+            {/* Secondary action row: Noticias (left) + Consulta inteligente (right) */}
+            <section aria-label="Acciones secundarias" className="mx-auto w-full max-w-4xl px-3">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
+                <button
+                  type="button"
+                  onClick={() => setActiveView({ type: 'linea-verde' })}
+                  aria-label={copy.lineaVerdeMenuLabel}
+                  className="flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-[20px] bg-white px-3 py-3.5 text-center font-semibold text-[#2e5c3d] shadow-[0_2px_8px_rgba(0,0,0,0.08)] transition hover:-translate-y-0.5 hover:shadow-md sm:min-h-[80px]"
+                >
+                  <span aria-hidden="true" className="text-xl">🌿</span>
+                  <span className="text-sm leading-tight">{copy.lineaVerdeShortLabel}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsAiModalOpen(true)}
+                  aria-label={copy.aiButton}
+                  className="flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-[20px] bg-white px-3 py-3.5 text-center font-semibold text-[#2e5c3d] shadow-[0_2px_8px_rgba(0,0,0,0.08)] transition hover:-translate-y-0.5 hover:shadow-md sm:min-h-[80px]"
+                >
+                  <span aria-hidden="true" className="text-xl">🔍</span>
+                  <span className="whitespace-pre-line text-xs leading-tight">{copy.aiShortLabel}</span>
+                </button>
+              </div>
             </section>
           </main>
         </>
@@ -216,29 +228,6 @@ export default function App() {
       )}
 
       <InstitutionalFooter />
-
-      {/* Bottom action bar: Noticias + Consulta inteligente */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 flex border-t border-stone-200 bg-white shadow-[0_-2px_12px_rgba(0,0,0,0.12)]">
-        <button
-          type="button"
-          onClick={() => setActiveView({ type: 'linea-verde' })}
-          aria-label={copy.lineaVerdeMenuLabel}
-          className="flex flex-1 items-center justify-center gap-2 py-3 text-sm font-semibold text-[#2e5c3d] transition hover:bg-[#eef2ea] active:bg-[#dce8d8]"
-        >
-          <span aria-hidden="true">🌿</span>
-          <span>{copy.lineaVerdeShortLabel}</span>
-        </button>
-        <div className="w-px self-stretch bg-stone-200" aria-hidden="true" />
-        <button
-          type="button"
-          onClick={() => setIsAiModalOpen(true)}
-          aria-label={copy.aiButton}
-          className="flex flex-1 items-center justify-center gap-2 py-3 text-sm font-semibold text-[#2e5c3d] transition hover:bg-[#eef2ea] active:bg-[#dce8d8]"
-        >
-          <span aria-hidden="true">✨</span>
-          <span className="whitespace-pre-line text-center text-xs leading-tight">{copy.aiShortLabel}</span>
-        </button>
-      </div>
 
       <AiAssistantModal
         isOpen={isAiModalOpen}
