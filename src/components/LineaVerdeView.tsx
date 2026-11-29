@@ -277,29 +277,48 @@ export function LineaVerdeView({ copy }: LineaVerdeViewProps) {
   const [fetchKey, setFetchKey] = useState(0);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
-  const loadPage = useCallback(async (pageToLoad: number, signal?: AbortSignal) => {
+  const loadPage = useCallback(async (pageToLoad: number, unmountSignal?: AbortSignal) => {
     const isFirst = pageToLoad === 1;
     setPhase(isFirst ? 'loading-initial' : 'loading-more');
+
+    // 12-second timeout; also aborts when the component unmounts
+    const timeoutController = new AbortController();
+    const timeoutId = setTimeout(() => timeoutController.abort(), 12000);
+    const onUnmount = () => timeoutController.abort();
+    unmountSignal?.addEventListener('abort', onUnmount);
+
     try {
       const res = await fetch(
         `/.netlify/functions/linea-verde?page=${pageToLoad}`,
-        signal ? { signal } : {},
+        { signal: timeoutController.signal },
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as LineaVerdePageResponse;
+
+      // Defensive parse — accept both paged { items, page, hasMore, actualizacion }
+      // and any legacy/partial shape so the UI never stays stuck
+      const raw = (await res.json()) as Partial<LineaVerdePageResponse>;
+      const items: NoticiaItem[] = Array.isArray(raw.items) ? [...raw.items] : [];
+      const page = typeof raw.page === 'number' ? raw.page : pageToLoad;
+      const hasMore = typeof raw.hasMore === 'boolean' ? raw.hasMore : false;
+      const actualizacion =
+        typeof raw.actualizacion === 'string' ? raw.actualizacion : new Date().toISOString();
+
       setItems((prev) => {
-        if (isFirst) return [...data.items];
+        if (isFirst) return items;
         const seen = new Set(prev.map((it) => it.id));
-        return [...prev, ...data.items.filter((it) => !seen.has(it.id))];
+        return [...prev, ...items.filter((it) => !seen.has(it.id))];
       });
-      setPage(data.page);
-      setHasMore(data.hasMore);
-      setActualizacion(data.actualizacion);
+      setPage(page);
+      setHasMore(hasMore);
+      setActualizacion(actualizacion);
       setPhase('done');
     } catch {
-      if (!signal?.aborted) {
+      if (!unmountSignal?.aborted) {
         setPhase(isFirst ? 'error' : 'done');
       }
+    } finally {
+      clearTimeout(timeoutId);
+      unmountSignal?.removeEventListener('abort', onUnmount);
     }
   }, []);
 

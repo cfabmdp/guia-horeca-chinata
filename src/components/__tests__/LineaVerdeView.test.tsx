@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { act, render, screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LineaVerdeView } from '../LineaVerdeView.tsx';
 import { getUiCopy } from '../../data/i18n.ts';
@@ -83,6 +83,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.useRealTimers(); // cleanup in case any test activated fake timers
 });
 
 describe('LineaVerdeView', () => {
@@ -408,5 +409,49 @@ describe('LineaVerdeView', () => {
     await waitFor(() => {
       expect(screen.getByText('Noticia página 2')).toBeDefined();
     });
+  });
+
+  // ---- Robustness / timeout tests ----
+
+  it('shows error state when fetch times out after 12 seconds', async () => {
+    vi.useFakeTimers();
+    // Mock fetch that respects the AbortSignal (simulates a hung network request)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((_url: string, options?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          options?.signal?.addEventListener('abort', () =>
+            reject(new DOMException('The operation was aborted', 'AbortError')),
+          );
+        }),
+      ),
+    );
+    render(<LineaVerdeView copy={copy} />);
+    expect(screen.getByText(copy.lineaVerdeLoading)).toBeDefined();
+    // Advance past the 12-second timeout; wrap in act() so React flushes state updates
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(12001);
+    });
+    expect(screen.getByText(copy.lineaVerdeError)).toBeDefined();
+    // afterEach calls vi.useRealTimers()
+  }, 10000);
+
+  it('renders items from a legacy payload missing page/hasMore fields', async () => {
+    // Server returns only { items, actualizacion } — no page or hasMore
+    const legacyPayload = {
+      items: MOCK_PAGE_1.items,
+      actualizacion: '2026-11-29T10:00:00.000Z',
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: true, json: async () => legacyPayload }),
+    );
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => {
+      expect(screen.getByText('Noticia de prueba con imagen')).toBeDefined();
+      expect(screen.getByText('Noticia sin imagen')).toBeDefined();
+    });
+    // hasMore defaults to false → no load-more button
+    expect(screen.queryByRole('button', { name: copy.lineaVerdeLoadMore })).toBeNull();
   });
 });

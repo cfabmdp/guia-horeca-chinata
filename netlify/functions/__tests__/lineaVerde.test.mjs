@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import handler, { extractArticleContent, extractMainImage } from '../linea-verde.mjs';
+import handler, { extractArticleContent, extractMainImage, clearCacheForTesting } from '../linea-verde.mjs';
 
 const BASE = 'https://www.lineaverdemalpartidadeplasencia.es';
 
@@ -281,6 +281,7 @@ describe('extractMainImage', () => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  clearCacheForTesting();
 });
 
 function makeListHtml(id, { hasNext = true } = {}) {
@@ -355,5 +356,19 @@ describe('handler (paged list)', () => {
     const res = await handler(req);
     const body = await res.json();
     expect(body.page).toBe(1);
+  });
+
+  it('page=1 fetches the base listing URL without ?pag= parameter', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => makeListHtml(9006),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const req = { url: `${BASE}/.netlify/functions/linea-verde?page=1` };
+    await handler(req);
+    const calledUrl = String(fetchMock.mock.calls[0][0]);
+    // For page=1 (lvPage=0), no ?pag= parameter should be appended
+    expect(calledUrl).not.toContain('?pag=');
+    expect(calledUrl).toContain('/lv/comunicaciones.asp');
   });
 });

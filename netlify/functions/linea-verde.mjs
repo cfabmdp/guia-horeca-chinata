@@ -328,6 +328,12 @@ async function extractDetails(id) {
 // Netlify Function handler
 // ---------------------------------------------------------------------------
 
+/** Exported only for unit tests — clears both caches so each test starts fresh. */
+export function clearCacheForTesting() {
+  cache.pages.clear();
+  cache.details.clear();
+}
+
 export default async function handler(req) {
   const url = new URL(req.url);
   const id = url.searchParams.get("id");
