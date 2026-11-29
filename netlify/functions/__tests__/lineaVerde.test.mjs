@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { describe, it, expect } from 'vitest';
-import { extractArticleContent, extractMainImage } from '../linea-verde.mjs';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import handler, { extractArticleContent, extractMainImage } from '../linea-verde.mjs';
 
 const BASE = 'https://www.lineaverdemalpartidadeplasencia.es';
 
@@ -272,5 +272,88 @@ describe('extractMainImage', () => {
   it('returns null when no meaningful image found', () => {
     const html = `<html><body><div class="contenido"><p>Solo texto.</p></div></body></html>`;
     expect(extractMainImage(html, BASE)).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Handler — pagination
+// ---------------------------------------------------------------------------
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+function makeListHtml(id, { hasNext = true } = {}) {
+  return `<html><body>
+    <table><tr><td>
+      <a href="${BASE}/lv/comunicaciones.asp?comunicacion=${id}">Noticia ${id}</a>
+      29/11/2026
+    </td></tr></table>
+    ${hasNext ? `<a href="?pag=1">Siguiente &gt;</a>` : ''}
+  </body></html>`;
+}
+
+describe('handler (paged list)', () => {
+  it('returns items/page/hasMore/actualizacion structure', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => makeListHtml(9001),
+    }));
+    const req = { url: `${BASE}/.netlify/functions/linea-verde?page=20` };
+    const res = await handler(req);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body).toHaveProperty('items');
+    expect(body).toHaveProperty('page', 20);
+    expect(body).toHaveProperty('hasMore');
+    expect(body).toHaveProperty('actualizacion');
+    expect(Array.isArray(body.items)).toBe(true);
+    expect(body.items.length).toBeGreaterThan(0);
+  });
+
+  it('requests pag=N-1 on the origin site for API page=N', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => makeListHtml(9002),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const req = { url: `${BASE}/.netlify/functions/linea-verde?page=21` };
+    await handler(req);
+    // For API page=21, site URL must contain pag=20
+    const calledUrl = String(fetchMock.mock.calls[0][0]);
+    expect(calledUrl).toContain('pag=20');
+  });
+
+  it('detects hasMore=true from "Siguiente" link in list HTML', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => makeListHtml(9003, { hasNext: true }),
+    }));
+    const req = { url: `${BASE}/.netlify/functions/linea-verde?page=22` };
+    const res = await handler(req);
+    const body = await res.json();
+    expect(body.hasMore).toBe(true);
+  });
+
+  it('detects hasMore=false when no next-page link in list HTML', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => makeListHtml(9004, { hasNext: false }),
+    }));
+    const req = { url: `${BASE}/.netlify/functions/linea-verde?page=23` };
+    const res = await handler(req);
+    const body = await res.json();
+    expect(body.hasMore).toBe(false);
+  });
+
+  it('normalizes page=0 to page=1', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => makeListHtml(9005),
+    }));
+    const req = { url: `${BASE}/.netlify/functions/linea-verde?page=0` };
+    const res = await handler(req);
+    const body = await res.json();
+    expect(body.page).toBe(1);
   });
 });

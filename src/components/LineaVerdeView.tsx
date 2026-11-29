@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { UiDictionary } from '../data/i18n.ts';
 
@@ -18,8 +18,10 @@ interface NoticiaDetail {
   readonly contenidoHtml: string;
 }
 
-interface LineaVerdeListResponse {
-  readonly noticias: readonly NoticiaItem[];
+interface LineaVerdePageResponse {
+  readonly items: readonly NoticiaItem[];
+  readonly page: number;
+  readonly hasMore: boolean;
   readonly actualizacion: string;
 }
 
@@ -27,10 +29,7 @@ interface LineaVerdeViewProps {
   readonly copy: UiDictionary;
 }
 
-type ListState =
-  | { readonly status: 'loading' }
-  | { readonly status: 'error' }
-  | { readonly status: 'done'; readonly data: LineaVerdeListResponse };
+type ListPhase = 'loading-initial' | 'loading-more' | 'done' | 'error';
 
 type DetailState =
   | { readonly status: 'loading' }
@@ -269,27 +268,65 @@ function NoticiaDetailView({
 // ---------------------------------------------------------------------------
 
 export function LineaVerdeView({ copy }: LineaVerdeViewProps) {
-  const [listState, setListState] = useState<ListState>({ status: 'loading' });
+  const [items, setItems] = useState<NoticiaItem[]>([]);
+  const [phase, setPhase] = useState<ListPhase>('loading-initial');
+  const [page, setPage] = useState(0);
+  const [hasMore, setHasMore] = useState(true);
+  const [actualizacion, setActualizacion] = useState<string | null>(null);
   const [detailState, setDetailState] = useState<DetailState | null>(null);
   const [fetchKey, setFetchKey] = useState(0);
+  const sentinelRef = useRef<HTMLDivElement>(null);
 
-  const loadList = useCallback(async (signal: AbortSignal) => {
-    setListState({ status: 'loading' });
+  const loadPage = useCallback(async (pageToLoad: number, signal?: AbortSignal) => {
+    const isFirst = pageToLoad === 1;
+    setPhase(isFirst ? 'loading-initial' : 'loading-more');
     try {
-      const res = await fetch('/.netlify/functions/linea-verde', { signal });
+      const res = await fetch(
+        `/.netlify/functions/linea-verde?page=${pageToLoad}`,
+        signal ? { signal } : {},
+      );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as LineaVerdeListResponse;
-      if (!signal.aborted) setListState({ status: 'done', data });
+      const data = (await res.json()) as LineaVerdePageResponse;
+      setItems((prev) => {
+        if (isFirst) return [...data.items];
+        const seen = new Set(prev.map((it) => it.id));
+        return [...prev, ...data.items.filter((it) => !seen.has(it.id))];
+      });
+      setPage(data.page);
+      setHasMore(data.hasMore);
+      setActualizacion(data.actualizacion);
+      setPhase('done');
     } catch {
-      if (!signal.aborted) setListState({ status: 'error' });
+      if (!signal?.aborted) {
+        setPhase(isFirst ? 'error' : 'done');
+      }
     }
   }, []);
 
+  // Initial load — also re-runs on refresh (fetchKey bump)
   useEffect(() => {
     const controller = new AbortController();
-    void loadList(controller.signal);
+    void loadPage(1, controller.signal);
     return () => controller.abort();
-  }, [loadList, fetchKey]);
+  }, [loadPage, fetchKey]);
+
+  const loadMore = useCallback(() => {
+    if (phase !== 'done' || !hasMore) return;
+    void loadPage(page + 1);
+  }, [phase, hasMore, page, loadPage]);
+
+  // IntersectionObserver — auto-trigger when sentinel enters viewport
+  useEffect(() => {
+    if (phase !== 'done' || !hasMore) return;
+    if (typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver(
+      (entries) => { if (entries[0]?.isIntersecting) loadMore(); },
+      { rootMargin: '200px' },
+    );
+    const el = sentinelRef.current;
+    if (el) obs.observe(el);
+    return () => obs.disconnect();
+  }, [phase, hasMore, loadMore]);
 
   const handleSelectNoticia = useCallback(async (id: string) => {
     setDetailState({ status: 'loading' });
@@ -339,20 +376,25 @@ export function LineaVerdeView({ copy }: LineaVerdeViewProps) {
   // ---- List mode ----
   return (
     <div className="space-y-4">
-      {/* Header card */}
+      {/* Header */}
       <div className="flex items-start justify-between gap-3 rounded-[20px] bg-white px-5 py-4 shadow-xs">
         <div>
           <h2 className="text-base font-extrabold text-[#2e5c3d]">{copy.lineaVerdeTitle}</h2>
           <p className="mt-0.5 text-xs text-[#5a6b5e]">{copy.lineaVerdeSubtitle}</p>
-          {listState.status === 'done' && (
+          {actualizacion !== null && (
             <p className="mt-1 text-[11px] text-stone-400">
-              {new Date(listState.data.actualizacion).toLocaleString()}
+              {new Date(actualizacion).toLocaleString()}
             </p>
           )}
         </div>
         <button
           type="button"
-          onClick={() => setFetchKey((k) => k + 1)}
+          onClick={() => {
+            setItems([]);
+            setPage(0);
+            setHasMore(true);
+            setFetchKey((k) => k + 1);
+          }}
           aria-label={copy.lineaVerdeRefresh}
           className="shrink-0 rounded-full bg-[#eef2ea] p-2 text-sm text-[#2e5c3d] transition hover:bg-[#d4e4c8]"
         >
@@ -360,22 +402,22 @@ export function LineaVerdeView({ copy }: LineaVerdeViewProps) {
         </button>
       </div>
 
-      {listState.status === 'loading' && (
+      {phase === 'loading-initial' && (
         <div className="flex min-h-[200px] items-center justify-center">
           <p className="text-sm text-[#5a6b5e]">{copy.lineaVerdeLoading}</p>
         </div>
       )}
 
-      {listState.status === 'error' && (
+      {phase === 'error' && (
         <div className="rounded-[20px] border border-red-200 bg-red-50 p-5 text-sm text-red-700">
           <p className="font-bold">{copy.lineaVerdeError}</p>
           <p className="mt-1 text-xs text-red-500">{copy.lineaVerdeDevHint}</p>
         </div>
       )}
 
-      {listState.status === 'done' && (
+      {(phase === 'done' || phase === 'loading-more') && items.length > 0 && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {listState.data.noticias.map((noticia) => (
+          {items.map((noticia) => (
             <NoticiaCard
               key={noticia.id}
               noticia={noticia}
@@ -384,6 +426,28 @@ export function LineaVerdeView({ copy }: LineaVerdeViewProps) {
             />
           ))}
         </div>
+      )}
+
+      {phase === 'loading-more' && (
+        <div className="flex justify-center py-2">
+          <p className="text-sm text-[#5a6b5e]">{copy.lineaVerdeLoading}</p>
+        </div>
+      )}
+
+      {phase === 'done' && hasMore && (
+        <>
+          <div className="flex justify-center">
+            <button
+              type="button"
+              onClick={loadMore}
+              className="rounded-[40px] bg-[#eef2ea] px-5 py-2.5 text-sm font-bold text-[#2e5c3d] transition hover:bg-[#d4e4c8]"
+            >
+              {copy.lineaVerdeLoadMore}
+            </button>
+          </div>
+          {/* Sentinel for IntersectionObserver */}
+          <div ref={sentinelRef} aria-hidden="true" className="h-px" />
+        </>
       )}
     </div>
   );

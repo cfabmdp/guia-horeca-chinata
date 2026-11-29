@@ -5,8 +5,8 @@ const LIST_URL = `${BASE}/lv/comunicaciones.asp`;
 const CACHE_MS = 10 * 60 * 1000;
 const DETAIL_CACHE_MS = 10 * 60 * 1000;
 
-/** @type {{ list: null | object, listExpiresAt: number, details: Map<string,{data:object,expiresAt:number}> }} */
-const cache = { list: null, listExpiresAt: 0, details: new Map() };
+/** @type {{ pages: Map<number,{data:object,expiresAt:number}>, details: Map<string,{data:object,expiresAt:number}> }} */
+const cache = { pages: new Map(), details: new Map() };
 
 const FETCH_HEADERS = {
   "User-Agent": "Mozilla/5.0 (compatible; GuiaHORECAChinata/1.2)",
@@ -179,13 +179,13 @@ export function extractMainImage(rawHtml, baseUrl = BASE) {
 }
 
 // ---------------------------------------------------------------------------
-// Scraping a single listing page
+// Scraping a single listing page from the site (lvPage = 0-indexed pag= param)
 // ---------------------------------------------------------------------------
 
-async function fetchListPage(page) {
-  const url = `${LIST_URL}${page > 0 ? `?pag=${page}` : ""}`;
+async function fetchOnePage(lvPage) {
+  const url = `${LIST_URL}${lvPage > 0 ? `?pag=${lvPage}` : ""}`;
   const res = await fetch(url, { headers: FETCH_HEADERS, signal: AbortSignal.timeout(8000) });
-  if (!res.ok) return [];
+  if (!res.ok) return { items: [], hasMore: false };
 
   const html = await res.text();
   const $ = cheerio.load(html);
@@ -202,12 +202,10 @@ async function fetchListPage(page) {
     const titulo = cleanText($(el).text());
     if (!titulo) return;
 
-    // Date: look for sibling/parent text matching dd/mm/yyyy
     const parentText = cleanText($(el).closest("tr, li, div").text());
     const dateMatch = parentText.match(/(\d{2}\/\d{2}\/\d{4})/);
     const fecha = dateMatch ? dateMatch[1] : null;
 
-    // Image: any <img> within the link's container
     const imgEl = $(el).find("img").first();
     const imgSrc = imgEl.attr("src") ?? null;
     const imagen = resolveImg(imgSrc);
@@ -215,7 +213,20 @@ async function fetchListPage(page) {
     items.push({ id, titulo, fecha, url: safeUrl.href, imagen });
   });
 
-  return items;
+  // Detect next page via explicit pag={lvPage+1} link or "Siguiente" text link
+  const hasNextPageLink = $('a[href*="pag="]').filter((_i, el) => {
+    const href = $(el).attr("href") ?? "";
+    const m = href.match(/pag=(\d+)/);
+    return Boolean(m && parseInt(m[1]) > lvPage);
+  }).length > 0;
+
+  const hasSiguienteText = $("a").toArray().some(
+    (el) => /siguiente/i.test(cleanText($(el).text()))
+  );
+
+  const hasMore = items.length > 0 && (hasNextPageLink || hasSiguienteText);
+
+  return { items, hasMore };
 }
 
 // ---------------------------------------------------------------------------
@@ -234,56 +245,49 @@ async function fetchDetailImage(articleUrl) {
 }
 
 // ---------------------------------------------------------------------------
-// Build the full list (parallel pages, up to 30 items)
+// Return one API page (1-based), with per-page cache
 // ---------------------------------------------------------------------------
 
-async function extractList() {
+async function extractPage(pageNum) {
   const now = Date.now();
-  if (cache.list && now < cache.listExpiresAt) return cache.list;
+  const cached = cache.pages.get(pageNum);
+  if (cached && now < cached.expiresAt) return cached.data;
 
-  // Fetch pages 0..5 in parallel (page=0 is the first page)
-  const pageResults = await Promise.allSettled(
-    [0, 1, 2, 3, 4, 5].map((p) => fetchListPage(p))
-  );
+  // pageNum is 1-based API page; site uses 0-based pag= param
+  const lvPage = pageNum - 1;
+  const { items, hasMore } = await fetchOnePage(lvPage);
 
-  const seen = new Set();
-  const noticias = [];
+  if (items.length === 0 && pageNum > 1) {
+    throw new Error(`Página ${pageNum} sin resultados`);
+  }
+  if (items.length === 0) {
+    throw new Error("No se encontraron noticias en la página de origen");
+  }
 
-  for (const r of pageResults) {
-    if (r.status !== "fulfilled") continue;
-    for (const item of r.value) {
-      if (seen.has(item.id) || noticias.length >= 30) continue;
-      seen.add(item.id);
-      noticias.push(item);
+  // Enrich images for the first page only (extra fetch per item is expensive)
+  if (pageNum === 1) {
+    const withoutImage = items.filter((n) => !n.imagen).slice(0, 12);
+    if (withoutImage.length > 0) {
+      const resolved = await Promise.allSettled(
+        withoutImage.map((n) => fetchDetailImage(n.url))
+      );
+      resolved.forEach((r, i) => {
+        if (r.status === "fulfilled" && r.value) {
+          withoutImage[i].imagen = r.value;
+        }
+      });
     }
   }
 
-  if (noticias.length === 0) {
-    throw new Error("No se encontraron noticias en ninguna página");
-  }
-
-  // Resolve detail images in parallel for items without an image (first ~12)
-  const withoutImage = noticias.filter((n) => !n.imagen).slice(0, 12);
-  if (withoutImage.length > 0) {
-    const resolved = await Promise.allSettled(
-      withoutImage.map((n) => fetchDetailImage(n.url))
-    );
-    resolved.forEach((r, i) => {
-      if (r.status === "fulfilled" && r.value) {
-        withoutImage[i].imagen = r.value;
-      }
-    });
-  }
-
-  const result = {
-    origen: LIST_URL,
+  const data = {
+    items,
+    page: pageNum,
+    hasMore,
     actualizacion: new Date().toISOString(),
-    noticias,
   };
 
-  cache.list = result;
-  cache.listExpiresAt = now + CACHE_MS;
-  return result;
+  cache.pages.set(pageNum, { data, expiresAt: now + CACHE_MS });
+  return data;
 }
 
 // ---------------------------------------------------------------------------
@@ -327,6 +331,7 @@ async function extractDetails(id) {
 export default async function handler(req) {
   const url = new URL(req.url);
   const id = url.searchParams.get("id");
+  const pageParam = url.searchParams.get("page");
 
   try {
     if (id) {
@@ -344,7 +349,8 @@ export default async function handler(req) {
       });
     }
 
-    const data = await extractList();
+    const pageNum = Math.max(1, parseInt(pageParam ?? "1") || 1);
+    const data = await extractPage(pageNum);
     return new Response(JSON.stringify(data), {
       status: 200,
       headers: RESPONSE_HEADERS,

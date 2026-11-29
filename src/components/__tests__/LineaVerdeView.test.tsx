@@ -6,10 +6,8 @@ import { getUiCopy } from '../../data/i18n.ts';
 
 const copy = getUiCopy('es');
 
-const MOCK_LIST = {
-  origen: 'https://www.lineaverdemalpartidadeplasencia.es/lv/comunicaciones.asp',
-  actualizacion: '2026-11-29T10:00:00.000Z',
-  noticias: [
+const MOCK_PAGE_1 = {
+  items: [
     {
       id: '123',
       titulo: 'Noticia de prueba con imagen',
@@ -25,6 +23,24 @@ const MOCK_LIST = {
       imagen: null,
     },
   ],
+  page: 1,
+  hasMore: true,
+  actualizacion: '2026-11-29T10:00:00.000Z',
+};
+
+const MOCK_PAGE_2 = {
+  items: [
+    {
+      id: '789',
+      titulo: 'Noticia página 2',
+      fecha: '26/11/2026',
+      url: 'https://www.lineaverdemalpartidadeplasencia.es/lv/comunicaciones.asp?comunicacion=789',
+      imagen: null,
+    },
+  ],
+  page: 2,
+  hasMore: false,
+  actualizacion: '2026-11-29T10:00:00.000Z',
 };
 
 const MOCK_DETAIL = {
@@ -43,20 +59,20 @@ const MOCK_DETAIL_WITH_IMAGE = {
   contenidoHtml: '<p>Texto noticia.</p><img src="https://example.com/foto.jpg" alt="Foto noticia" />',
 };
 
-function mockFetch(listPayload = MOCK_LIST, detailPayload = MOCK_DETAIL) {
+function mockFetch(
+  pagePayloads: Record<number, object> = { 1: MOCK_PAGE_1 },
+  detailPayload: object = MOCK_DETAIL,
+) {
   vi.stubGlobal(
     'fetch',
     vi.fn().mockImplementation((url: string) => {
       if (url.includes('?id=')) {
-        return Promise.resolve({
-          ok: true,
-          json: async () => detailPayload,
-        });
+        return Promise.resolve({ ok: true, json: async () => detailPayload });
       }
-      return Promise.resolve({
-        ok: true,
-        json: async () => listPayload,
-      });
+      const m = url.match(/[?&]page=(\d+)/);
+      const pageNum = m ? parseInt(m[1]) : 1;
+      const payload = pagePayloads[pageNum] ?? pagePayloads[1];
+      return Promise.resolve({ ok: true, json: async () => payload });
     }),
   );
 }
@@ -167,7 +183,7 @@ describe('LineaVerdeView', () => {
     const user = userEvent.setup();
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
-      json: async () => MOCK_LIST,
+      json: async () => MOCK_PAGE_1,
     });
     vi.stubGlobal('fetch', fetchMock);
     render(<LineaVerdeView copy={copy} />);
@@ -231,7 +247,7 @@ describe('LineaVerdeView', () => {
   // ---- Client-side sanitization tests ----
 
   it('sanitizes counter text "1/ 1949" from detail HTML before rendering', async () => {
-    mockFetch(MOCK_LIST, { ...MOCK_DETAIL, contenidoHtml: '<p>Texto real.</p><div>1/ 1949</div>' });
+    mockFetch({ 1: MOCK_PAGE_1 }, { ...MOCK_DETAIL, contenidoHtml: '<p>Texto real.</p><div>1/ 1949</div>' });
     const user = userEvent.setup();
     render(<LineaVerdeView copy={copy} />);
     await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
@@ -242,7 +258,7 @@ describe('LineaVerdeView', () => {
 
   it('sanitizes emoji-date junk rows from detail HTML before rendering', async () => {
     // Use a date not present in MOCK_DETAIL.fecha so the check is unambiguous
-    mockFetch(MOCK_LIST, {
+    mockFetch({ 1: MOCK_PAGE_1 }, {
       ...MOCK_DETAIL,
       contenidoHtml:
         '<p>Artículo real.</p><table><tbody><tr><td>🌿  01/01/2000</td></tr></tbody></table>',
@@ -258,7 +274,7 @@ describe('LineaVerdeView', () => {
   // ---- Image viewer tests ----
 
   it('clicking an img in detail content opens image viewer portal', async () => {
-    mockFetch(MOCK_LIST, MOCK_DETAIL_WITH_IMAGE);
+    mockFetch({ 1: MOCK_PAGE_1 }, MOCK_DETAIL_WITH_IMAGE);
     const user = userEvent.setup();
     render(<LineaVerdeView copy={copy} />);
     await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
@@ -271,7 +287,7 @@ describe('LineaVerdeView', () => {
   });
 
   it('image viewer closes on Escape key', async () => {
-    mockFetch(MOCK_LIST, MOCK_DETAIL_WITH_IMAGE);
+    mockFetch({ 1: MOCK_PAGE_1 }, MOCK_DETAIL_WITH_IMAGE);
     const user = userEvent.setup();
     render(<LineaVerdeView copy={copy} />);
     await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
@@ -286,7 +302,7 @@ describe('LineaVerdeView', () => {
   });
 
   it('image viewer closes on backdrop click', async () => {
-    mockFetch(MOCK_LIST, MOCK_DETAIL_WITH_IMAGE);
+    mockFetch({ 1: MOCK_PAGE_1 }, MOCK_DETAIL_WITH_IMAGE);
     const user = userEvent.setup();
     render(<LineaVerdeView copy={copy} />);
     await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
@@ -298,6 +314,99 @@ describe('LineaVerdeView', () => {
     fireEvent.click(backdrop);
     await waitFor(() => {
       expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+    });
+  });
+
+  // ---- Pagination tests ----
+
+  it('shows "Cargar más noticias" button when hasMore is true', async () => {
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: copy.lineaVerdeLoadMore })).toBeDefined();
+    });
+  });
+
+  it('does not show load-more button when hasMore is false', async () => {
+    mockFetch({ 1: { ...MOCK_PAGE_1, hasMore: false } });
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    expect(screen.queryByRole('button', { name: copy.lineaVerdeLoadMore })).toBeNull();
+  });
+
+  it('loads page 2 when load-more button is clicked', async () => {
+    mockFetch({ 1: MOCK_PAGE_1, 2: MOCK_PAGE_2 });
+    const user = userEvent.setup();
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    await user.click(screen.getByRole('button', { name: copy.lineaVerdeLoadMore }));
+    await waitFor(() => {
+      expect(screen.getByText('Noticia página 2')).toBeDefined();
+    });
+    // Page 1 items still present
+    expect(screen.getByText('Noticia de prueba con imagen')).toBeDefined();
+  });
+
+  it('deduplicates items when page 2 repeats an id from page 1', async () => {
+    // Page 2 contains item id '123' which is already in page 1
+    const page2WithDupe = {
+      ...MOCK_PAGE_2,
+      items: [
+        { id: '123', titulo: 'Noticia duplicada', fecha: '28/11/2026',
+          url: 'https://www.lineaverdemalpartidadeplasencia.es/lv/comunicaciones.asp?comunicacion=123',
+          imagen: null },
+        { id: '789', titulo: 'Noticia página 2', fecha: '26/11/2026',
+          url: 'https://www.lineaverdemalpartidadeplasencia.es/lv/comunicaciones.asp?comunicacion=789',
+          imagen: null },
+      ],
+    };
+    mockFetch({ 1: MOCK_PAGE_1, 2: page2WithDupe });
+    const user = userEvent.setup();
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    await user.click(screen.getByRole('button', { name: copy.lineaVerdeLoadMore }));
+    await waitFor(() => screen.getByText('Noticia página 2'));
+    // The duplicate item should appear only once (original title, not "Noticia duplicada")
+    expect(screen.queryByText('Noticia duplicada')).toBeNull();
+    expect(screen.getByText('Noticia de prueba con imagen')).toBeDefined();
+  });
+
+  it('preserves page 1 items when navigating to detail and back', async () => {
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    // Navigate to detail
+    const user = userEvent.setup();
+    await user.click(screen.getAllByRole('button', { name: copy.lineaVerdeReadMore })[0]);
+    await waitFor(() => screen.getByText('Contenido de la noticia municipal.'));
+    // Go back
+    await user.click(screen.getAllByRole('button', { name: copy.backButton })[0]);
+    // Page 1 items should still be there
+    await waitFor(() => {
+      expect(screen.getByText('Noticia de prueba con imagen')).toBeDefined();
+      expect(screen.getByText('Noticia sin imagen')).toBeDefined();
+    });
+  });
+
+  it('IntersectionObserver triggers loading page 2 when sentinel enters viewport', async () => {
+    // Capture the IntersectionObserver callback so we can fire it manually
+    let observerCallback: IntersectionObserverCallback | null = null;
+    const observeMock = vi.fn();
+    const disconnectMock = vi.fn();
+    vi.stubGlobal(
+      'IntersectionObserver',
+      vi.fn().mockImplementation((cb: IntersectionObserverCallback) => {
+        observerCallback = cb;
+        return { observe: observeMock, disconnect: disconnectMock };
+      }),
+    );
+    mockFetch({ 1: MOCK_PAGE_1, 2: MOCK_PAGE_2 });
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    // Sentinel should be observed
+    expect(observeMock).toHaveBeenCalled();
+    // Simulate sentinel entering viewport
+    observerCallback!([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
+    await waitFor(() => {
+      expect(screen.getByText('Noticia página 2')).toBeDefined();
     });
   });
 });

@@ -119,6 +119,7 @@ export interface UiDictionary {
   readonly lineaVerdeReadMore: string;
   readonly lineaVerdeOpenOriginal: string;
   readonly lineaVerdeNoImage: string;
+  readonly lineaVerdeLoadMore: string;
   readonly detailClose: string;
   readonly detailZoneLabel: string;
   readonly detailHighlightsLabel: string;
@@ -239,6 +240,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     lineaVerdeReadMore: 'Leer noticia',
     lineaVerdeOpenOriginal: 'Ver en Línea Verde',
     lineaVerdeNoImage: 'Sin imagen',
+    lineaVerdeLoadMore: 'Cargar más noticias',
     detailClose: 'Cerrar',
     detailZoneLabel: 'Zona',
     detailHighlightsLabel: 'Destacados',
@@ -356,6 +358,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     lineaVerdeReadMore: 'Read article',
     lineaVerdeOpenOriginal: 'View on Línea Verde',
     lineaVerdeNoImage: 'No image',
+    lineaVerdeLoadMore: 'Load more news',
     detailClose: 'Close',
     detailZoneLabel: 'Area',
     detailHighlightsLabel: 'Highlights',
@@ -475,6 +478,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     lineaVerdeReadMore: "Lire l'article",
     lineaVerdeOpenOriginal: 'Voir sur Línea Verde',
     lineaVerdeNoImage: 'Sans image',
+    lineaVerdeLoadMore: "Charger plus d'actualités",
     detailClose: 'Fermer',
     detailZoneLabel: 'Zone',
     detailHighlightsLabel: 'Points forts',
@@ -594,6 +598,7 @@ export const UI_COPY: Record<LanguageCode, UiDictionary> = {
     lineaVerdeReadMore: 'Ler notícia',
     lineaVerdeOpenOriginal: 'Ver na Línea Verde',
     lineaVerdeNoImage: 'Sem imagem',
+    lineaVerdeLoadMore: 'Carregar mais notícias',
     detailClose: 'Fechar',
     detailZoneLabel: 'Zona',
     detailHighlightsLabel: 'Destaques',
