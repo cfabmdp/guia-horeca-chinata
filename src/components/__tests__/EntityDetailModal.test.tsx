@@ -131,4 +131,12 @@ describe('EntityDetailModal', () => {
     await user.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalled();
   });
+
+  it('renders as a centered modal overlay (items-center)', () => {
+    render(<EntityDetailModal item={mockItem} language="es" copy={copy} onClose={vi.fn()} />);
+    // role="dialog" is on the overlay div itself
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.className).toContain('items-center');
+    expect(dialog.className).not.toContain('items-end');
+  });
 });

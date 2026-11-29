@@ -173,6 +173,7 @@ export function BlockDetailView({
             onToggleFavorite={onToggleFavorite}
             scrollToActivityId={scrollToActivityId}
             scrollToSubKey={scrollToSubKey}
+            onAskAssistant={onAskAssistant}
           />
         ) : block?.id === 'donde-comer-y-beber' ? (
           <EntityDirectoryView

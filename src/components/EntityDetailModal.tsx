@@ -39,14 +39,14 @@ export function EntityDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-[5px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-[5px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="entity-detail-title"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[92vh] w-full max-w-[480px] flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl sm:rounded-[28px]"
+        className="flex max-h-[90vh] w-full max-w-[480px] flex-col overflow-hidden rounded-[28px] bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Image header */}

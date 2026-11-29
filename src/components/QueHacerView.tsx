@@ -5,6 +5,7 @@ import type { UiDictionary } from '../data/i18n.ts';
 import type { ActivityBlock, ActivitySubSection, EntityCardItem, LanguageCode } from '../types/horeca.ts';
 import { ActivityVisualCard } from './ActivityVisualCard.tsx';
 import { BlockIcon } from './BlockIcon.tsx';
+import { EntityDetailModal } from './EntityDetailModal.tsx';
 import { ImageWithFallback } from './ImageWithFallback.tsx';
 import { PlacePhotoCard } from './PlacePhotoCard.tsx';
 import { RecommenderModal } from './RecommenderModal.tsx';
@@ -16,6 +17,7 @@ interface QueHacerViewProps {
   readonly onToggleFavorite: (id: string) => void;
   readonly scrollToActivityId?: string;
   readonly scrollToSubKey?: string;
+  readonly onAskAssistant?: (query: string) => void;
 }
 
 function SubSectionContent({
@@ -147,6 +149,7 @@ function CompanyAccordion({
   favoriteIds,
   onToggle,
   onToggleFavorite,
+  onOpenDetail,
 }: {
   readonly id: string;
   readonly title: string;
@@ -159,6 +162,7 @@ function CompanyAccordion({
   readonly favoriteIds: readonly string[];
   readonly onToggle: () => void;
   readonly onToggleFavorite: (id: string) => void;
+  readonly onOpenDetail?: (item: EntityCardItem) => void;
 }) {
   return (
     <div id={id} className="overflow-hidden rounded-[20px] bg-white shadow-xs">
@@ -180,6 +184,7 @@ function CompanyAccordion({
               copy={copy}
               isFavorite={favoriteIds.includes(company.id)}
               onToggleFavorite={onToggleFavorite}
+              onOpenDetail={onOpenDetail}
             />
           ))}
         </div>
@@ -291,11 +296,13 @@ export function QueHacerView({
   onToggleFavorite,
   scrollToActivityId,
   scrollToSubKey,
+  onAskAssistant,
 }: QueHacerViewProps) {
   const [isRecommenderOpen, setIsRecommenderOpen] = useState(false);
   const [openAccordions, setOpenAccordions] = useState<Record<string, boolean>>({});
   const [openSubs, setOpenSubs] = useState<Record<string, boolean>>({});
   const [shuffledCompanies] = useState(() => shuffleItems(QUE_HACER_COMPANIES));
+  const [detailItem, setDetailItem] = useState<EntityCardItem | null>(null);
 
   useEffect(() => {
     if (!scrollToActivityId) return;
@@ -391,6 +398,7 @@ export function QueHacerView({
           favoriteIds={favoriteIds}
           onToggle={() => toggleAccordion('act-turismo-activo')}
           onToggleFavorite={onToggleFavorite}
+          onOpenDetail={setDetailItem}
         />
 
         {senderismo && (
@@ -433,6 +441,7 @@ export function QueHacerView({
           favoriteIds={favoriteIds}
           onToggle={() => toggleAccordion('act-hipica')}
           onToggleFavorite={onToggleFavorite}
+          onOpenDetail={setDetailItem}
         />
       </section>
 
@@ -455,6 +464,14 @@ export function QueHacerView({
             });
           }, 60);
         }}
+      />
+
+      <EntityDetailModal
+        item={detailItem}
+        language={language}
+        copy={copy}
+        onClose={() => setDetailItem(null)}
+        onAskAssistant={onAskAssistant}
       />
     </div>
   );

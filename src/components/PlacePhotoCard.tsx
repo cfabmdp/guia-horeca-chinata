@@ -36,10 +36,26 @@ export function PlacePhotoCard({
   onToggleFavorite,
   onOpenDetail,
 }: PlacePhotoCardProps) {
-  const favoriteActionLabel = isFavorite ? `${copy.favoritesLabel}: ${item.name}` : `${copy.favoritesLabel}: ${item.name}`;
+  const favoriteActionLabel = `${copy.favoritesLabel}: ${item.name}`;
 
   return (
-    <article className="relative flex min-h-[145px] flex-col justify-between overflow-hidden rounded-[18px] bg-stone-900 p-3 text-white shadow-[0_2px_8px_rgba(0,0,0,0.12)]">
+    <article
+      className={`relative flex min-h-[145px] flex-col justify-between overflow-hidden rounded-[18px] bg-stone-900 p-3 text-white shadow-[0_2px_8px_rgba(0,0,0,0.12)]${onOpenDetail ? ' cursor-pointer' : ''}`}
+      onClick={onOpenDetail ? () => onOpenDetail(item) : undefined}
+      role={onOpenDetail ? 'button' : undefined}
+      tabIndex={onOpenDetail ? 0 : undefined}
+      aria-label={onOpenDetail ? item.name : undefined}
+      onKeyDown={
+        onOpenDetail
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onOpenDetail(item);
+              }
+            }
+          : undefined
+      }
+    >
       <ImageWithFallback
         src={item.imagePath}
         alt={item.name}
@@ -49,21 +65,6 @@ export function PlacePhotoCard({
         className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/75 via-black/50 to-black/85"
         aria-hidden="true"
       />
-
-      {/* Botón de detalle ampliado (ℹ) */}
-      {onOpenDetail && (
-        <button
-          type="button"
-          onClick={(event) => {
-            event.stopPropagation();
-            onOpenDetail(item);
-          }}
-          aria-label={`${copy.detailAskAssistant}: ${item.name}`}
-          className="absolute top-2 left-2 z-20 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/55 text-xs font-bold text-white backdrop-blur-[4px] transition hover:scale-110 hover:bg-black/80"
-        >
-          <span aria-hidden="true">ℹ</span>
-        </button>
-      )}
 
       {/* Corazón arriba a la derecha */}
       <button
@@ -132,6 +133,7 @@ export function PlacePhotoCard({
                   href={mapsHref}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
                   className="inline-flex items-center gap-1 rounded-[40px] bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-[4px] transition hover:scale-95 hover:bg-black/75"
                 >
                   <span aria-hidden="true">📍</span>
@@ -141,6 +143,7 @@ export function PlacePhotoCard({
               {item.phone && (
                 <a
                   href={`tel:${item.phone}`}
+                  onClick={(e) => e.stopPropagation()}
                   className="inline-flex items-center gap-1 rounded-[40px] bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-[4px] transition hover:scale-95 hover:bg-black/75"
                 >
                   <span aria-hidden="true">📞</span>
@@ -152,6 +155,7 @@ export function PlacePhotoCard({
                   href={item.webUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
                   className="inline-flex items-center gap-1 rounded-[40px] bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-[4px] transition hover:scale-95 hover:bg-black/75"
                 >
                   <span aria-hidden="true">🌐</span>
