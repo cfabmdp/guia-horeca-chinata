@@ -244,13 +244,31 @@ describe('extractMainImage', () => {
     expect(result).not.toContain('logo.png');
   });
 
-  it('skips banner images', () => {
+  it('returns images with "banner" in filename as valid content (event posters are named banner-X)', () => {
+    // Physical promotional banners/posters ("carteles") uploaded by municipalities
+    // are often named banner-evento.jpg — they are real content images, not UI chrome.
     const html = `<html><body><div class="contenido">
-      <img src="/images/banner-top.jpg" />
-      <img src="/images/real-photo.jpg" />
+      <img src="/images/banner-cartel-feria.jpg" />
     </div></body></html>`;
     const result = extractMainImage(html, BASE);
-    expect(result).toContain('real-photo.jpg');
+    expect(result).toContain('banner-cartel-feria.jpg');
+  });
+
+  it('finds image outside content area via two-pass body fallback', () => {
+    // Image placed in a non-standard wrapper outside .contenido; must still be found.
+    // The .lateral sidebar image must NOT be returned.
+    const html = `<html><body>
+      <div class="contenido"><p>Texto del artículo sin imagen inline.</p></div>
+      <div class="main-wrapper">
+        <img src="/images/foto-evento.jpg" />
+      </div>
+      <div class="lateral">
+        <img src="/images/lateral-foto.jpg" />
+      </div>
+    </body></html>`;
+    const result = extractMainImage(html, BASE);
+    expect(result).toContain('foto-evento.jpg');
+    expect(result).not.toContain('lateral-foto.jpg');
   });
 
   it('skips tiny images (width < 80px)', () => {

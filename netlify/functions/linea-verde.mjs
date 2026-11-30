@@ -163,27 +163,42 @@ export function extractArticleContent(rawHtml, baseUrl = BASE) {
 export function extractMainImage(rawHtml, baseUrl = BASE) {
   const $ = cheerio.load(rawHtml);
 
-  // Prefer content area; fall back to body
-  let searchEl = $(".contenido, .noticia, article, main, #contenido").first();
-  if (!searchEl.length) searchEl = $("body");
+  // Filename patterns that indicate UI chrome rather than content images.
+  // "banner" is intentionally excluded: physical event banners/posters ("carteles")
+  // uploaded to municipal sites are often named banner-evento.jpg and are real content.
+  const CHROME_SRC_RE = /logo|header|footer|spacer|pixel|blank|icon|button/i;
 
-  // Strip navigation before searching so we don't pick up nav icons
-  searchEl.find("nav, header, .nav, .menu, [class*='nav'], [class*='menu']").remove();
+  function firstImg(rootEl) {
+    let result = null;
+    rootEl.find("img").each((_i, el) => {
+      if (result) return;
+      const src = el.attribs?.src ?? "";
+      if (!src || CHROME_SRC_RE.test(src)) return;
+      // Skip tiny images (tracking pixels, decorative spacers)
+      const w = parseInt(el.attribs?.width ?? "0", 10);
+      const h = parseInt(el.attribs?.height ?? "0", 10);
+      if ((w > 0 && w < 80) || (h > 0 && h < 80)) return;
+      try { result = new URL(src, baseUrl).href; } catch { /* skip */ }
+    });
+    return result;
+  }
 
-  let found = null;
-  searchEl.find("img").each((_i, el) => {
-    if (found) return;
-    const src = el.attribs?.src ?? "";
-    if (!src) return;
-    if (/logo|banner|header|footer|spacer|pixel|blank|icon|button/i.test(src)) return;
-    // Skip tiny images (tracking pixels, decorative spacers)
-    const w = parseInt(el.attribs?.width ?? "0", 10);
-    const h = parseInt(el.attribs?.height ?? "0", 10);
-    if ((w > 0 && w < 80) || (h > 0 && h < 80)) return;
-    try { found = new URL(src, baseUrl).href; } catch { /* skip */ }
-  });
+  // Pass 1: content area only (strips nav/menu within it)
+  const contentEl = $(".contenido, .noticia, article, main, #contenido").first();
+  if (contentEl.length) {
+    contentEl.find("nav, header, .nav, .menu, [class*='nav'], [class*='menu']").remove();
+    const img = firstImg(contentEl);
+    if (img) return img;
+  }
 
-  return found;
+  // Pass 2: full body minus structural chrome (catches images placed outside the content div,
+  // e.g. a wrapper figure or a non-standard layout; also removes the lateral/sidebar block)
+  const body = $("body");
+  body.find("nav, header, footer, aside, script, style").remove();
+  body
+    .find(".nav, .menu, .lateral, .sidebar, .header, .footer, [class*='nav'], [class*='menu']")
+    .remove();
+  return firstImg(body);
 }
 
 // ---------------------------------------------------------------------------
