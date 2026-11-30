@@ -7,7 +7,7 @@
   --dark: #1f2a24;
   --border: #cbd5e1;
   --radius: 20px;
-  color-scheme: light;
+  color-scheme: only light;
 }
 
 body {
