@@ -16,6 +16,7 @@ interface NoticiaDetail {
   readonly fecha: string | null;
   readonly url: string;
   readonly contenidoHtml: string;
+  readonly imagen: string | null;
 }
 
 interface LineaVerdePageResponse {
@@ -181,35 +182,40 @@ function ImageViewer({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/85 p-4"
       role="dialog"
       aria-modal="true"
       onClick={onClose}
     >
-      <button
-        type="button"
-        aria-label={copy.detailClose}
-        onClick={(e) => {
-          e.stopPropagation();
-          onClose();
-        }}
-        className="absolute right-4 top-4 z-10 rounded-full bg-white/20 p-2.5 text-white backdrop-blur-sm transition hover:bg-white/30"
-      >
-        ✕
-      </button>
-      {/* Clicking the zoomed image opens/downloads it in a new tab */}
-      <a
-        href={src}
-        target="_blank"
-        rel="noopener noreferrer"
+      {/* Toolbar — download (left) + close (right); stops propagation so tapping toolbar doesn't close */}
+      <div
+        className="absolute left-0 right-0 top-0 flex items-center justify-between p-3"
         onClick={(e) => e.stopPropagation()}
       >
-        <img
-          src={src}
-          alt=""
-          className="max-h-full max-w-full cursor-pointer rounded-xl object-contain shadow-2xl"
-        />
-      </a>
+        <a
+          href={src}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3.5 py-2 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-white/30 active:bg-white/40"
+        >
+          ⬇ {copy.lineaVerdeDownloadImage}
+        </a>
+        <button
+          type="button"
+          aria-label={copy.detailClose}
+          onClick={onClose}
+          className="rounded-full bg-white/20 p-2.5 text-white backdrop-blur-sm transition hover:bg-white/30 active:bg-white/40"
+        >
+          ✕
+        </button>
+      </div>
+      {/* Image — tap stops propagation so it does not close the viewer */}
+      <img
+        src={src}
+        alt=""
+        className="max-h-[calc(100vh-5rem)] max-w-full rounded-xl object-contain shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      />
     </div>,
     document.body,
   );
@@ -229,6 +235,12 @@ function NoticiaDetailView({
   readonly onBack: () => void;
 }) {
   const [viewerSrc, setViewerSrc] = useState<string | null>(null);
+  const [heroFailed, setHeroFailed] = useState(false);
+
+  // Show the hero image only when there are no inline images already in the HTML content,
+  // to avoid showing the same image twice (once as hero, once inside the article body).
+  const hasInlineImg = detail.contenidoHtml.includes('<img');
+  const heroSrc = detail.imagen && !heroFailed && !hasInlineImg ? detail.imagen : null;
 
   const handleContentClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement;
@@ -262,6 +274,23 @@ function NoticiaDetailView({
       </div>
 
       <h2 className="text-xl font-extrabold leading-tight text-[#1f2a24]">{detail.titulo}</h2>
+
+      {/* Hero image — shown when the article body has no inline images */}
+      {heroSrc && (
+        <button
+          type="button"
+          className="w-full overflow-hidden rounded-[20px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2e5c3d]"
+          aria-label={copy.lineaVerdeDownloadImage}
+          onClick={() => setViewerSrc(heroSrc)}
+        >
+          <img
+            src={heroSrc}
+            alt={detail.titulo}
+            className="max-h-72 w-full cursor-zoom-in object-cover"
+            onError={() => setHeroFailed(true)}
+          />
+        </button>
+      )}
 
       {/* Sanitized HTML content — server already stripped scripts/on* attrs */}
       <div

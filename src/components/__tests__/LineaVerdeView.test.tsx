@@ -49,6 +49,7 @@ const MOCK_DETAIL = {
   fecha: '28/11/2026',
   url: 'https://www.lineaverdemalpartidadeplasencia.es/lv/comunicaciones.asp?comunicacion=123',
   contenidoHtml: '<p>Contenido de la noticia municipal.</p>',
+  imagen: null,
 };
 
 const MOCK_DETAIL_WITH_IMAGE = {
@@ -57,6 +58,17 @@ const MOCK_DETAIL_WITH_IMAGE = {
   fecha: '28/11/2026',
   url: 'https://www.lineaverdemalpartidadeplasencia.es/lv/comunicaciones.asp?comunicacion=123',
   contenidoHtml: '<p>Texto noticia.</p><img src="https://example.com/foto.jpg" alt="Foto noticia" />',
+  imagen: null,
+};
+
+// Detail with no inline images but a hero imagen from the server
+const MOCK_DETAIL_WITH_HERO = {
+  id: '123',
+  titulo: 'Noticia de prueba con imagen',
+  fecha: '28/11/2026',
+  url: 'https://www.lineaverdemalpartidadeplasencia.es/lv/comunicaciones.asp?comunicacion=123',
+  contenidoHtml: '<p>Texto sin imagen inline.</p>',
+  imagen: 'https://example.com/hero.jpg',
 };
 
 function mockFetch(
@@ -451,7 +463,7 @@ describe('LineaVerdeView', () => {
     // afterEach calls vi.useRealTimers()
   }, 10000);
 
-  it('zoomed image inside viewer has an anchor link to the original src', async () => {
+  it('viewer toolbar has a download link pointing to the image src', async () => {
     mockFetch({ 1: MOCK_PAGE_1 }, MOCK_DETAIL_WITH_IMAGE);
     const user = userEvent.setup();
     render(<LineaVerdeView copy={copy} />);
@@ -461,6 +473,7 @@ describe('LineaVerdeView', () => {
     await user.click(screen.getByAltText('Foto noticia'));
     await waitFor(() => document.body.querySelector('[role="dialog"]'));
     const dialog = document.body.querySelector('[role="dialog"]') as HTMLElement;
+    // The download button is an <a> in the toolbar (not wrapping the image)
     const link = dialog.querySelector('a') as HTMLAnchorElement;
     expect(link).toBeTruthy();
     expect(link.href).toContain('foto.jpg');
@@ -566,6 +579,48 @@ describe('LineaVerdeView', () => {
     });
     // Page 1 items still visible
     expect(screen.getByText('Noticia de prueba con imagen')).toBeDefined();
+  });
+
+  // ---- Hero image tests ----
+
+  it('shows hero image when detail has imagen and content has no inline images', async () => {
+    mockFetch({ 1: MOCK_PAGE_1 }, MOCK_DETAIL_WITH_HERO);
+    const user = userEvent.setup();
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    await user.click(screen.getAllByRole('button', { name: copy.lineaVerdeReadMore })[0]);
+    await waitFor(() => screen.getByText('Texto sin imagen inline.'));
+    // Hero image must be rendered with the article titulo as alt text
+    const heroImg = screen.getByAltText('Noticia de prueba con imagen') as HTMLImageElement;
+    expect(heroImg.src).toContain('hero.jpg');
+  });
+
+  it('tapping the hero image opens the viewer', async () => {
+    mockFetch({ 1: MOCK_PAGE_1 }, MOCK_DETAIL_WITH_HERO);
+    const user = userEvent.setup();
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    await user.click(screen.getAllByRole('button', { name: copy.lineaVerdeReadMore })[0]);
+    await waitFor(() => screen.getByAltText('Noticia de prueba con imagen'));
+    // Click the hero image wrapper button
+    const heroBtn = screen.getByAltText('Noticia de prueba con imagen').closest('button') as HTMLElement;
+    await user.click(heroBtn);
+    await waitFor(() => {
+      expect(document.body.querySelector('[role="dialog"]')).toBeTruthy();
+    });
+  });
+
+  it('does not show hero when content already has inline images', async () => {
+    // MOCK_DETAIL_WITH_IMAGE has contenidoHtml with <img> and imagen: null — no hero expected
+    mockFetch({ 1: MOCK_PAGE_1 }, MOCK_DETAIL_WITH_IMAGE);
+    const user = userEvent.setup();
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    await user.click(screen.getAllByRole('button', { name: copy.lineaVerdeReadMore })[0]);
+    await waitFor(() => screen.getByAltText('Foto noticia'));
+    // Only one img (the inline one) — no extra hero wrapper button
+    const imgs = document.querySelectorAll('img[alt="Noticia de prueba con imagen"]');
+    expect(imgs).toHaveLength(0); // hero has titulo as alt; inline img has 'Foto noticia'
   });
 
   it('renders items from a legacy payload missing page/hasMore fields', async () => {

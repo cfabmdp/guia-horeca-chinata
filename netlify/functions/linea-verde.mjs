@@ -367,8 +367,9 @@ async function extractDetails(id) {
 
   // Extract clean content (noise stripped, relative URLs resolved, on* removed)
   const contenidoHtml = extractArticleContent(html);
+  const imagen = extractMainImage(html);
 
-  const detail = { id, titulo, fecha, url: safeUrl.href, contenidoHtml };
+  const detail = { id, titulo, fecha, url: safeUrl.href, contenidoHtml, imagen };
   cache.details.set(id, { data: detail, expiresAt: now + DETAIL_CACHE_MS });
   return detail;
 }

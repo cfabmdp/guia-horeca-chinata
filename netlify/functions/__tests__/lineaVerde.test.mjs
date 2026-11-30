@@ -585,6 +585,42 @@ describe('handler (paged list)', () => {
     expect(count).toBe(1);
   });
 
+  it('handler returns imagen field in detail response from extractMainImage', async () => {
+    const imageUrl = `${BASE}/images/foto-articulo.jpg`;
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => `<html><body>
+        <div class="contenido">
+          <h2>Título artículo</h2>
+          <img src="${imageUrl}" />
+          <p>Texto del artículo.</p>
+        </div>
+      </body></html>`,
+    }));
+    const req = { url: `${BASE}/.netlify/functions/linea-verde?id=999` };
+    const res = await handler(req);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.imagen).toBe(imageUrl);
+  });
+
+  it('handler returns imagen: null in detail response when no image found', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => `<html><body>
+        <div class="contenido">
+          <h2>Título sin imagen</h2>
+          <p>Solo texto, sin imágenes.</p>
+        </div>
+      </body></html>`,
+    }));
+    const req = { url: `${BASE}/.netlify/functions/linea-verde?id=998` };
+    const res = await handler(req);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.imagen).toBeNull();
+  });
+
   it('extractArticleContent strips "Noticias y alertas" block from detail view', () => {
     // The lateral block that provides the listing must NOT appear when rendering a detail
     const detailHtml = `<html><body>
