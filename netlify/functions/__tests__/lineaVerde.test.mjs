@@ -185,6 +185,18 @@ describe('extractArticleContent', () => {
     expect(result).not.toContain('27/11/2026');
   });
 
+  it('removes "Noticias y alertas" heading text that bleeds into article content', () => {
+    const html = `<html><body><div class="contenido">
+      <h3>Noticias y alertas</h3>
+      <p>Texto real del artículo.</p>
+      <span>Noticias  y  alertas</span>
+    </div></body></html>`;
+    const result = extractArticleContent(html);
+    expect(result).toContain('Texto real del artículo.');
+    expect(result).not.toContain('Noticias y alertas');
+    expect(result).not.toContain('Noticias  y  alertas');
+  });
+
   it('removes realistic "Noticias" listing block at the end of an article', () => {
     const html = `<html><body><div class="contenido">
       <h2>Obras en la calle Mayor</h2>
@@ -433,6 +445,50 @@ describe('handler (paged list)', () => {
     // For page=1, no page param — just the base URL
     expect(calledUrl).not.toContain('comunicacion=&page=');
     expect(calledUrl).toContain('/lv/comunicaciones.asp');
+  });
+
+  it('enriches images for page >= 2 (not only page 1)', async () => {
+    const imageUrl = `${BASE}/images/foto-pag2.jpg`;
+    // Mock: listing returns one item with no inline image; detail-image fetch returns an image
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async (url) => {
+      const urlStr = String(url);
+      if (urlStr.includes('comunicacion=') && !urlStr.includes('comunicacion=&')) {
+        // Detail-image sub-fetch: return HTML with an image
+        return {
+          ok: true,
+          text: async () => `<html><body><div class="contenido"><img src="${imageUrl}" /></div></body></html>`,
+        };
+      }
+      return { ok: true, text: async () => makeListHtml(8001, { pagePos: 2 }) };
+    }));
+    const req = { url: `${BASE}/.netlify/functions/linea-verde?page=2` };
+    const res = await handler(req);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.items[0].imagen).toBe(imageUrl);
+  });
+
+  it('image cache avoids duplicate detail fetches for the same article id', async () => {
+    const imageUrl = `${BASE}/images/cached.jpg`;
+    let detailFetchCount = 0;
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async (url) => {
+      const urlStr = String(url);
+      if (urlStr.includes('comunicacion=') && !urlStr.includes('comunicacion=&')) {
+        detailFetchCount++;
+        return {
+          ok: true,
+          text: async () => `<html><body><div class="contenido"><img src="${imageUrl}" /></div></body></html>`,
+        };
+      }
+      return { ok: true, text: async () => makeListHtml(8002) };
+    }));
+    // Request the same page twice — second time hits the page cache (no extra fetch)
+    const req = { url: `${BASE}/.netlify/functions/linea-verde?page=1` };
+    await handler(req);
+    const firstFetchCount = detailFetchCount;
+    await handler(req);
+    // Page cache serves the second request without calling fetchDetailImage again
+    expect(detailFetchCount).toBe(firstFetchCount);
   });
 
   it('extracts articles from "Noticias y alertas" block (the real listing source)', async () => {

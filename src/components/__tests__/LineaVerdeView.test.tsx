@@ -258,6 +258,20 @@ describe('LineaVerdeView', () => {
     expect(document.body.textContent).not.toContain('1/ 1949');
   });
 
+  it('sanitizes "Noticias y alertas" heading from start and end of detail HTML', async () => {
+    mockFetch({ 1: MOCK_PAGE_1 }, {
+      ...MOCK_DETAIL,
+      contenidoHtml:
+        '<h3>Noticias y alertas</h3><p>Texto real.</p><span>Noticias y alertas</span>',
+    });
+    const user = userEvent.setup();
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    await user.click(screen.getAllByRole('button', { name: copy.lineaVerdeReadMore })[0]);
+    await waitFor(() => screen.getByText('Texto real.'));
+    expect(document.body.textContent).not.toContain('Noticias y alertas');
+  });
+
   it('sanitizes emoji-date junk rows from detail HTML before rendering', async () => {
     // Use a date not present in MOCK_DETAIL.fecha so the check is unambiguous
     mockFetch({ 1: MOCK_PAGE_1 }, {

@@ -5,8 +5,8 @@ const LIST_URL = `${BASE}/lv/comunicaciones.asp`;
 const CACHE_MS = 10 * 60 * 1000;
 const DETAIL_CACHE_MS = 10 * 60 * 1000;
 
-/** @type {{ pages: Map<number,{data:object,expiresAt:number}>, details: Map<string,{data:object,expiresAt:number}> }} */
-const cache = { pages: new Map(), details: new Map() };
+/** @type {{ pages: Map<number,{data:object,expiresAt:number}>, details: Map<string,{data:object,expiresAt:number}>, images: Map<string,{data:string|null,expiresAt:number}> }} */
+const cache = { pages: new Map(), details: new Map(), images: new Map() };
 
 const FETCH_HEADERS = {
   "User-Agent": "Mozilla/5.0 (compatible; GuiaHORECAChinata/1.2)",
@@ -77,6 +77,14 @@ export function extractArticleContent(rawHtml, baseUrl = BASE) {
   contentEl.find("[class]").each((_i, el) => {
     const cls = (el.attribs?.class ?? "").toLowerCase();
     if (NOISE_CLASS_RE.test(cls)) $(el).remove();
+  });
+
+  // Remove any element whose full text content is exactly "Noticias y alertas"
+  // (the sidebar heading that sometimes bleeds into the article content area)
+  contentEl.find("h1, h2, h3, h4, h5, h6, p, td, th, li, span, div").each((_i, el) => {
+    if (el.type !== "tag") return;
+    const t = $(el).text().trim().toLowerCase().replace(/\s+/g, " ");
+    if (t === "noticias y alertas") $(el).remove();
   });
 
   // Remove entire rows/items that contain cross-article or pagination links,
@@ -252,14 +260,23 @@ async function fetchOnePage(pageNum) {
 // Fetch first image from detail page (for items missing a list-level image)
 // ---------------------------------------------------------------------------
 
-async function fetchDetailImage(articleUrl) {
+async function fetchDetailImage(articleUrl, id) {
+  const now = Date.now();
+  const cached = cache.images.get(id);
+  if (cached && now < cached.expiresAt) return cached.data;
+
   try {
-    const res = await fetch(articleUrl, { headers: FETCH_HEADERS, signal: AbortSignal.timeout(2500) });
-    if (!res.ok) return null;
+    const res = await fetch(articleUrl, { headers: FETCH_HEADERS, signal: AbortSignal.timeout(4000) });
+    if (!res.ok) {
+      cache.images.set(id, { data: null, expiresAt: now + DETAIL_CACHE_MS });
+      return null;
+    }
     const html = await res.text();
-    return extractMainImage(html);
+    const imgUrl = extractMainImage(html);
+    cache.images.set(id, { data: imgUrl, expiresAt: now + DETAIL_CACHE_MS });
+    return imgUrl;
   } catch {
-    return null;
+    return null; // Network/timeout errors are not cached (allow retry next page load)
   }
 }
 
@@ -283,19 +300,17 @@ async function extractPage(pageNum) {
     throw new Error("No se encontraron noticias en la página de origen");
   }
 
-  // Enrich images for the first page only (extra fetch per item is expensive)
-  if (pageNum === 1) {
-    const withoutImage = items.filter((n) => !n.imagen).slice(0, 12);
-    if (withoutImage.length > 0) {
-      const resolved = await Promise.allSettled(
-        withoutImage.map((n) => fetchDetailImage(n.url))
-      );
-      resolved.forEach((r, i) => {
-        if (r.status === "fulfilled" && r.value) {
-          withoutImage[i].imagen = r.value;
-        }
-      });
-    }
+  // Enrich images for all pages via per-id image cache (avoids redundant fetches across pages)
+  const withoutImage = items.filter((n) => !n.imagen).slice(0, 12);
+  if (withoutImage.length > 0) {
+    const resolved = await Promise.allSettled(
+      withoutImage.map((n) => fetchDetailImage(n.url, n.id))
+    );
+    resolved.forEach((r, i) => {
+      if (r.status === "fulfilled" && r.value) {
+        withoutImage[i].imagen = r.value;
+      }
+    });
   }
 
   const data = {
@@ -351,6 +366,7 @@ async function extractDetails(id) {
 export function clearCacheForTesting() {
   cache.pages.clear();
   cache.details.clear();
+  cache.images.clear();
 }
 
 export default async function handler(req) {

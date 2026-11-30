@@ -127,6 +127,15 @@ function sanitizeDetailHtml(html: string): string {
       if (/^\d+\s*\/\s*\d+$/.test((el.textContent ?? '').trim())) el.remove();
     });
 
+    // Remove any element whose full text is exactly "Noticias y alertas" (sidebar heading)
+    const isNya = (t: string) =>
+      t.trim().toLowerCase().replace(/\s+/g, ' ') === 'noticias y alertas';
+    wrapper
+      .querySelectorAll('h1, h2, h3, h4, h5, h6, p, td, th, li, span, div')
+      .forEach((el) => {
+        if (isNya(el.textContent ?? '')) el.remove();
+      });
+
     // Remove table rows / list items with no real word content (≥3 letters)
     wrapper.querySelectorAll('tr, li').forEach((el) => {
       if (el.querySelector('p, h1, h2, h3, h4, h5, h6')) return;
