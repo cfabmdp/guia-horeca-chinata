@@ -473,12 +473,30 @@ describe('LineaVerdeView', () => {
     await user.click(screen.getByAltText('Foto noticia'));
     await waitFor(() => document.body.querySelector('[role="dialog"]'));
     const dialog = document.body.querySelector('[role="dialog"]') as HTMLElement;
-    // The download button is an <a> in the toolbar (not wrapping the image)
+    // The toolbar download link is the first <a> in the dialog
     const link = dialog.querySelector('a') as HTMLAnchorElement;
     expect(link).toBeTruthy();
     expect(link.href).toContain('foto.jpg');
     expect(link.target).toBe('_blank');
     expect(link.rel).toContain('noopener');
+  });
+
+  it('viewer image is wrapped in an <a> so tapping it opens/downloads on mobile', async () => {
+    mockFetch({ 1: MOCK_PAGE_1 }, MOCK_DETAIL_WITH_IMAGE);
+    const user = userEvent.setup();
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    await user.click(screen.getAllByRole('button', { name: copy.lineaVerdeReadMore })[0]);
+    await waitFor(() => screen.getByAltText('Foto noticia'));
+    await user.click(screen.getByAltText('Foto noticia'));
+    await waitFor(() => document.body.querySelector('[role="dialog"]'));
+    const dialog = document.body.querySelector('[role="dialog"]') as HTMLElement;
+    // The image inside the viewer should be inside an <a> for native tap-to-download
+    const viewerImg = dialog.querySelector('img') as HTMLImageElement;
+    expect(viewerImg).toBeTruthy();
+    const imgWrapper = viewerImg.parentElement as HTMLElement;
+    expect(imgWrapper.tagName.toLowerCase()).toBe('a');
+    expect((imgWrapper as HTMLAnchorElement).href).toContain('foto.jpg');
   });
 
   it('clicking img wrapped in <a> in detail content opens viewer without following the anchor', async () => {
@@ -583,7 +601,7 @@ describe('LineaVerdeView', () => {
 
   // ---- Hero image tests ----
 
-  it('shows hero image when detail has imagen and content has no inline images', async () => {
+  it('shows hero image when detail has imagen field set', async () => {
     mockFetch({ 1: MOCK_PAGE_1 }, MOCK_DETAIL_WITH_HERO);
     const user = userEvent.setup();
     render(<LineaVerdeView copy={copy} />);
@@ -610,17 +628,34 @@ describe('LineaVerdeView', () => {
     });
   });
 
-  it('does not show hero when content already has inline images', async () => {
-    // MOCK_DETAIL_WITH_IMAGE has contenidoHtml with <img> and imagen: null — no hero expected
+  it('does not show hero when imagen is null', async () => {
+    // MOCK_DETAIL_WITH_IMAGE has imagen: null — no hero expected regardless of inline images
     mockFetch({ 1: MOCK_PAGE_1 }, MOCK_DETAIL_WITH_IMAGE);
     const user = userEvent.setup();
     render(<LineaVerdeView copy={copy} />);
     await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
     await user.click(screen.getAllByRole('button', { name: copy.lineaVerdeReadMore })[0]);
     await waitFor(() => screen.getByAltText('Foto noticia'));
-    // Only one img (the inline one) — no extra hero wrapper button
+    // No hero wrapper button — hero has titulo as alt; inline img has 'Foto noticia'
     const imgs = document.querySelectorAll('img[alt="Noticia de prueba con imagen"]');
-    expect(imgs).toHaveLength(0); // hero has titulo as alt; inline img has 'Foto noticia'
+    expect(imgs).toHaveLength(0);
+  });
+
+  it('shows hero image even when content also has inline images', async () => {
+    // imagen is set AND contenidoHtml has inline images — hero must still appear
+    const detailWithBoth = {
+      ...MOCK_DETAIL_WITH_HERO,
+      contenidoHtml:
+        '<p>Texto real.</p><img src="https://example.com/inline.jpg" alt="Inline foto" />',
+    };
+    mockFetch({ 1: MOCK_PAGE_1 }, detailWithBoth);
+    const user = userEvent.setup();
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    await user.click(screen.getAllByRole('button', { name: copy.lineaVerdeReadMore })[0]);
+    await waitFor(() => screen.getByText('Texto real.'));
+    const heroImg = screen.getByAltText('Noticia de prueba con imagen') as HTMLImageElement;
+    expect(heroImg.src).toContain('hero.jpg');
   });
 
   it('renders items from a legacy payload missing page/hasMore fields', async () => {

@@ -137,6 +137,28 @@ function sanitizeDetailHtml(html: string): string {
         if (isNya(el.textContent ?? '')) el.remove();
       });
 
+    // Fix lazy-loaded images: copy data-src/data-lazy to src when src is empty or a placeholder
+    wrapper.querySelectorAll('img').forEach((el) => {
+      const img = el as HTMLImageElement;
+      const dataSrc =
+        img.getAttribute('data-src') ??
+        img.getAttribute('data-lazy') ??
+        img.getAttribute('data-original');
+      if (dataSrc) {
+        const currentSrc = img.getAttribute('src') ?? '';
+        if (!currentSrc || currentSrc.startsWith('data:') || /spacer|blank|placeholder/i.test(currentSrc)) {
+          img.setAttribute('src', dataSrc);
+        }
+      }
+      // Remove display:none so images are visible once rendered
+      const style = img.getAttribute('style') ?? '';
+      if (/display\s*:\s*none/i.test(style)) {
+        const cleaned = style.replace(/display\s*:\s*none\s*;?/gi, '').trim();
+        if (cleaned) img.setAttribute('style', cleaned);
+        else img.removeAttribute('style');
+      }
+    });
+
     // Remove table rows / list items with no real word content (≥3 letters)
     wrapper.querySelectorAll('tr, li').forEach((el) => {
       if (el.querySelector('p, h1, h2, h3, h4, h5, h6')) return;
@@ -209,13 +231,19 @@ function ImageViewer({
           ✕
         </button>
       </div>
-      {/* Image — tap stops propagation so it does not close the viewer */}
-      <img
-        src={src}
-        alt=""
-        className="max-h-[calc(100vh-5rem)] max-w-full rounded-xl object-contain shadow-2xl"
+      {/* Image wrapped in <a> so tapping opens/downloads it natively on mobile */}
+      <a
+        href={src}
+        target="_blank"
+        rel="noopener noreferrer"
         onClick={(e) => e.stopPropagation()}
-      />
+      >
+        <img
+          src={src}
+          alt=""
+          className="max-h-[calc(100vh-5rem)] max-w-full cursor-zoom-in rounded-xl object-contain shadow-2xl"
+        />
+      </a>
     </div>,
     document.body,
   );
@@ -237,10 +265,7 @@ function NoticiaDetailView({
   const [viewerSrc, setViewerSrc] = useState<string | null>(null);
   const [heroFailed, setHeroFailed] = useState(false);
 
-  // Show the hero image only when there are no inline images already in the HTML content,
-  // to avoid showing the same image twice (once as hero, once inside the article body).
-  const hasInlineImg = detail.contenidoHtml.includes('<img');
-  const heroSrc = detail.imagen && !heroFailed && !hasInlineImg ? detail.imagen : null;
+  const heroSrc = detail.imagen && !heroFailed ? detail.imagen : null;
 
   const handleContentClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement;
@@ -275,7 +300,7 @@ function NoticiaDetailView({
 
       <h2 className="text-xl font-extrabold leading-tight text-[#1f2a24]">{detail.titulo}</h2>
 
-      {/* Hero image — shown when the article body has no inline images */}
+      {/* Hero image — tap to open viewer */}
       {heroSrc && (
         <button
           type="button"

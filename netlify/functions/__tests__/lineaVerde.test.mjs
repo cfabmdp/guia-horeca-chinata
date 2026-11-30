@@ -303,6 +303,30 @@ describe('extractMainImage', () => {
     const html = `<html><body><div class="contenido"><p>Solo texto.</p></div></body></html>`;
     expect(extractMainImage(html, BASE)).toBeNull();
   });
+
+  it('extracts lazy-loaded image URL from data-src when src is empty', () => {
+    const html = `<html><body><div class="contenido">
+      <img src="" data-src="/images/lazy-foto.jpg" />
+    </div></body></html>`;
+    const result = extractMainImage(html, BASE);
+    expect(result).toContain('lazy-foto.jpg');
+  });
+
+  it('extracts lazy-loaded image URL from data-lazy when src is a data-URI placeholder', () => {
+    const html = `<html><body><div class="contenido">
+      <img src="data:image/gif;base64,R0l..." data-lazy="/images/data-lazy-foto.jpg" />
+    </div></body></html>`;
+    const result = extractMainImage(html, BASE);
+    expect(result).toContain('data-lazy-foto.jpg');
+  });
+
+  it('extracts lazy-loaded image URL from data-original', () => {
+    const html = `<html><body><div class="contenido">
+      <img src="" data-original="/images/original-foto.jpg" />
+    </div></body></html>`;
+    const result = extractMainImage(html, BASE);
+    expect(result).toContain('original-foto.jpg');
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -619,6 +643,38 @@ describe('handler (paged list)', () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.imagen).toBeNull();
+  });
+
+  it('extractArticleContent normalizes data-src to src for lazy-loaded images', () => {
+    const html = `<html><body><div class="contenido">
+      <p>Texto real.</p>
+      <img src="" data-src="/images/lazy.jpg" />
+    </div></body></html>`;
+    const result = extractArticleContent(html, BASE);
+    expect(result).toContain(`${BASE}/images/lazy.jpg`);
+    // The output src attribute must be the real URL, not empty
+    expect(result).not.toMatch(/src=""/);
+  });
+
+  it('extractArticleContent normalizes data-lazy to src', () => {
+    const html = `<html><body><div class="contenido">
+      <p>Texto.</p>
+      <img src="data:image/gif;base64,R0l..." data-lazy="/images/data-lazy.jpg" />
+    </div></body></html>`;
+    const result = extractArticleContent(html, BASE);
+    expect(result).toContain(`${BASE}/images/data-lazy.jpg`);
+  });
+
+  it('extractArticleContent removes display:none from lazy-loaded images', () => {
+    const html = `<html><body><div class="contenido">
+      <p>Texto.</p>
+      <img src="/images/foto.jpg" style="display:none;" />
+    </div></body></html>`;
+    const result = extractArticleContent(html, BASE);
+    // display:none must be stripped so the image becomes visible
+    expect(result).not.toContain('display:none');
+    expect(result).not.toContain('display: none');
+    expect(result).toContain('foto.jpg');
   });
 
   it('extractArticleContent strips "Noticias y alertas" block from detail view', () => {

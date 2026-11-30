@@ -136,6 +136,23 @@ export function extractArticleContent(rawHtml, baseUrl = BASE) {
     if (t.length >= 3 && !/[\p{L}\p{N}]/u.test(t)) $el.remove();
   });
 
+  // Fix lazy-loaded images: when src is empty or a data-URI placeholder, use data-src/data-lazy
+  // as the real source; also remove display:none so the image is visible when rendered.
+  contentEl.find("img").each((_i, el) => {
+    if (el.type !== "tag") return;
+    const dataSrc = el.attribs?.["data-src"] ?? el.attribs?.["data-lazy"] ?? el.attribs?.["data-original"];
+    if (dataSrc) {
+      const currentSrc = el.attribs?.src ?? "";
+      if (!currentSrc || currentSrc.startsWith("data:") || /spacer|blank|placeholder/i.test(currentSrc)) {
+        el.attribs.src = dataSrc;
+      }
+    }
+    if (el.attribs?.style) {
+      el.attribs.style = el.attribs.style.replace(/display\s*:\s*none\s*;?/gi, "").trim();
+      if (!el.attribs.style) delete el.attribs.style;
+    }
+  });
+
   // Strip on* event attributes and resolve relative URLs
   contentEl.find("*").each((_i, el) => {
     if (el.type !== "tag") return;
@@ -172,7 +189,11 @@ export function extractMainImage(rawHtml, baseUrl = BASE) {
     let result = null;
     rootEl.find("img").each((_i, el) => {
       if (result) return;
-      const src = el.attribs?.src ?? "";
+      // Prefer data-src / data-lazy (lazy-loaded images) over src when src is empty or a placeholder
+      const rawSrc = el.attribs?.src ?? "";
+      const dataSrc = el.attribs?.["data-src"] ?? el.attribs?.["data-lazy"] ?? el.attribs?.["data-original"] ?? "";
+      const isPlaceholder = !rawSrc || rawSrc.startsWith("data:") || /spacer|blank|placeholder/i.test(rawSrc);
+      const src = (isPlaceholder && dataSrc) ? dataSrc : rawSrc;
       if (!src || CHROME_SRC_RE.test(src)) return;
       // Skip tiny images (tracking pixels, decorative spacers)
       const w = parseInt(el.attribs?.width ?? "0", 10);
