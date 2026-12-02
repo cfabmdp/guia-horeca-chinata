@@ -114,16 +114,20 @@ export function extractArticleContent(rawHtml, baseUrl = BASE) {
 
   // Remove table rows / list items with no real word content (≥3 consecutive letters).
   // These are orphaned icon+date cells left after link removal: "🌿  28/11/2026".
+  // Skip rows/items that contain images — an image-only cell is valid article content.
   contentEl.find("tr, li").each((_i, el) => {
     if (el.type !== "tag") return;
     const $el = $(el);
     if ($el.find("p, h1, h2, h3, h4, h5, h6").length > 0) return;
+    if ($el.find("img").length > 0) return;
     if (/\p{L}{3,}/u.test($el.text())) return;
     $el.remove();
   });
 
-  // Remove tables / lists emptied by the above cleanup
+  // Remove tables / lists emptied by the above cleanup.
+  // Skip containers that still hold images.
   contentEl.find("table, ul, ol").each((_i, el) => {
+    if ($(el).find("img").length > 0) return;
     if (!$(el).text().trim()) $(el).remove();
   });
 

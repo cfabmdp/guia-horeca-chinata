@@ -304,6 +304,35 @@ describe('extractMainImage', () => {
     expect(extractMainImage(html, BASE)).toBeNull();
   });
 
+  it('preserves an image inside a table cell with no accompanying text', () => {
+    // Regression: tr/li cleanup was removing image-only rows as "junk cells"
+    const html = `<html><body><div class="contenido">
+      <p>Texto del artículo.</p>
+      <table><tbody><tr><td><img src="/images/foto-tabla.jpg" /></td></tr></tbody></table>
+    </div></body></html>`;
+    const result = extractArticleContent(html, BASE);
+    expect(result).toContain('foto-tabla.jpg');
+  });
+
+  it('preserves an image inside a list item with no accompanying text', () => {
+    const html = `<html><body><div class="contenido">
+      <p>Texto del artículo.</p>
+      <ul><li><img src="/images/foto-lista.jpg" /></li></ul>
+    </div></body></html>`;
+    const result = extractArticleContent(html, BASE);
+    expect(result).toContain('foto-lista.jpg');
+  });
+
+  it('still removes orphaned icon+date rows that have no image', () => {
+    const html = `<html><body><div class="contenido">
+      <p>Artículo real.</p>
+      <table><tbody><tr><td>🌿  01/01/2000</td></tr></tbody></table>
+    </div></body></html>`;
+    const result = extractArticleContent(html, BASE);
+    expect(result).toContain('Artículo real.');
+    expect(result).not.toContain('01/01/2000');
+  });
+
   it('extracts lazy-loaded image URL from data-src when src is empty', () => {
     const html = `<html><body><div class="contenido">
       <img src="" data-src="/images/lazy-foto.jpg" />

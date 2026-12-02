@@ -284,6 +284,23 @@ describe('LineaVerdeView', () => {
     expect(document.body.textContent).not.toContain('Noticias y alertas');
   });
 
+  it('preserves an image inside a table cell with no accompanying text (regression)', async () => {
+    // The tr/li cleanup was removing <tr><td><img></td></tr> because img has no text()
+    mockFetch({ 1: MOCK_PAGE_1 }, {
+      ...MOCK_DETAIL,
+      contenidoHtml:
+        '<p>Texto del artículo.</p>' +
+        '<table><tbody><tr><td><img src="https://example.com/foto-tabla.jpg" alt="Foto tabla" /></td></tr></tbody></table>',
+    });
+    const user = userEvent.setup();
+    render(<LineaVerdeView copy={copy} />);
+    await waitFor(() => screen.getByText('Noticia de prueba con imagen'));
+    await user.click(screen.getAllByRole('button', { name: copy.lineaVerdeReadMore })[0]);
+    await waitFor(() => screen.getByText('Texto del artículo.'));
+    // The image must survive the sanitization
+    expect(document.querySelector('img[alt="Foto tabla"]')).toBeTruthy();
+  });
+
   it('sanitizes emoji-date junk rows from detail HTML before rendering', async () => {
     // Use a date not present in MOCK_DETAIL.fecha so the check is unambiguous
     mockFetch({ 1: MOCK_PAGE_1 }, {

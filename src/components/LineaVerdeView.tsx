@@ -159,15 +159,18 @@ function sanitizeDetailHtml(html: string): string {
       }
     });
 
-    // Remove table rows / list items with no real word content (≥3 letters)
+    // Remove table rows / list items with no real word content (≥3 letters).
+    // Skip rows/items that contain images — an image-only cell is valid article content.
     wrapper.querySelectorAll('tr, li').forEach((el) => {
       if (el.querySelector('p, h1, h2, h3, h4, h5, h6')) return;
+      if (el.querySelector('img')) return;
       if (/\p{L}{3,}/u.test(el.textContent ?? '')) return;
       el.remove();
     });
 
-    // Remove tables / lists that are now empty
+    // Remove tables / lists that are now empty. Skip containers that still hold images.
     wrapper.querySelectorAll('table, ul, ol').forEach((el) => {
+      if (el.querySelector('img')) return;
       if (!(el.textContent ?? '').trim()) el.remove();
     });
 
