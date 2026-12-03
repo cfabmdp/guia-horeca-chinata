@@ -991,7 +991,7 @@ export const QUE_HACER_COMPANIES: readonly EntityCardItem[] = [
   },
 ];
 
-/** 15 empresas de Hostelería en "¿Dónde comer y beber?" */
+/** 16 empresas de Hostelería en "¿Dónde comer y beber?" */
 export const HOSPITALITY_ITEMS: readonly EntityCardItem[] = [
   {
     id: 'r-antares',
@@ -1060,6 +1060,24 @@ export const HOSPITALITY_ITEMS: readonly EntityCardItem[] = [
     imagePath: 'images/donde-comer-y-beber/r-montecarlo-i.jpg',
     address: 'Plaza San Gregorio, 21a',
     phone: '+34927404670',
+    isPendingVerification: false,
+  },
+  {
+    id: 'r-oryx',
+    blockId: 'donde-comer-y-beber',
+    name: 'Bar Bocatería Orix',
+    categoryKey: 'bar',
+    categoryLabel: { es: 'Bar/Cafetería', en: 'Bar/Café', fr: 'Bar/Café', pt: 'Bar/Café' },
+    badgeTone: 'bar',
+    description: {
+      es: 'Bar y bocatería con amplia variedad de bocadillos y tapas, ideal para una comida rápida en el pueblo.',
+      en: 'Bar and sandwich shop with a wide range of bocadillos and tapas, perfect for a quick bite in the village.',
+      fr: 'Bar et sandwicherie proposant une grande variété de bocadillos et tapas, idéal pour un repas rapide.',
+      pt: 'Bar e sanduicheria com grande variedade de sandes e tapas, ideal para uma refeição rápida na vila.',
+    },
+    imagePath: 'images/donde-comer-y-beber/r-orix.jpg',
+    address: 'C/ Ferias, 13',
+    phone: '+34927404624',
     isPendingVerification: false,
   },
   {

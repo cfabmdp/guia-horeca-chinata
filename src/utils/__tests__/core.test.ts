@@ -142,7 +142,7 @@ describe('i18n and exact sector inventories', () => {
       'Equitación San Cristóbal',
     ]);
 
-    expect(HOSPITALITY_ITEMS).toHaveLength(15);
+    expect(HOSPITALITY_ITEMS).toHaveLength(16);
     expect(ACCOMMODATION_ITEMS).toHaveLength(15);
 
     // Verifica datos contrastados en empresas seleccionadas y ausencia de campos inventados en pendientes sin datos
@@ -172,11 +172,11 @@ describe('i18n and exact sector inventories', () => {
     expect(zagala?.webUrl).toBe('https://www.hazadelaconcepcion.com/restaurante-zagala/');
     expect(zagala?.isPendingVerification).toBe(false);
 
-    // Distribución de categoryKey en hostelería: 6 bar, 6 restaurante, 3 pub
+    // Distribución de categoryKey en hostelería: 7 bar, 6 restaurante, 3 pub
     const barCount = HOSPITALITY_ITEMS.filter((h) => h.categoryKey === 'bar').length;
     const restauranteCount = HOSPITALITY_ITEMS.filter((h) => h.categoryKey === 'restaurante').length;
     const pubCount = HOSPITALITY_ITEMS.filter((h) => h.categoryKey === 'pub').length;
-    expect(barCount).toBe(6);
+    expect(barCount).toBe(7);
     expect(restauranteCount).toBe(6);
     expect(pubCount).toBe(3);
   });
