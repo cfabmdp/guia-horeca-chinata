@@ -991,7 +991,7 @@ export const QUE_HACER_COMPANIES: readonly EntityCardItem[] = [
   },
 ];
 
-/** 16 empresas de Hostelería en "¿Dónde comer y beber?" */
+/** 15 empresas de Hostelería en "¿Dónde comer y beber?" */
 export const HOSPITALITY_ITEMS: readonly EntityCardItem[] = [
   {
     id: 'r-antares',
@@ -1027,27 +1027,9 @@ export const HOSPITALITY_ITEMS: readonly EntityCardItem[] = [
     },
   },
   {
-    id: 'r-ieso-quercus',
-    blockId: 'donde-comer-y-beber',
-    name: 'Bar IESO Quercus',
-    categoryKey: 'bar',
-    categoryLabel: { es: 'Bar/Cafetería', en: 'Bar/Café', fr: 'Bar/Café', pt: 'Bar/Café' },
-    badgeTone: 'bar',
-    description: {
-      es: 'Bar y cafetería de barrio con desayunos, café y tapas para el día a día del pueblo.',
-      en: 'Neighbourhood bar and café serving breakfasts, coffee and tapas for the local daily crowd.',
-      fr: 'Bar et café de quartier : petits-déjeuners, café et tapas pour la vie quotidienne du village.',
-      pt: 'Bar e cafetaria de bairro com pequenos-almoços, café e tapas para o dia a dia da vila.',
-    },
-    imagePath: 'images/donde-comer-y-beber/r-ieso-quercus.jpg',
-    address: 'C/ Achicorial, 8',
-    phone: '+34686160775',
-    isPendingVerification: false,
-  },
-  {
     id: 'r-javi',
     blockId: 'donde-comer-y-beber',
-    name: 'Bar Javi',
+    name: 'Bar Samara',
     categoryKey: 'bar',
     categoryLabel: { es: 'Bar/Cafetería', en: 'Bar/Café', fr: 'Bar/Café', pt: 'Bar/Café' },
     badgeTone: 'bar',
@@ -1078,24 +1060,6 @@ export const HOSPITALITY_ITEMS: readonly EntityCardItem[] = [
     imagePath: 'images/donde-comer-y-beber/r-montecarlo-i.jpg',
     address: 'Plaza San Gregorio, 21a',
     phone: '+34927404670',
-    isPendingVerification: false,
-  },
-  {
-    id: 'r-oryx',
-    blockId: 'donde-comer-y-beber',
-    name: 'Bar Bocatería Orix',
-    categoryKey: 'bar',
-    categoryLabel: { es: 'Bar/Cafetería', en: 'Bar/Café', fr: 'Bar/Café', pt: 'Bar/Café' },
-    badgeTone: 'bar',
-    description: {
-      es: 'Bar y bocatería con amplia variedad de bocadillos y tapas, ideal para una comida rápida en el pueblo.',
-      en: 'Bar and sandwich shop with a wide range of bocadillos and tapas, perfect for a quick bite in the village.',
-      fr: 'Bar et sandwicherie proposant une grande variété de bocadillos et tapas, idéal pour un repas rapide.',
-      pt: 'Bar e sanduicheria com grande variedade de sandes e tapas, ideal para uma refeição rápida na vila.',
-    },
-    imagePath: 'images/donde-comer-y-beber/r-orix.jpg',
-    address: 'C/ Ferias, 13',
-    phone: '+34927404624',
     isPendingVerification: false,
   },
   {
@@ -1336,27 +1300,8 @@ export const HOSPITALITY_ITEMS: readonly EntityCardItem[] = [
   },
 ];
 
-/** 16 empresas de Alojamientos Turísticos en "¿Dónde dormir?" */
+/** 15 empresas de Alojamientos Turísticos en "¿Dónde dormir?" */
 export const ACCOMMODATION_ITEMS: readonly EntityCardItem[] = [
-  {
-    id: 'a-caravanas-el-encinar',
-    blockId: 'donde-dormir',
-    name: 'Alquiler de Caravanas El Encinar',
-    categoryKey: 'camping-caravanas',
-    categoryLabel: { es: 'Caravanas', en: 'Caravans', fr: 'Caravanes', pt: 'Caravanas' },
-    badgeTone: 'alojamiento',
-    description: {
-      es: 'Alquiler de autocaravanas en Travesía Carretera de Trujillo, Km 9 (Malpartida de Plasencia).',
-      en: 'Motorhome rental at Travesía Carretera de Trujillo, Km 9 (Malpartida de Plasencia).',
-      fr: 'Location de camping-cars Travesía Carretera de Trujillo, Km 9 (Malpartida de Plasencia).',
-      pt: 'Aluguer de autocaravanas na Travesía Carretera de Trujillo, Km 9 (Malpartida de Plasencia).',
-    },
-    imagePath: 'images/donde-dormir/a-caravanas-el-encinar.jpg',
-    address: 'Trujillo Km. 9, 10680',
-    phone: '+34628536975',
-    webUrl: 'http://www.autocaravanaselencinar.es/',
-    isPendingVerification: false,
-  },
   {
     id: 'a-camping-monfrague',
     blockId: 'donde-dormir',
@@ -1575,7 +1520,7 @@ export const ACCOMMODATION_ITEMS: readonly EntityCardItem[] = [
     },
     imagePath: 'images/donde-dormir/a-recuerdos-de-monfrague.jpg',
     address: 'C/ Estación ferrocarril Monfragüe, s/n',
-    phone: '+34629566510',
+    phone: '+34621294980',
     webUrl: 'https://recuerdosdemonfrague.es',
     isPendingVerification: false,
   },

@@ -154,7 +154,6 @@ describe('Guia HORECA Chinata prototype-aligned App', () => {
 
     await user.click(screen.getByRole('button', { name: /Volver/i }));
     await user.click(screen.getByRole('button', { name: '¿Dónde dormir?' }));
-    expect(screen.getByText('Alquiler de Caravanas El Encinar')).toBeInTheDocument();
     expect(screen.getByText('Nomadas de Monfragüe S.L.')).toBeInTheDocument();
   });
 

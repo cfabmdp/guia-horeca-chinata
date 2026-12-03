@@ -142,8 +142,8 @@ describe('i18n and exact sector inventories', () => {
       'Equitación San Cristóbal',
     ]);
 
-    expect(HOSPITALITY_ITEMS).toHaveLength(17);
-    expect(ACCOMMODATION_ITEMS).toHaveLength(16);
+    expect(HOSPITALITY_ITEMS).toHaveLength(15);
+    expect(ACCOMMODATION_ITEMS).toHaveLength(15);
 
     // Verifica datos contrastados en empresas seleccionadas y ausencia de campos inventados en pendientes sin datos
     const enRuta = QUE_HACER_COMPANIES.find((c) => c.id === 'ta-en-ruta');
@@ -157,19 +157,6 @@ describe('i18n and exact sector inventories', () => {
 
     const palacio = ACCOMMODATION_ITEMS.find((a) => a.id === 'a-haza-concepcion');
     expect(palacio?.webUrl).toBe('https://www.hazadelaconcepcion.com');
-
-    const elEncinar = ACCOMMODATION_ITEMS.find((a) => a.id === 'a-caravanas-el-encinar');
-    expect(elEncinar?.phone).toBe('+34628536975');
-    expect(elEncinar?.address).toBe('Trujillo Km. 9, 10680');
-    expect(elEncinar?.webUrl).toBe('http://www.autocaravanaselencinar.es/');
-    expect(elEncinar?.isPendingVerification).toBe(false);
-
-    // Todos los items sin web verificados sólo quedan con isPendingVerification=false pero sin webUrl/lat/lng
-    const iesoquercus = HOSPITALITY_ITEMS.find((item) => item.id === 'r-ieso-quercus');
-    expect(iesoquercus?.isPendingVerification).toBe(false);
-    expect(iesoquercus?.phone).toBe('+34686160775');
-    expect(iesoquercus?.webUrl).toBeUndefined();
-    expect(iesoquercus?.lat).toBeUndefined();
 
     // Nuevos items r-los-rosales y r-zagala tienen datos correctos
     const losRosales = HOSPITALITY_ITEMS.find((h) => h.id === 'r-los-rosales');
@@ -185,11 +172,11 @@ describe('i18n and exact sector inventories', () => {
     expect(zagala?.webUrl).toBe('https://www.hazadelaconcepcion.com/restaurante-zagala/');
     expect(zagala?.isPendingVerification).toBe(false);
 
-    // Distribución de categoryKey en hostelería: 8 bar, 6 restaurante, 3 pub
+    // Distribución de categoryKey en hostelería: 6 bar, 6 restaurante, 3 pub
     const barCount = HOSPITALITY_ITEMS.filter((h) => h.categoryKey === 'bar').length;
     const restauranteCount = HOSPITALITY_ITEMS.filter((h) => h.categoryKey === 'restaurante').length;
     const pubCount = HOSPITALITY_ITEMS.filter((h) => h.categoryKey === 'pub').length;
-    expect(barCount).toBe(8);
+    expect(barCount).toBe(6);
     expect(restauranteCount).toBe(6);
     expect(pubCount).toBe(3);
   });
