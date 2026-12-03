@@ -154,7 +154,7 @@ describe('Guia HORECA Chinata prototype-aligned App', () => {
 
     await user.click(screen.getByRole('button', { name: /Volver/i }));
     await user.click(screen.getByRole('button', { name: '¿Dónde dormir?' }));
-    expect(screen.getByText('Nomadas de Monfragüe S.L.')).toBeInTheDocument();
+    expect(screen.getByText('Nómadas Monfragüe')).toBeInTheDocument();
   });
 
   it('filters comer items by chip with OR logic and clears the filter', async () => {

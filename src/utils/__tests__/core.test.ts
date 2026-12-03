@@ -143,7 +143,7 @@ describe('i18n and exact sector inventories', () => {
     ]);
 
     expect(HOSPITALITY_ITEMS).toHaveLength(16);
-    expect(ACCOMMODATION_ITEMS).toHaveLength(15);
+    expect(ACCOMMODATION_ITEMS).toHaveLength(16);
 
     // Verifica datos contrastados en empresas seleccionadas y ausencia de campos inventados en pendientes sin datos
     const enRuta = QUE_HACER_COMPANIES.find((c) => c.id === 'ta-en-ruta');
@@ -162,7 +162,7 @@ describe('i18n and exact sector inventories', () => {
     const losRosales = HOSPITALITY_ITEMS.find((h) => h.id === 'r-los-rosales');
     expect(losRosales?.name).toBe('Hostal Restaurante Los Rosales');
     expect(losRosales?.categoryKey).toBe('restaurante');
-    expect(losRosales?.phone).toBe('+34927404636');
+    expect(losRosales?.phone).toBe('+34927415809');
     expect(losRosales?.isPendingVerification).toBe(false);
 
     const zagala = HOSPITALITY_ITEMS.find((h) => h.id === 'r-zagala');
