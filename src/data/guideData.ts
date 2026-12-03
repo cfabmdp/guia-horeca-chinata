@@ -225,6 +225,7 @@ export const POINTS_OF_INTEREST: readonly PointOfInterest[] = [
     },
     lat: 39.9783456,
     lng: -6.0458031,
+    mapsUrl: 'https://maps.app.goo.gl/VnTzjXNUTxb5Qj9Q6',
   },
   {
     id: 'poi-policia',
@@ -235,9 +236,7 @@ export const POINTS_OF_INTEREST: readonly PointOfInterest[] = [
       fr: 'Police municipale',
       pt: 'Polícia Local',
     },
-    lat: 39.975884,
-    lng: -6.0451949,
-    address: 'C. Expo 92, 4, 10680 Malpartida de Plasencia, Cáceres',
+    mapsUrl: 'https://maps.app.goo.gl/tmb8e9XiCaCzGNxV7',
   },
   {
     id: 'poi-guardia',
@@ -248,8 +247,7 @@ export const POINTS_OF_INTEREST: readonly PointOfInterest[] = [
       fr: 'Garde civile',
       pt: 'Guarda Civil',
     },
-    lat: 39.9734939,
-    lng: -6.0476664,
+    mapsUrl: 'https://maps.app.goo.gl/WPt6kt3AwYZBc64T9',
   },
 ];
 
