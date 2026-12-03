@@ -846,7 +846,7 @@ export const MUNICIPAL_ACTIVITIES: readonly ActivityBlock[] = [
         lng: -6.0809055,
       },
       {
-        id: 'aves-san-gregorio',
+        id: 'aves-san-cristobal',
         title: {
           es: '⛪ Ermita de San Cristóbal',
           en: '⛪ Hermitage of San Cristóbal',
@@ -860,7 +860,7 @@ export const MUNICIPAL_ACTIVITIES: readonly ActivityBlock[] = [
           fr: "Ermitage et site naturel de San Cristóbal, fréquenté par les ornithologues pour l'observation des rapaces et des oiseaux de Monfragüe.",
           pt: 'Ermida e paragem natural de São Cristóvão, ponto habitual de ornitólogos para observação de rapinas e aves na área de Monfragüe.',
         },
-        imagePath: 'images/que-hacer/ruta-cultural.jpg',
+        imagePath: 'images/que-hacer/ch-san-cristobal.jpg',
         lat: 39.9780913,
         lng: -6.0456471,
       },
