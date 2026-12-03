@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
-  <rect width="800" height="500" fill="#e2e8f0" />
-  <rect x="200" y="140" width="400" height="270" rx="18" fill="#0f766e" opacity="0.85" />
-  <rect x="250" y="185" width="120" height="75" rx="8" fill="#ccfbf1" />
-  <rect x="430" y="185" width="120" height="75" rx="8" fill="#ccfbf1" />
-  <rect x="345" y="300" width="110" height="110" rx="8" fill="#99f6e4" />
-  <text x="40" y="56" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#134e4a">PROVISIONAL · ALOJAMIENTO CENTRO</text>
-</svg>

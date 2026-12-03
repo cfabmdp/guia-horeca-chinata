@@ -17,7 +17,7 @@ interface EntityDirectoryViewProps {
 
 const COMER_CATEGORY_KEYS = ['restaurante', 'bar', 'pub'] as const;
 const DORMIR_CATEGORY_KEYS = ['casa-rural', 'hotel-hostal', 'camping-caravanas'] as const;
-const DORMIR_SERVICE_KEYS = ['parking', 'wifi', 'pool'] as const;
+const DORMIR_SERVICE_KEYS = ['pool', 'wifi'] as const;
 
 type ComerCategoryKey = (typeof COMER_CATEGORY_KEYS)[number];
 type DormirCategoryKey = (typeof DORMIR_CATEGORY_KEYS)[number];
@@ -74,7 +74,6 @@ export function EntityDirectoryView({
     return items.filter((item) => {
       const catOk = selectedCats.length === 0 || selectedCats.includes(item.categoryKey as DormirCategoryKey);
       const svcOk = selectedSvcs.every((svc) => {
-        if (svc === 'parking') return Boolean(item.services?.parking);
         if (svc === 'wifi') return Boolean(item.services?.wifi);
         if (svc === 'pool') return Boolean(item.services?.pool);
         return false;
@@ -99,7 +98,6 @@ export function EntityDirectoryView({
     'casa-rural': copy.dormirFilters.casaRural,
     'hotel-hostal': copy.dormirFilters.hotelHostal,
     'camping-caravanas': copy.dormirFilters.campingCaravanas,
-    parking: copy.dormirFilters.parking,
     wifi: copy.dormirFilters.wifi,
     pool: copy.dormirFilters.pool,
   };
@@ -108,7 +106,6 @@ export function EntityDirectoryView({
     'casa-rural': '🏡',
     'hotel-hostal': '🏨',
     'camping-caravanas': '⛺',
-    parking: '🅿️',
     wifi: '📶',
     pool: '🏊',
   };

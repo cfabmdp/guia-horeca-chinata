@@ -25,4 +25,7 @@ test-results/
 # Local Netlify folder
 .netlify
 
+# Vite dev cache
+.vite/
+
 docs/

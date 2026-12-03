@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
-  <rect width="800" height="500" fill="#ffedd5" />
-  <rect x="210" y="190" width="160" height="170" rx="24" fill="#ea580c" opacity="0.85" />
-  <rect x="430" y="160" width="160" height="200" rx="24" fill="#c2410c" opacity="0.85" />
-  <circle cx="290" cy="175" r="28" fill="#fed7aa" />
-  <circle cx="510" cy="145" r="28" fill="#fed7aa" />
-  <text x="40" y="56" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#7c2d12">PROVISIONAL · TAPEO Y VINOS</text>
-</svg>
