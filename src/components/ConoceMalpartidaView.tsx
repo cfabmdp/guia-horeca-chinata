@@ -120,14 +120,9 @@ export function ConoceMalpartidaView({ language, copy }: ConoceMalpartidaViewPro
                   key={poi.id}
                   className="flex flex-wrap items-start gap-2 py-3"
                 >
-                  <div className="flex flex-1 flex-col gap-0.5">
-                    <strong className="text-sm font-semibold text-[#1f2a24]">
-                      {poi.icon} {poi.name[language]}
-                    </strong>
-                    {poi.address && (
-                      <span className="text-xs text-[#5a6b5e]">{poi.address}</span>
-                    )}
-                  </div>
+                  <strong className="flex-1 text-sm font-semibold text-[#1f2a24]">
+                    {poi.icon} {poi.name[language]}
+                  </strong>
 
                   {mapHref && (
                     <a
