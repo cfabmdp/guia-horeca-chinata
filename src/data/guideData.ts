@@ -312,10 +312,10 @@ export const MUNICIPAL_ACTIVITIES: readonly ActivityBlock[] = [
       links: [
         {
           label: {
-            es: 'Sendero a Equitación San Cristóbal',
-            en: 'Trail to Equitación San Cristóbal',
-            fr: 'Sentier vers Equitación San Cristóbal',
-            pt: 'Trilho para Equitación San Cristóbal',
+            es: 'Sendero a San Cristóbal',
+            en: 'Trail to San Cristóbal',
+            fr: 'Sentier vers San Cristóbal',
+            pt: 'Trilho para São Cristóvão',
           },
           detail: { es: '53 min (3,9 km)', en: '53 min (3.9 km)', fr: '53 min (3,9 km)', pt: '53 min (3,9 km)' },
           lat: 39.9923541,
@@ -628,10 +628,10 @@ export const MUNICIPAL_ACTIVITIES: readonly ActivityBlock[] = [
       {
         id: 'ruta-san-cristobal',
         title: {
-          es: '🌲 Sendero a Equitación San Cristóbal',
-          en: '🌲 Trail to Equitación San Cristóbal',
-          fr: '🌲 Sentier vers Equitación San Cristóbal',
-          pt: '🌲 Trilho para Equitación San Cristóbal',
+          es: '🌲 Sendero a San Cristóbal',
+          en: '🌲 Trail to San Cristóbal',
+          fr: '🌲 Sentier vers San Cristóbal',
+          pt: '🌲 Trilho para São Cristóvão',
         },
         badge: { es: '53 min · 3,9 km', en: '53 min · 3.9 km', fr: '53 min · 3,9 km', pt: '53 min · 3,9 km' },
         description: {
@@ -641,6 +641,7 @@ export const MUNICIPAL_ACTIVITIES: readonly ActivityBlock[] = [
           pt: 'Percurso acessível desde o centro urbano até à zona de São Cristóvão.',
         },
         imagePath: 'images/que-hacer/senderismo-dehesa.jpg',
+        externalUrl: 'https://es.wikiloc.com/rutas-senderismo/sendero-de-san-cristobal-205608942',
         lat: 39.9923541,
         lng: -6.0106806,
       },
@@ -808,10 +809,10 @@ export const MUNICIPAL_ACTIVITIES: readonly ActivityBlock[] = [
       {
         id: 'aves-portilla',
         title: {
-          es: '🌊 Portilla del Tiétar',
-          en: '🌊 Portilla del Tiétar',
-          fr: '🌊 Portilla del Tiétar',
-          pt: '🌊 Portilla del Tiétar',
+          es: '🌊 Mirador de la Portilla del Tiétar',
+          en: '🌊 Mirador de la Portilla del Tiétar',
+          fr: '🌊 Mirador de la Portilla del Tiétar',
+          pt: '🌊 Mirador de la Portilla del Tiétar',
         },
         badge: { es: 'Río Tiétar', en: 'Tiétar River', fr: 'Rivière Tiétar', pt: 'Rio Tiétar' },
         description: {
@@ -821,6 +822,7 @@ export const MUNICIPAL_ACTIVITIES: readonly ActivityBlock[] = [
           pt: 'Desfiladeiro fluvial com colónias de abutre-fouveiro e águia-perdigueira.',
         },
         imagePath: 'images/conoce-malpartida/entorno-natural.jpg',
+        address: 'Unnamed Rd, 10591 Toril, Cáceres',
         lat: 39.8518,
         lng: -6.067,
       },
@@ -846,17 +848,17 @@ export const MUNICIPAL_ACTIVITIES: readonly ActivityBlock[] = [
       {
         id: 'aves-san-gregorio',
         title: {
-          es: '⛪ Ermita de San Gregorio',
-          en: '⛪ Hermitage of San Gregorio',
-          fr: '⛪ Ermitage de San Gregorio',
-          pt: '⛪ Ermida de São Gregório',
+          es: '⛪ Ermita de San Cristóbal',
+          en: '⛪ Hermitage of San Cristóbal',
+          fr: '⛪ Ermitage de San Cristóbal',
+          pt: '⛪ Ermida de São Cristóvão',
         },
-        badge: { es: 'Malpartida', en: 'Malpartida', fr: 'Malpartida', pt: 'Malpartida' },
+        badge: { es: 'San Cristóbal', en: 'San Cristóbal', fr: 'San Cristóbal', pt: 'São Cristóvão' },
         description: {
-          es: 'Entorno tranquilo en el municipio ideal para observar aves de ribera y pequeñas rapaces.',
-          en: 'Quiet local spot ideal for spotting riparian birds and small raptors.',
-          fr: 'Lieu calme dans la commune idéal pour observer oiseaux riverains et petits rapaces.',
-          pt: 'Local tranquilo no município ideal para observar aves ribeirinhas e pequenas rapinas.',
+          es: 'Ermita y paraje natural de San Cristóbal, punto habitual de ornitólogos para la observación de rapaces y aves del entorno de Monfragüe.',
+          en: 'San Cristóbal hermitage and natural area, a regular spot for ornithologists observing raptors and birds in the Monfragüe area.',
+          fr: "Ermitage et site naturel de San Cristóbal, fréquenté par les ornithologues pour l'observation des rapaces et des oiseaux de Monfragüe.",
+          pt: 'Ermida e paragem natural de São Cristóvão, ponto habitual de ornitólogos para observação de rapinas e aves na área de Monfragüe.',
         },
         imagePath: 'images/que-hacer/ruta-cultural.jpg',
         lat: 39.9780913,

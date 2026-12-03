@@ -48,6 +48,7 @@ export interface VisualActivityCard {
   readonly lng?: number;
   readonly externalUrl?: string;
   readonly phone?: string;
+  readonly address?: string;
 }
 
 export interface ActivitySubSection {
