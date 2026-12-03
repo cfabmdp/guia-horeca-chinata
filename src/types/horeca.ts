@@ -29,6 +29,7 @@ export interface PointOfInterest {
   readonly lat?: number;
   readonly lng?: number;
   readonly address?: string;
+  readonly mapsUrl?: string;
 }
 
 export interface ActivityLinkItem {
