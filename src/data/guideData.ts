@@ -178,8 +178,8 @@ export const POINTS_OF_INTEREST: readonly PointOfInterest[] = [
       fr: 'Office de tourisme',
       pt: 'Posto de turismo',
     },
-    lat: 39.9122,
-    lng: -6.0116,
+    lat: 39.978361,
+    lng: -6.045861,
   },
   {
     id: 'poi-correos',
@@ -214,6 +214,7 @@ export const POINTS_OF_INTEREST: readonly PointOfInterest[] = [
     },
     lat: 39.9801781,
     lng: -6.04504,
+    address: 'C. Nazario Muñoz, 1, 10680 Malpartida de Plasencia, Cáceres',
   },
   {
     id: 'poi-farmacia-2',
@@ -226,6 +227,7 @@ export const POINTS_OF_INTEREST: readonly PointOfInterest[] = [
     },
     lat: 39.9775528,
     lng: -6.046696,
+    address: 'C. Joaquín Alcalde, 14, 10680 Malpartida de Plasencia, Cáceres',
   },
   {
     id: 'poi-autobus',
@@ -250,6 +252,7 @@ export const POINTS_OF_INTEREST: readonly PointOfInterest[] = [
     },
     lat: 39.975884,
     lng: -6.0451949,
+    address: 'C. Expo 92, 4, 10680 Malpartida de Plasencia, Cáceres',
   },
   {
     id: 'poi-guardia',

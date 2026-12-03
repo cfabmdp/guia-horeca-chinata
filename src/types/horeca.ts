@@ -28,6 +28,7 @@ export interface PointOfInterest {
   readonly name: LocalizedText;
   readonly lat?: number;
   readonly lng?: number;
+  readonly address?: string;
 }
 
 export interface ActivityLinkItem {

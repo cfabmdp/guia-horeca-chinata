@@ -109,16 +109,25 @@ export function ConoceMalpartidaView({ language, copy }: ConoceMalpartidaViewPro
         {pointsOpen && (
           <div className="divide-y divide-stone-200/70 border-t border-stone-200 px-4 py-2">
             {POINTS_OF_INTEREST.map((poi) => {
-              const mapHref = getGoogleMapsSearchUrl(poi.name.es);
+              const mapHref = poi.address
+                ? getGoogleMapsSearchUrl(poi.name.es, poi.address)
+                : poi.lat !== undefined && poi.lng !== undefined
+                  ? `https://www.google.com/maps/search/?api=1&query=${poi.lat},${poi.lng}`
+                  : getGoogleMapsSearchUrl(poi.name.es);
 
               return (
                 <div
                   key={poi.id}
                   className="flex flex-wrap items-start gap-2 py-3"
                 >
-                  <strong className="flex-1 text-sm font-semibold text-[#1f2a24]">
-                    {poi.icon} {poi.name[language]}
-                  </strong>
+                  <div className="flex flex-1 flex-col gap-0.5">
+                    <strong className="text-sm font-semibold text-[#1f2a24]">
+                      {poi.icon} {poi.name[language]}
+                    </strong>
+                    {poi.address && (
+                      <span className="text-xs text-[#5a6b5e]">{poi.address}</span>
+                    )}
+                  </div>
 
                   {mapHref && (
                     <a
