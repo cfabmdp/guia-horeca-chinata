@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { trackEvent } from './utils/analytics.ts';
 import { AiAssistantModal } from './components/AiAssistantModal.tsx';
 import { BlockDetailView } from './components/BlockDetailView.tsx';
 import { Header } from './components/Header.tsx';
@@ -51,6 +52,17 @@ export default function App() {
 
   const copy = useMemo(() => getUiCopy(language), [language]);
 
+  const isFirstRender = useRef(true);
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    const section =
+      activeView.type === 'block' ? activeView.blockId : activeView.type;
+    trackEvent('tab_view', { section });
+  }, [activeView]);
+
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
@@ -79,6 +91,7 @@ export default function App() {
     setLanguage(selected);
     saveStoredLanguage(selected);
     setShowLanguageGate(false);
+    trackEvent('language_change', { language: selected });
   }, []);
 
   const handleToggleFavorite = useCallback((itemId: string) => {

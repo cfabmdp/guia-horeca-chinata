@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { UiDictionary } from '../data/i18n.ts';
 import type { EntityCardItem, LanguageCode } from '../types/horeca.ts';
+import { trackEvent } from '../utils/analytics.ts';
 import { getGoogleMapsSearchUrl } from '../utils/locationLinks.ts';
 import { triggerShare } from '../utils/shareAction.ts';
 import { ImageWithFallback } from './ImageWithFallback.tsx';
@@ -24,7 +25,10 @@ export function EntityDetailModal({
   const bodyRef = useRef<HTMLDivElement>(null);
   const [shared, setShared] = useState(false);
 
-  useEffect(() => { setShared(false); }, [item?.id]);
+  useEffect(() => {
+    setShared(false);
+    if (item) trackEvent('entity_open', { id: item.id, category: item.categoryLabel['es'] ?? item.id });
+  }, [item?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!item) return;
@@ -55,6 +59,7 @@ export function EntityDetailModal({
   };
 
   const handleShare = async () => {
+    trackEvent('action_share', { id: item.id });
     const result = await triggerShare(item.name, item.description[language], window.location.href);
     if (result === 'copied') {
       setShared(true);
@@ -160,6 +165,7 @@ export function EntityDetailModal({
                 href={mapsHref}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent('action_directions', { id: item.id })}
                 className="inline-flex items-center gap-1.5 rounded-[40px] bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-800 transition hover:bg-stone-200"
               >
                 <span aria-hidden="true">📍</span>
@@ -169,6 +175,7 @@ export function EntityDetailModal({
             {item.phone && (
               <a
                 href={`tel:${item.phone}`}
+                onClick={() => trackEvent('action_call', { id: item.id })}
                 className="inline-flex items-center gap-1.5 rounded-[40px] bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-800 transition hover:bg-stone-200"
               >
                 <span aria-hidden="true">📞</span>
@@ -180,6 +187,7 @@ export function EntityDetailModal({
                 href={item.webUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent('action_external_link', { id: item.id })}
                 className="inline-flex items-center gap-1.5 rounded-[40px] bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-800 transition hover:bg-stone-200"
               >
                 <span aria-hidden="true">🌐</span>

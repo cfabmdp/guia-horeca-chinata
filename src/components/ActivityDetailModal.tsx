@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { UiDictionary } from '../data/i18n.ts';
 import type { LanguageCode, VisualActivityCard } from '../types/horeca.ts';
-import { ImageWithFallback } from './ImageWithFallback.tsx';
+import { trackEvent } from '../utils/analytics.ts';
 import { triggerShare } from '../utils/shareAction.ts';
+import { ImageWithFallback } from './ImageWithFallback.tsx';
 
 interface ActivityDetailModalProps {
   readonly card: VisualActivityCard | null;
@@ -23,7 +24,10 @@ export function ActivityDetailModal({
   const bodyRef = useRef<HTMLDivElement>(null);
   const [shared, setShared] = useState(false);
 
-  useEffect(() => { setShared(false); }, [card?.id]);
+  useEffect(() => {
+    setShared(false);
+    if (card) trackEvent('activity_open', { id: card.id });
+  }, [card?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!card) return;
@@ -58,6 +62,7 @@ export function ActivityDetailModal({
   };
 
   const handleShare = async () => {
+    trackEvent('action_share', { id: card.id });
     const result = await triggerShare(card.title[language], card.description[language], window.location.href);
     if (result === 'copied') {
       setShared(true);
@@ -119,6 +124,7 @@ export function ActivityDetailModal({
                 href={mapsHref}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent('action_directions', { id: card.id })}
                 className="inline-flex items-center gap-1.5 rounded-[40px] bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-800 transition hover:bg-stone-200"
               >
                 <span aria-hidden="true">📍</span>
@@ -128,6 +134,7 @@ export function ActivityDetailModal({
             {card.phone && (
               <a
                 href={`tel:${card.phone}`}
+                onClick={() => trackEvent('action_call', { id: card.id })}
                 className="inline-flex items-center gap-1.5 rounded-[40px] bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-800 transition hover:bg-stone-200"
               >
                 <span aria-hidden="true">📞</span>
@@ -139,6 +146,7 @@ export function ActivityDetailModal({
                 href={card.externalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent('action_external_link', { id: card.id })}
                 className="inline-flex items-center gap-1.5 rounded-[40px] bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-800 transition hover:bg-stone-200"
               >
                 <span aria-hidden="true">🌐</span>
