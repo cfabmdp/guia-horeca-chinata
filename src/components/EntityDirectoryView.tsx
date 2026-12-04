@@ -17,7 +17,7 @@ interface EntityDirectoryViewProps {
 
 const COMER_CATEGORY_KEYS = ['restaurante', 'bar', 'pub'] as const;
 const DORMIR_CATEGORY_KEYS = ['casa-rural', 'hotel-hostal', 'camping-caravanas'] as const;
-const DORMIR_SERVICE_KEYS = ['pool', 'wifi'] as const;
+export const DORMIR_SERVICE_KEYS = ['pool', 'wifi'] as const;
 
 type ComerCategoryKey = (typeof COMER_CATEGORY_KEYS)[number];
 type DormirCategoryKey = (typeof DORMIR_CATEGORY_KEYS)[number];
