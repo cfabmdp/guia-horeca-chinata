@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { UiDictionary } from '../data/i18n.ts';
 import type { LanguageCode, VisualActivityCard } from '../types/horeca.ts';
 import { ImageWithFallback } from './ImageWithFallback.tsx';
+import { triggerShare } from '../utils/shareAction.ts';
 
 interface ActivityDetailModalProps {
   readonly card: VisualActivityCard | null;
@@ -20,6 +21,9 @@ export function ActivityDetailModal({
   onAskAssistant,
 }: ActivityDetailModalProps) {
   const bodyRef = useRef<HTMLDivElement>(null);
+  const [shared, setShared] = useState(false);
+
+  useEffect(() => { setShared(false); }, [card?.id]);
 
   useEffect(() => {
     if (!card) return;
@@ -51,6 +55,14 @@ export function ActivityDetailModal({
   const handleAsk = () => {
     onAskAssistant?.(card.title[language]);
     onClose();
+  };
+
+  const handleShare = async () => {
+    const result = await triggerShare(card.title[language], card.description[language], window.location.href);
+    if (result === 'copied') {
+      setShared(true);
+      setTimeout(() => setShared(false), 2000);
+    }
   };
 
   return createPortal(
@@ -133,6 +145,14 @@ export function ActivityDetailModal({
                 <span>{isRoute ? copy.actionWikiloc : copy.actionWeb}</span>
               </a>
             )}
+            <button
+              type="button"
+              onClick={handleShare}
+              className="inline-flex items-center gap-1.5 rounded-[40px] bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-800 transition hover:bg-stone-200"
+            >
+              <span aria-hidden="true">🔗</span>
+              <span>{shared ? copy.shareCopied : copy.shareLabel}</span>
+            </button>
             {onAskAssistant && (
               <button
                 type="button"

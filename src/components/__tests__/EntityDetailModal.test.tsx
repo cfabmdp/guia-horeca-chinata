@@ -5,6 +5,12 @@ import { EntityDetailModal } from '../EntityDetailModal.tsx';
 import { getUiCopy } from '../../data/i18n.ts';
 import type { EntityCardItem } from '../../types/horeca.ts';
 
+vi.mock('../../utils/shareAction.ts', () => ({
+  triggerShare: vi.fn(),
+}));
+
+import { triggerShare } from '../../utils/shareAction.ts';
+
 const copy = getUiCopy('es');
 
 const mockItem: EntityCardItem = {
@@ -46,7 +52,7 @@ const mockItemWithExtras: EntityCardItem = {
 
 describe('EntityDetailModal', () => {
   beforeEach(() => {
-    vi.restoreAllMocks();
+    vi.mocked(triggerShare).mockResolvedValue('copied');
   });
 
   it('renders nothing when item is null', () => {
@@ -69,7 +75,6 @@ describe('EntityDetailModal', () => {
     const onClose = vi.fn();
     const user = userEvent.setup();
     render(<EntityDetailModal item={mockItem} language="es" copy={copy} onClose={onClose} />);
-    // Close button has aria-label = copy.detailClose
     await user.click(screen.getByLabelText(copy.detailClose));
     expect(onClose).toHaveBeenCalled();
   });
@@ -93,7 +98,6 @@ describe('EntityDetailModal', () => {
 
   it('shows phone link when phone present', () => {
     render(<EntityDetailModal item={mockItem} language="es" copy={copy} onClose={vi.fn()} />);
-    // emoji span is aria-hidden; accessible name is just copy.actionCall
     const phoneLink = screen.getByRole('link', { name: copy.actionCall });
     expect(phoneLink.getAttribute('href')).toBe('tel:+34600000000');
   });
@@ -111,7 +115,6 @@ describe('EntityDetailModal', () => {
         onAskAssistant={onAsk}
       />,
     );
-    // emoji span is aria-hidden; accessible name is just copy.detailAskAssistant
     await user.click(screen.getByRole('button', { name: copy.detailAskAssistant }));
     expect(onAsk).toHaveBeenCalledWith(mockItem.name);
     expect(onClose).toHaveBeenCalled();
@@ -141,7 +144,6 @@ describe('EntityDetailModal', () => {
 
   it('renders via portal into document.body', () => {
     render(<EntityDetailModal item={mockItem} language="es" copy={copy} onClose={vi.fn()} />);
-    // With createPortal the dialog is a direct child of document.body, not of the render container
     expect(document.body.querySelector('[role="dialog"]')).toBeTruthy();
   });
 
@@ -152,5 +154,60 @@ describe('EntityDetailModal', () => {
     expect(document.body.style.overflow).toBe('hidden');
     unmount();
     expect(document.body.style.overflow).toBe('');
+  });
+
+  describe('share button', () => {
+    it('renders share button with shareLabel text', () => {
+      render(<EntityDetailModal item={mockItem} language="es" copy={copy} onClose={vi.fn()} />);
+      expect(screen.getByRole('button', { name: copy.shareLabel })).toBeDefined();
+    });
+
+    it('renders shareLabel in the active language', () => {
+      const copyFr = getUiCopy('fr');
+      render(<EntityDetailModal item={mockItem} language="fr" copy={copyFr} onClose={vi.fn()} />);
+      expect(screen.getByRole('button', { name: copyFr.shareLabel })).toBeDefined();
+    });
+
+    it('calls triggerShare with item name, description and current URL', async () => {
+      vi.mocked(triggerShare).mockResolvedValue('shared');
+      const user = userEvent.setup();
+      render(<EntityDetailModal item={mockItem} language="es" copy={copy} onClose={vi.fn()} />);
+      await user.click(screen.getByRole('button', { name: copy.shareLabel }));
+      expect(triggerShare).toHaveBeenCalledWith(
+        mockItem.name,
+        mockItem.description.es,
+        window.location.href,
+      );
+    });
+
+    it('shows shareCopied feedback when triggerShare returns copied', async () => {
+      vi.mocked(triggerShare).mockResolvedValue('copied');
+      const user = userEvent.setup();
+      render(<EntityDetailModal item={mockItem} language="es" copy={copy} onClose={vi.fn()} />);
+      await user.click(screen.getByRole('button', { name: copy.shareLabel }));
+      expect(screen.getByRole('button', { name: copy.shareCopied })).toBeDefined();
+    });
+
+    it('does not show shareCopied feedback when triggerShare returns shared', async () => {
+      vi.mocked(triggerShare).mockResolvedValue('shared');
+      const user = userEvent.setup();
+      render(<EntityDetailModal item={mockItem} language="es" copy={copy} onClose={vi.fn()} />);
+      await user.click(screen.getByRole('button', { name: copy.shareLabel }));
+      expect(screen.queryByRole('button', { name: copy.shareCopied })).toBeNull();
+    });
+
+    it('resets share feedback when item changes', async () => {
+      vi.mocked(triggerShare).mockResolvedValue('copied');
+      const user = userEvent.setup();
+      const { rerender } = render(
+        <EntityDetailModal item={mockItem} language="es" copy={copy} onClose={vi.fn()} />,
+      );
+      await user.click(screen.getByRole('button', { name: copy.shareLabel }));
+      expect(screen.getByRole('button', { name: copy.shareCopied })).toBeDefined();
+      rerender(
+        <EntityDetailModal item={mockItemWithExtras} language="es" copy={copy} onClose={vi.fn()} />,
+      );
+      expect(screen.getByRole('button', { name: copy.shareLabel })).toBeDefined();
+    });
   });
 });

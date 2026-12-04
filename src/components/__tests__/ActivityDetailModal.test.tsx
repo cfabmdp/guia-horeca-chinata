@@ -1,9 +1,15 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ActivityDetailModal } from '../ActivityDetailModal.tsx';
 import { getUiCopy } from '../../data/i18n.ts';
 import type { VisualActivityCard } from '../../types/horeca.ts';
+
+vi.mock('../../utils/shareAction.ts', () => ({
+  triggerShare: vi.fn(),
+}));
+
+import { triggerShare } from '../../utils/shareAction.ts';
 
 const copy = getUiCopy('es');
 
@@ -44,6 +50,10 @@ const mockWithPhone: VisualActivityCard = {
 };
 
 describe('ActivityDetailModal', () => {
+  beforeEach(() => {
+    vi.mocked(triggerShare).mockResolvedValue('copied');
+  });
+
   it('renders nothing when card is null', () => {
     const { container } = render(
       <ActivityDetailModal card={null} language="es" copy={copy} onClose={vi.fn()} />,
@@ -65,7 +75,6 @@ describe('ActivityDetailModal', () => {
 
   it('shows directions link when lat/lng present', () => {
     render(<ActivityDetailModal card={mockCard} language="es" copy={copy} onClose={vi.fn()} />);
-    // emoji aria-hidden; accessible name is copy.actionDirections
     const link = screen.getByRole('link', { name: copy.actionDirections });
     expect(link.getAttribute('href')).toContain('39.98');
     expect(link.getAttribute('href')).toContain('-6.04');
@@ -93,9 +102,7 @@ describe('ActivityDetailModal', () => {
 
   it('shows tourist-focused description for CdV Norte', () => {
     render(<ActivityDetailModal card={mockWithPhone} language="es" copy={copy} onClose={vi.fn()} />);
-    // Description contains tourist orientation, not address/hours
     expect(screen.getByText(/punto de partida/i)).toBeTruthy();
-    // Multiple elements may contain "Monfragüe" (badge + description) — just verify at least one
     expect(screen.queryAllByText(/Monfragüe/i).length).toBeGreaterThan(0);
   });
 
@@ -152,5 +159,54 @@ describe('ActivityDetailModal', () => {
     expect(document.body.style.overflow).toBe('hidden');
     unmount();
     expect(document.body.style.overflow).toBe('');
+  });
+
+  describe('share button', () => {
+    it('renders share button with shareLabel text', () => {
+      render(<ActivityDetailModal card={mockCard} language="es" copy={copy} onClose={vi.fn()} />);
+      expect(screen.getByRole('button', { name: copy.shareLabel })).toBeDefined();
+    });
+
+    it('calls triggerShare with card title, description and current URL', async () => {
+      vi.mocked(triggerShare).mockResolvedValue('shared');
+      const user = userEvent.setup();
+      render(<ActivityDetailModal card={mockCard} language="es" copy={copy} onClose={vi.fn()} />);
+      await user.click(screen.getByRole('button', { name: copy.shareLabel }));
+      expect(triggerShare).toHaveBeenCalledWith(
+        mockCard.title.es,
+        mockCard.description.es,
+        window.location.href,
+      );
+    });
+
+    it('shows shareCopied feedback when triggerShare returns copied', async () => {
+      vi.mocked(triggerShare).mockResolvedValue('copied');
+      const user = userEvent.setup();
+      render(<ActivityDetailModal card={mockCard} language="es" copy={copy} onClose={vi.fn()} />);
+      await user.click(screen.getByRole('button', { name: copy.shareLabel }));
+      expect(screen.getByRole('button', { name: copy.shareCopied })).toBeDefined();
+    });
+
+    it('does not show shareCopied feedback when triggerShare returns shared', async () => {
+      vi.mocked(triggerShare).mockResolvedValue('shared');
+      const user = userEvent.setup();
+      render(<ActivityDetailModal card={mockCard} language="es" copy={copy} onClose={vi.fn()} />);
+      await user.click(screen.getByRole('button', { name: copy.shareLabel }));
+      expect(screen.queryByRole('button', { name: copy.shareCopied })).toBeNull();
+    });
+
+    it('resets share feedback when card changes', async () => {
+      vi.mocked(triggerShare).mockResolvedValue('copied');
+      const user = userEvent.setup();
+      const { rerender } = render(
+        <ActivityDetailModal card={mockCard} language="es" copy={copy} onClose={vi.fn()} />,
+      );
+      await user.click(screen.getByRole('button', { name: copy.shareLabel }));
+      expect(screen.getByRole('button', { name: copy.shareCopied })).toBeDefined();
+      rerender(
+        <ActivityDetailModal card={mockRoute} language="es" copy={copy} onClose={vi.fn()} />,
+      );
+      expect(screen.getByRole('button', { name: copy.shareLabel })).toBeDefined();
+    });
   });
 });
